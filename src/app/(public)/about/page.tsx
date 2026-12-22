@@ -1,9 +1,7 @@
-import { StaticPage, staticPageMetadata } from "@/components/public/static-page";
+import { TextPage, textMetadata } from "@/components/site/text-page";
 
-export function generateMetadata() {
-  return staticPageMetadata("about");
-}
+export const generateMetadata = () => textMetadata("about");
 
 export default function AboutPage() {
-  return <StaticPage slug="about" />;
+  return <TextPage slug="about" />;
 }

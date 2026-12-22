@@ -79,5 +79,11 @@
     "ink": "#1a1240",
     "from": "#6a5cff",
     "to": "#ff7eb3"
-  }
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Keep the big planets on one side and feed them from the other.",
+    "Drop the smallest worlds last. They roll into the gaps the large ones leave.",
+    "Think in pairs. Two neighbours one size apart are one merge away from a chain."
+  ]
 }

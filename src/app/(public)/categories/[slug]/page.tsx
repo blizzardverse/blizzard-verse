@@ -1,75 +1,36 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCategoryBySlug } from "@/server/services/taxonomy/public";
-import { listGames } from "@/server/services/games/public";
-import { getAdSlots } from "@/server/services/ads/public";
-import { getPublicSite } from "@/server/services/settings";
-import { Container, PageHeading } from "@/components/public/container";
-import { GameFilters, listHref, parseListParams } from "@/components/public/game-filters";
-import { GameList, NoGames } from "@/components/public/game-list";
-import { TrackView } from "@/components/public/track-view";
-import { JsonLd } from "@/components/public/json-ld";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { MarkdownContent } from "@/components/ui/markdown";
-import { pageMetadata, absoluteUrl } from "@/components/public/seo";
+import { ViewTransition } from "react";
+import { CATEGORIES } from "@/content/catalog";
+import { AdBand } from "@/components/site/ad-band";
+import { Globe } from "@/components/site/globe";
+import { PageHead } from "@/components/site/page-head";
+import { pageMetadata } from "@/components/site/seo";
+import { getCategories, isNew } from "@/server/content";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-const PAGE_SIZE = 24;
+type Params = Promise<{ slug: string }>;
+export function generateStaticParams() {
+  return CATEGORIES.map((c) => ({ slug: c.slug }));
+}
+const find = async (slug: string) => (await getCategories()).find((c) => c.slug === slug) ?? null;
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const [{ slug }, sp, site] = await Promise.all([params, searchParams, getPublicSite()]);
-  const category = await getCategoryBySlug(slug);
-  if (!category) return { title: "Category not found", robots: { index: false } };
-  const p = parseListParams(sp, { sort: "popular" });
-  const varied = !!(p.filter || p.device || p.sort !== "popular");
-  const base = `/categories/${category.slug}`;
-  return pageMetadata({
-    title: p.page > 1 ? `${category.name} games, page ${p.page}` : `${category.name} games`,
-    description: category.description || `Play free ${category.name.toLowerCase()} games in your browser on ${site.brandName}.`,
-    path: varied ? base : listHref(base, { page: p.page }, "popular"),
-    image: category.artwork,
-    seo: category.seo,
-    noindex: varied || p.page > 1,
-  });
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const c = await find((await params).slug);
+  return c ? pageMetadata({ title: `Free ${c.title.toLowerCase()} online`, description: `${c.intro} ${c.more}`, path: `/categories/${c.slug}` }) : { title: "Not found", robots: { index: false } };
 }
 
-export default async function CategoryPage({ params, searchParams }: Props) {
-  const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const category = await getCategoryBySlug(slug);
-  if (!category) notFound();
-  const p = parseListParams(sp, { sort: "popular" });
-  const base = `/categories/${category.slug}`;
-  const [result, ads] = await Promise.all([
-    listGames({ category: category.slug, sort: p.sort, filter: p.filter, device: p.device, page: p.page, pageSize: PAGE_SIZE }),
-    getAdSlots(),
-  ]);
+export default async function CategoryPage({ params }: { params: Params }) {
+  const c = await find((await params).slug);
+  if (!c) notFound();
+  const now = Date.now();
   return (
-    <Container>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "Categories", item: absoluteUrl("/categories") },
-            { "@type": "ListItem", position: 3, name: category.name, item: absoluteUrl(base) },
-          ],
-        }}
-      />
-      <TrackView name="category_view" categorySlug={category.slug} />
-      <PageHeading title={`${category.name} games`} description={category.description ? <MarkdownContent>{category.description}</MarkdownContent> : undefined}>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Categories", href: "/categories" }, { label: category.name }]} />
-      </PageHeading>
-      <div className="mb-10 border-y border-line py-4">
-        <GameFilters base={base} params={p} defaultSort="popular" />
+    <ViewTransition default="page">
+      <div className="wrap page">
+        <PageHead title={c.title} intro={c.intro} trail={[{ label: "Categories", href: "/categories" }]} />
+        <ul className="shelf shelf-big">{c.games.map((g, i) => <li key={g.slug}><Globe game={g} eager={i < 6} tag={isNew(g, now) ? "New" : undefined} /></li>)}</ul>
+        <p className="page-note">{c.more}</p>
+        {c.games.length >= 6 ? <AdBand place="catalog" /> : null}
       </div>
-      <GameList
-        result={result}
-        list={`category:${category.slug}`}
-        ad={ads.games_list ?? null}
-        hrefFor={(page) => listHref(base, { ...p, page }, "popular")}
-        empty={<NoGames resetHref={base} />}
-      />
-    </Container>
+    </ViewTransition>
   );
 }

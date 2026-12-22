@@ -1,9 +1,7 @@
-import { StaticPage, staticPageMetadata } from "@/components/public/static-page";
+import { TextPage, textMetadata } from "@/components/site/text-page";
 
-export function generateMetadata() {
-  return staticPageMetadata("dmca");
-}
+export const generateMetadata = () => textMetadata("dmca");
 
 export default function DmcaPage() {
-  return <StaticPage slug="dmca" />;
+  return <TextPage slug="dmca" dated />;
 }

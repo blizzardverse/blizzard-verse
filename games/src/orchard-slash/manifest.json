@@ -92,5 +92,11 @@
     "ink": "#123322",
     "from": "#8fd36a",
     "to": "#1f6a5a"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Wait for three fruit to cross, then cut once. One long swipe beats three short ones.",
+    "Give bombs room. Let them drop away before you swipe through the middle.",
+    "Golden peaches start a frenzy with no bombs, so cut as fast as you like."
+  ]
 }

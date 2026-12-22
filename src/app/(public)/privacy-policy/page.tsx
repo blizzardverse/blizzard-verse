@@ -1,9 +1,7 @@
-import { StaticPage, staticPageMetadata } from "@/components/public/static-page";
+import { TextPage, textMetadata } from "@/components/site/text-page";
 
-export function generateMetadata() {
-  return staticPageMetadata("privacy-policy");
-}
+export const generateMetadata = () => textMetadata("privacy-policy");
 
 export default function PrivacyPolicyPage() {
-  return <StaticPage slug="privacy-policy" />;
+  return <TextPage slug="privacy-policy" dated />;
 }

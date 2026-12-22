@@ -79,5 +79,11 @@
     "ink": "#0e2f5c",
     "from": "#5fd0ff",
     "to": "#7a5cff"
-  }
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Shoot high first. Cutting a cluster near the ceiling drops everything that hangs from it.",
+    "Use the walls. A bank shot reaches colours that a straight shot cannot see.",
+    "Swap to your spare bubble before you settle for a bad shot."
+  ]
 }

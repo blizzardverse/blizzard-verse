@@ -44,12 +44,15 @@ const MAX_QUEUE = 200;
 const FLUSH_DELAY_MS = 4000;
 
 let consentMode: "opt-in" | "notice" = "opt-in";
+/** Off when the server side of the site is not configured: nothing is queued or sent. */
+let enabled = true;
 let queue: QueuedEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 let listening = false;
 
-export function configureAnalytics(opts: { consentMode: "opt-in" | "notice" }): void {
+export function configureAnalytics(opts: { consentMode: "opt-in" | "notice"; enabled?: boolean }): void {
   consentMode = opts.consentMode;
+  enabled = opts.enabled ?? true;
   if (!listening && typeof window !== "undefined") {
     listening = true;
     window.addEventListener("pagehide", () => flush(true));
@@ -78,7 +81,7 @@ export function uuid(): string {
 }
 
 export function track(name: AnalyticsEventName, data: { gameSlug?: string; categorySlug?: string; props?: Props } = {}): void {
-  if (typeof window === "undefined" || !analyticsAllowed()) return;
+  if (typeof window === "undefined" || !enabled || !analyticsAllowed()) return;
   if (queue.length >= MAX_QUEUE) queue.shift();
   queue.push({ eventId: uuid(), name, ...data });
   if (queue.length >= MAX_BATCH) flush(false);

@@ -82,5 +82,11 @@
     "ink": "#0e2f52",
     "from": "#5fc8f5",
     "to": "#1c4fa8"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Keep space for the big square. It ends more games than any other piece.",
+    "Place all three pieces in your head before you drag the first one.",
+    "Clearing on back-to-back turns builds the combo, so set up the next line before you take this one."
+  ]
 }

@@ -1,59 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCollectionBySlug } from "@/server/services/taxonomy/public";
-import { Container, PageHeading } from "@/components/public/container";
-import { GameGrid } from "@/components/public/game-card";
-import { ImpressionTracker } from "@/components/public/impressions";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { EmptyState } from "@/components/ui/empty-state";
-import { MarkdownContent } from "@/components/ui/markdown";
-import { pageMetadata, absoluteUrl } from "@/components/public/seo";
-import { JsonLd } from "@/components/public/json-ld";
-import { pluralize } from "@/lib/format";
+import { ViewTransition } from "react";
+import { COLLECTIONS } from "@/content/catalog";
+import { Globe } from "@/components/site/globe";
+import { PageHead } from "@/components/site/page-head";
+import { pageMetadata } from "@/components/site/seo";
+import { getCollections } from "@/server/content";
 
-type Props = { params: Promise<{ slug: string }> };
+type Params = Promise<{ slug: string }>;
+export function generateStaticParams() {
+  return COLLECTIONS.map((c) => ({ slug: c.slug }));
+}
+const find = async (slug: string) => (await getCollections()).find((c) => c.slug === slug) ?? null;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const c = await getCollectionBySlug(slug);
-  if (!c) return { title: "Collection not found", robots: { index: false } };
-  return pageMetadata({
-    title: c.name,
-    description: c.description || `${c.name}: a hand-picked collection of ${pluralize(c.games.length, "free browser game")}.`,
-    path: `/collections/${c.slug}`,
-    image: c.artwork,
-    seo: c.seo,
-  });
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const c = await find((await params).slug);
+  return c ? pageMetadata({ title: c.name, description: `${c.intro} ${c.games.map((g) => g.title).join(", ")}.`, path: `/collections/${c.slug}` }) : { title: "Not found", robots: { index: false } };
 }
 
-export default async function CollectionPage({ params }: Props) {
-  const { slug } = await params;
-  const c = await getCollectionBySlug(slug);
+export default async function CollectionPage({ params }: { params: Params }) {
+  const c = await find((await params).slug);
   if (!c) notFound();
-  const url = absoluteUrl(`/collections/${c.slug}`);
   return (
-    <Container>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: c.name,
-          url,
-          numberOfItems: c.games.length,
-          itemListElement: c.games.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/games/${g.slug}`), name: g.title })),
-        }}
-      />
-      <PageHeading title={c.name} description={c.description ? <MarkdownContent>{c.description}</MarkdownContent> : undefined}>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Games", href: "/games" }, { label: c.name }]} />
-      </PageHeading>
-      {c.games.length ? (
-        <ImpressionTracker list={`collection:${c.slug}`}>
-          <GameGrid games={c.games} headingLevel={2} />
-        </ImpressionTracker>
-      ) : (
-        <EmptyState title="This collection is empty right now" description="Its games may have been unpublished. Browse the full catalog instead." action={<Link className="text-sm font-medium text-frost underline underline-offset-4" href="/games">Browse all games</Link>} />
-      )}
-    </Container>
+    <ViewTransition default="page">
+      <div className="wrap page">
+        <PageHead title={c.name} intro={c.intro} trail={[{ label: "Categories", href: "/categories" }]} />
+        <ul className="picks">
+          {c.games.map((g, i) => <li key={g.slug}><Globe game={g} eager={i < 4} /><p>{g.line}</p></li>)}
+        </ul>
+      </div>
+    </ViewTransition>
   );
 }

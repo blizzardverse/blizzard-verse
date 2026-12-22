@@ -1,12 +1,94 @@
 {
-  "slug": "turbo-traffic", "title": "Turbo Traffic", "version": "1.0.0", "entry": "index.html", "category": "racing", "tags": ["cars", "3d", "highway", "endless", "driving"],
+  "slug": "turbo-traffic",
+  "title": "Turbo Traffic",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "racing",
+  "tags": [
+    "cars",
+    "3d",
+    "highway",
+    "endless",
+    "driving"
+  ],
   "shortDescription": "Thread a supercar through sunset highway traffic. The closer the pass, the bigger the score.",
   "description": "Turbo Traffic is an endless highway racer about nerve. Weave through four lanes of cars, vans and trucks, collect near-miss combos and burn nitro when a gap opens. Watch for indicators: drivers do change lanes. Earn coins to unlock faster cars, and drive from golden hour into a neon city night.",
   "instructions": "Go as far as you can without crashing.\n\n- Steer between lanes and overtake everything.\n- Pass close to a car for a near-miss bonus. Chain them for a multiplier.\n- Near misses fill your nitro. Use it for a burst of speed and double points.\n- Look for flashing indicators before a car changes lane.",
-  "controls": [{ "input": "Drag / Left and Right", "action": "Steer" }, { "input": "Tap the bolt / Up or Space", "action": "Nitro" }, { "input": "Down", "action": "Brake" }],
-  "devices": ["desktop", "mobile", "tablet"], "orientation": "any", "minViewport": { "width": 320, "height": 480 }, "aspectRatio": "16:9", "capabilities": { "restart": true, "mute": true, "save": true },
-  "scoring": { "enabled": true, "maxScore": 5000000, "maxScorePerSecond": 2500, "minDurationMs": 1500, "lowerIsBetter": false, "replay": "none" },
-  "achievements": [{ "id": "combo-15", "name": "Paint Swapper", "description": "Chain 15 near misses." }, { "id": "speed-300", "name": "Three Hundred", "description": "Hit 300 km/h." }, { "id": "ten-km", "name": "Long Haul", "description": "Drive 10 km in one run." }],
-  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Repair the car and keep driving (once per run)" }] },
-  "palette": { "bg": "#3a1f5c", "accent": "#ff6a3d", "ink": "#ffffff", "from": "#ff8a4c", "to": "#5b2a8c" }
+  "controls": [
+    {
+      "input": "Drag / Left and Right",
+      "action": "Steer"
+    },
+    {
+      "input": "Tap the bolt / Up or Space",
+      "action": "Nitro"
+    },
+    {
+      "input": "Down",
+      "action": "Brake"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 5000000,
+    "maxScorePerSecond": 2500,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "combo-15",
+      "name": "Paint Swapper",
+      "description": "Chain 15 near misses."
+    },
+    {
+      "id": "speed-300",
+      "name": "Three Hundred",
+      "description": "Hit 300 km/h."
+    },
+    {
+      "id": "ten-km",
+      "name": "Long Haul",
+      "description": "Drive 10 km in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Repair the car and keep driving (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#3a1f5c",
+    "accent": "#ff6a3d",
+    "ink": "#ffffff",
+    "from": "#ff8a4c",
+    "to": "#5b2a8c"
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Indicators are honest. If a car blinks, it is coming into your lane.",
+    "Chain near misses along one side of the road instead of weaving across it.",
+    "Nitro doubles your points, so use it when the road ahead is busy but readable."
+  ]
 }

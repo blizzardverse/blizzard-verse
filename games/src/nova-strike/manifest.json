@@ -3,7 +3,7 @@
   "title": "Nova Strike",
   "version": "1.0.0",
   "entry": "index.html",
-  "category": "shooter",
+  "category": "action",
   "tags": [
     "space",
     "3d",
@@ -80,5 +80,11 @@
     "ink": "#07202b",
     "from": "#3a1fb0",
     "to": "#ff4fa0"
-  }
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Your ship is hit only at its centre. Wings can brush past bullets.",
+    "Stay low on the screen. It gives you more time to read a pattern.",
+    "Keep the nova bomb for the boss’s second pattern, not the first."
+  ]
 }

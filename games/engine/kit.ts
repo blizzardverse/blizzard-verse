@@ -80,7 +80,7 @@ export const loadKit = (name: string): Promise<Kit> => once("kit:" + name, async
 /* ------------------------------- characters ------------------------------- */
 export class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; cur: THREE.AnimationAction | null = null; name = ""; private acts = new Map<string, THREE.AnimationAction>();
-  constructor(public rig: THREE.Object3D, public mesh: THREE.SkinnedMesh, private clips: Map<string, THREE.AnimationClip>) { this.root.add(rig); this.mixer = new THREE.AnimationMixer(rig); }
+  constructor(public rig: THREE.Object3D, public mesh: THREE.SkinnedMesh, private clips: Map<string, THREE.AnimationClip>) { this.root.name = "actor"; this.root.add(rig); this.mixer = new THREE.AnimationMixer(rig); }
   play(name: string, o: { fade?: number; speed?: number; once?: boolean; restart?: boolean; at?: number } = {}) {
     if (this.name === name && !o.restart) { if (this.cur && o.speed) this.cur.timeScale = o.speed; return this.cur; }
     let a = this.acts.get(name); if (!a) { const c = this.clips.get(name); if (!c) { console.warn("missing clip", name); return null; } a = this.mixer.clipAction(c); this.acts.set(name, a); }

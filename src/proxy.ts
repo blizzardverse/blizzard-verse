@@ -10,20 +10,18 @@ import {
 } from "@/server/security/headers";
 
 /**
- * Per-request security headers.
+ * Per-request security headers for the admin and the API. The public pages are prerendered and
+ * never come through here: their fixed headers are in next.config.ts, which keeps them on the CDN.
  *
- * Documents (everything except /api and static assets):
+ * Admin documents:
  * - CSP with a nonce (Next.js injects it into its own scripts) + strict-dynamic;
  *   img-src/connect-src limited to configured hosts; frame-ancestors 'none';
  *   violations reported to /api/csp-report (report-uri + report-to).
- * - Content-Security-Policy-Report-Only: Trusted Types (require-trusted-types-for
- *   'script') in report-only mode until React/Next/ads are confirmed TT-clean.
- * - Permissions-Policy: powerful features off; fullscreen/gamepad only for self + GAME_ORIGIN.
- * - Admin pages and homepage previews: noindex + no-store.
+ * - Content-Security-Policy-Report-Only: Trusted Types (require-trusted-types-for 'script').
+ * - Permissions-Policy: powerful features off. noindex + no-store.
  *
- * API (/api/*): explicit same-origin CORS policy — preflights from any origin
+ * API (/api/*): explicit same-origin CORS policy. Preflights from any origin
  * other than APP_URL get 403 and no ACAO header; responses get a locked-down CSP.
- * Static headers (nosniff, CORP, COOP, XFO, HSTS, …) are in next.config.ts.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -58,22 +56,15 @@ export function proxy(request: NextRequest) {
   response.headers.set("Permissions-Policy", buildPermissionsPolicy(gameOrigin));
   for (const [k, v] of Object.entries(reportingHeaders(appOrigin))) response.headers.set(k, v);
 
-  // Admin draft previews of the homepage must never be cached or indexed.
-  if (pathname === "/" && request.nextUrl.searchParams.has("preview")) {
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    response.headers.set("Cache-Control", "private, no-store");
-  }
-  if (pathname.startsWith("/admin")) {
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    response.headers.set("Cache-Control", "private, no-store");
-  }
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)",
+      source: "/admin/:path*",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

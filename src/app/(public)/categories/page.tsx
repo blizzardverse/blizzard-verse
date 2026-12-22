@@ -1,29 +1,26 @@
 import type { Metadata } from "next";
-import { listCategories } from "@/server/services/taxonomy/public";
-import { getPublicSite } from "@/server/services/settings";
-import { Container, PageHeading } from "@/components/public/container";
-import { CategoryTiles } from "@/components/public/category-tiles";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { EmptyState } from "@/components/ui/empty-state";
-import { pageMetadata } from "@/components/public/seo";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import { Globe } from "@/components/site/globe";
+import { PageHead } from "@/components/site/page-head";
+import { pageMetadata } from "@/components/site/seo";
+import { getCategories, getCollections } from "@/server/content";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const site = await getPublicSite();
-  return pageMetadata({ title: "Game categories", description: `Find free browser games on ${site.brandName} by category: puzzle, action, racing, strategy and more.`, path: "/categories" });
-}
+export const metadata: Metadata = pageMetadata({ title: "Categories", description: "Browse free browser games by mood: runners, puzzles, arcade, racing, sports and action, plus hand-picked shelves for short breaks and dark evenings.", path: "/categories" });
 
 export default async function CategoriesPage() {
-  const categories = await listCategories({ withCounts: true });
+  const [categories, collections] = await Promise.all([getCategories(), getCollections()]);
   return (
-    <Container>
-      <PageHeading title="Categories" description="Pick a genre and start playing.">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Categories" }]} />
-      </PageHeading>
-      {categories.length ? (
-        <CategoryTiles categories={categories} headingLevel={2} />
-      ) : (
-        <EmptyState title="No categories yet" description="Categories appear here once games are published." />
-      )}
-    </Container>
+    <ViewTransition default="page">
+      <div className="wrap page">
+        <PageHead title="Categories" intro="Six kinds of worlds, and a few shelves we put together ourselves." />
+        {[...categories.map((c) => ({ href: `/categories/${c.slug}`, name: c.name, intro: c.intro, games: c.games })), ...collections.map((c) => ({ href: `/collections/${c.slug}`, name: c.name, intro: c.intro, games: c.games }))].map((c) => (
+          <section key={c.href} className="row-shelf">
+            <div><h2><Link href={c.href}>{c.name}</Link></h2><p>{c.intro}</p><Link className="link" href={c.href}>{c.games.length === 1 ? "See the game" : `See all ${c.games.length}`}<span className="vh"> in {c.name}</span></Link></div>
+            <ul className="hive">{c.games.slice(0, 8).map((g) => <li key={g.slug}><Globe game={g} /></li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </ViewTransition>
   );
 }

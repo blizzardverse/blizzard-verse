@@ -1,12 +1,99 @@
 {
-  "slug": "idol-escape", "title": "Idol Escape", "version": "1.0.0", "entry": "index.html", "category": "action", "tags": ["endless-runner", "3d", "running", "jungle", "adventure"],
+  "slug": "idol-escape",
+  "title": "Idol Escape",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "runners",
+  "tags": [
+    "endless-runner",
+    "3d",
+    "running",
+    "jungle",
+    "adventure"
+  ],
   "shortDescription": "You took the golden idol. Now outrun the bone guard through crumbling jungle ruins, one hairpin turn at a time.",
   "description": "Idol Escape is an endless temple run with real corners. Sprint across a crumbling causeway above the treetops, swipe to take each turn, leap broken stone, and slide under blazing gates while the temple's skeleton guard closes in behind you. Grab shields, magnets and the sun dash, which takes the corners for you.",
   "instructions": "Run as far as you can before the bone guard catches you.\n\n- Swipe left or right at a junction to turn.\n- On straight stretches the same swipe shifts you to a different lane.\n- Jump gaps and fallen logs, slide under burning gates.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
-  "controls": [{ "input": "Swipe left or right / Arrow keys", "action": "Turn at a corner, or change lane" }, { "input": "Swipe up / Up", "action": "Jump" }, { "input": "Swipe down / Down", "action": "Slide" }],
-  "devices": ["desktop", "mobile", "tablet"], "orientation": "any", "minViewport": { "width": 320, "height": 480 }, "aspectRatio": "16:9", "capabilities": { "restart": true, "mute": true, "save": true },
-  "scoring": { "enabled": true, "maxScore": 5000000, "maxScorePerSecond": 1500, "minDurationMs": 1500, "lowerIsBetter": false, "replay": "none" },
-  "achievements": [{ "id": "ten-turns", "name": "Sharp Corners", "description": "Take 10 turns in one run." }, { "id": "one-k", "name": "Into the Jungle", "description": "Run 1,000 metres." }, { "id": "sun-dash", "name": "Sun Dash", "description": "Use the sun dash." }, { "id": "idol-200", "name": "Treasure Hunter", "description": "Collect 200 coins in one run." }],
-  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Get back up and keep running (once per run)" }] },
-  "palette": { "bg": "#15402f", "accent": "#ffcb3d", "ink": "#23301a", "from": "#1f7f5a", "to": "#f2c14e" }
+  "controls": [
+    {
+      "input": "Swipe left or right / Arrow keys",
+      "action": "Turn at a corner, or change lane"
+    },
+    {
+      "input": "Swipe up / Up",
+      "action": "Jump"
+    },
+    {
+      "input": "Swipe down / Down",
+      "action": "Slide"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 5000000,
+    "maxScorePerSecond": 1500,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "ten-turns",
+      "name": "Sharp Corners",
+      "description": "Take 10 turns in one run."
+    },
+    {
+      "id": "one-k",
+      "name": "Into the Jungle",
+      "description": "Run 1,000 metres."
+    },
+    {
+      "id": "sun-dash",
+      "name": "Sun Dash",
+      "description": "Use the sun dash."
+    },
+    {
+      "id": "idol-200",
+      "name": "Treasure Hunter",
+      "description": "Collect 200 coins in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Get back up and keep running (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#15402f",
+    "accent": "#ffcb3d",
+    "ink": "#23301a",
+    "from": "#1f7f5a",
+    "to": "#f2c14e"
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Swipe for the corner early. The turn is stored and happens at the junction.",
+    "Change lanes on the straights only. Near a junction the same swipe turns the corner.",
+    "One stumble is fine if you run clean for a while. The guard falls back again."
+  ]
 }

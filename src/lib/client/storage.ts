@@ -242,21 +242,22 @@ const isScore = (v: unknown): v is ScoreRecord =>
   typeof v.verified === "boolean" &&
   isNum(v.at);
 
-export type GraphicsQuality = "low" | "medium" | "high";
-export const GRAPHICS_QUALITIES: readonly GraphicsQuality[] = ["low", "medium", "high"];
+/** "auto" lets the game measure its own frame rate and pick a level. */
+export type GraphicsQuality = "auto" | "low" | "medium" | "high";
+export const GRAPHICS_QUALITIES: readonly GraphicsQuality[] = ["auto", "low", "medium", "high"];
 export interface Preferences {
   sound: "on" | "off";
   motion: "system" | "reduce";
   /** Sent to games through the SDK (init + "quality" messages); games pick their detail level. */
   graphics: GraphicsQuality;
 }
-export const DEFAULT_PREFS: Preferences = { sound: "on", motion: "system", graphics: "high" };
+export const DEFAULT_PREFS: Preferences = { sound: "on", motion: "system", graphics: "auto" };
 function parsePrefs(v: unknown): Preferences | null {
   if (!isObj(v)) return null;
   return {
     sound: v.sound === "off" ? "off" : "on",
     motion: v.motion === "reduce" ? "reduce" : "system",
-    graphics: v.graphics === "low" || v.graphics === "medium" ? v.graphics : "high",
+    graphics: v.graphics === "low" || v.graphics === "medium" || v.graphics === "high" ? v.graphics : "auto",
   };
 }
 
@@ -358,6 +359,11 @@ export function readGameSave(gameId: string): unknown {
   } catch {
     return null;
   }
+}
+
+/** Forgets the saved progress of the given games. */
+export function removeGameSaves(gameIds: readonly string[]): void {
+  for (const id of gameIds) rawRemove(saveName(id));
 }
 
 /** Returns false when the payload exceeds 32KB or cannot be serialized. */

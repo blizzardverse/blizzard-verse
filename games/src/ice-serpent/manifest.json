@@ -81,5 +81,11 @@
     "ink": "#06302f",
     "from": "#39d0b2",
     "to": "#14508a"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Move in long, tidy loops. Tight turns box you in once the body is long.",
+    "Gems melt fast. Go for one only if your path out of there is clear.",
+    "Follow your own tail when you need time. The space it leaves is always safe."
+  ]
 }

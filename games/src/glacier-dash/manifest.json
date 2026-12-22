@@ -3,7 +3,7 @@
   "title": "Glacier Dash",
   "version": "2.0.0",
   "entry": "index.html",
-  "category": "action",
+  "category": "runners",
   "tags": [
     "runner",
     "endless-runner",
@@ -85,5 +85,11 @@
     "ink": "#0e2c55",
     "from": "#9fe0ff",
     "to": "#5a6fe0"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Save the second jump. You can use it as late as the moment you start to drop.",
+    "Seals throw you higher than a double jump, so steer for them when shards hang in the air.",
+    "Slide early under icicles. Pip needs a moment to get up again."
+  ]
 }

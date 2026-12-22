@@ -3,7 +3,7 @@
   "title": "Carrom King",
   "version": "1.0.0",
   "entry": "index.html",
-  "category": "board",
+  "category": "sports",
   "tags": [
     "carrom",
     "physics",
@@ -74,5 +74,11 @@
     "ink": "#ffffff",
     "from": "#d99a4e",
     "to": "#5a2a1f"
-  }
+  },
+  "released": "2026-12-22",
+  "tips": [
+    "Soft shots win games. Most coins near a pocket need a nudge, not a hammer blow.",
+    "Go for the queen only when you already have an easy coin lined up to cover it.",
+    "Leave the striker away from the pockets. Sinking it costs you a coin."
+  ]
 }

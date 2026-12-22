@@ -1,50 +1,38 @@
 import type { NextConfig } from "next";
+import { adsCspHostsEnabled } from "./src/config/monetization";
+import { buildPublicCsp, PLAY_CSP, safeOrigin } from "./src/server/security/headers";
 
 const isProd = process.env.NODE_ENV === "production";
 
 function remoteImagePatterns(): NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> {
-  const out: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> = [];
-  for (const v of [process.env.MEDIA_PUBLIC_URL]) {
-    if (!v) continue;
-    try {
-      const u = new URL(v);
-      const protocol = u.protocol === "https:" ? "https" : "http";
-      out.push({ protocol, hostname: u.hostname, port: u.port, pathname: `${u.pathname.replace(/\/$/, "")}/**` });
-    } catch {
-      /* invalid values are reported by env validation */
-    }
+  const v = process.env.MEDIA_PUBLIC_URL;
+  if (!v) return [];
+  try {
+    const u = new URL(v);
+    return [{ protocol: u.protocol === "https:" ? "https" : "http", hostname: u.hostname, port: u.port, pathname: `${u.pathname.replace(/\/$/, "")}/**` }];
+  } catch {
+    return []; // invalid values are reported by env validation
   }
-  return out;
 }
 
 /**
- * Static security headers for every response (documents, API, static assets).
- * Per-request headers (CSP with nonce, CSP-Report-Only for Trusted Types,
- * Reporting-Endpoints, Permissions-Policy with the runtime GAME_ORIGIN, CORS
- * preflight handling) are set in src/proxy.ts.
- *
- * Decisions:
- * - CORP same-origin: the app's own resources are never needed cross-origin
- *   (games/media are served from GAME_ORIGIN / MEDIA_PUBLIC_URL, not the app).
- * - COEP is NOT set: `require-corp` and `credentialless` both require every
- *   nested iframe document to opt in to COEP as well, which third-party embed
- *   games (arbitrary allowlisted hosts) and ad iframes do not do — they would
- *   be blocked. We don't need cross-origin isolation (no SharedArrayBuffer on
- *   the host page; games run in their own origin).
- * - No Access-Control-Allow-Origin anywhere on the app: the API is same-origin
- *   only; cross-origin preflights are rejected in src/proxy.ts.
+ * Headers for every response. Three zones on top of that:
+ * - public pages: prerendered, one fixed CSP (buildPublicCsp);
+ * - /play: the built-in games, framed by our own pages only (PLAY_CSP);
+ * - /admin and /api: per-request nonce CSP and CORS rules from src/proxy.ts.
+ * COEP is not set: ads and embedded games come from hosts that do not opt in to it.
  */
-const securityHeaders = [
+const common = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "Origin-Agent-Cluster", value: "?1" },
-  { key: "X-DNS-Prefetch-Control", value: "off" },
   ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
 ];
+const quiet = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), bluetooth=(), display-capture=()";
+const publicCsp = buildPublicCsp({ isDev: !isProd, ads: adsCspHostsEnabled(), gameOrigin: safeOrigin(process.env.GAME_ORIGIN), mediaOrigin: safeOrigin(process.env.MEDIA_PUBLIC_URL) });
+const YEAR = "public, max-age=31536000, immutable";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -53,7 +41,6 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // Self-contained server bundle for the distroless container path (Dockerfile). Vercel ignores it.
   output: "standalone",
-  // Local dev media is served by the app itself; production uses the CDN origin.
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: remoteImagePatterns(),
@@ -61,15 +48,29 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "1mb" },
-    // Subresource Integrity for build-time JS chunks (supported with Turbopack since 16.2,
-    // see node_modules/next/dist/docs/app/guides/content-security-policy.md). Combined
-    // with the per-request nonce CSP from src/proxy.ts — the nonce stays the primary control.
+    // Browsers refuse a build-time script chunk that was changed in transit.
     sri: { algorithm: "sha384" },
   },
   serverExternalPackages: ["@node-rs/argon2", "ioredis", "yauzl"],
+  async redirects() {
+    return [
+      { source: "/categories/strategy", destination: "/categories/action", permanent: true },
+      { source: "/categories/casual", destination: "/categories/arcade", permanent: true },
+      { source: "/favorites", destination: "/my", permanent: true },
+    ];
+  },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: common },
+      {
+        source: "/((?!admin|api|play).*)",
+        headers: [{ key: "Content-Security-Policy", value: publicCsp }, { key: "X-Frame-Options", value: "DENY" }, { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }, { key: "Permissions-Policy", value: quiet }],
+      },
+      { source: "/play/:path*", headers: [{ key: "Content-Security-Policy", value: PLAY_CSP }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Permissions-Policy", value: quiet }, { key: "X-Robots-Tag", value: "noindex" }, { key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=604800" }] },
+      // Shared engine code has a hash in its name, models and sounds a version in their address.
+      { source: "/play/_a/:path*", headers: [{ key: "Cache-Control", value: YEAR }] },
+      { source: "/art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
+      { source: "/(admin|api)/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, { key: "X-DNS-Prefetch-Control", value: "off" }] },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];

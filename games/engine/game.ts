@@ -92,7 +92,7 @@ export class Game {
 
   /** Hooks for automated play-testing and for rendering covers. Not used by the site. */
   private expose() {
-    const g = this; (window as any).__BV_TEST__ = {
+    const g = this; (window as any).__THREE = THREE; (window as any).__BV_TEST__ = {
       get phase() { return g.phase; }, get score() { return Math.floor(g.score); }, get state() { return { phase: g.phase, score: Math.floor(g.score), coins: g.coins, time: g.time, tier: g.gfx.tier, ended: g.ended, ...(g.impl.state?.() ?? {}) }; }, get info() { const i = g.gfx.renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, programs: i.programs?.length }; },
       start: () => g.start(), menu: () => g.menu(), pause: () => g.pause(), auto: (v: boolean) => { g.autoOn = v; }, seed: (n: number) => { g.rng = new Rng(n); }, tier: (t: Tier) => g.gfx.setTier(t), quality: (q: Quality) => g.quality(q, false),
       /** Advance n frames without drawing (fast), then draw once. */

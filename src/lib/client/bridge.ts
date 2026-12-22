@@ -32,6 +32,8 @@ export type GameMessage =
   | { type: "save"; data: unknown }
   | { type: "achievement"; id: string }
   | { type: "event"; name: string }
+  /** The player changed graphics or sound inside the game. */
+  | { type: "pref"; quality?: "auto" | "low" | "medium" | "high"; muted?: boolean }
   // SDK v2 ad requests (strictly validated by parseAdGameMessage).
   | AdGameMessage;
 
@@ -109,6 +111,12 @@ export function parseGameMessage(data: unknown): GameMessage | null {
       return typeof p.id === "string" && ACHIEVEMENT_ID.test(p.id) ? { type: "achievement", id: p.id } : null;
     case "event":
       return typeof p.name === "string" && p.name.length > 0 && p.name.length <= 64 ? { type: "event", name: p.name } : null;
+    case "pref": {
+      const quality = p.quality === "auto" || p.quality === "low" || p.quality === "medium" || p.quality === "high" ? p.quality : undefined;
+      const muted = typeof p.muted === "boolean" ? p.muted : undefined;
+      if (quality === undefined && muted === undefined) return null;
+      return { type: "pref", ...(quality ? { quality } : {}), ...(muted !== undefined ? { muted } : {}) };
+    }
     default:
       return null;
   }

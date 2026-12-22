@@ -86,5 +86,11 @@
     "ink": "#ffffff",
     "from": "#7fc4f5",
     "to": "#28337f"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Turn in before the bend, not at it. The car slides wide, so an early nose keeps you off the bank.",
+    "A long, shallow drift is worth more than three short ones because the multiplier keeps growing.",
+    "Save boost for straights after a chain of bends, when the road opens up."
+  ]
 }

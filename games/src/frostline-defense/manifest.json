@@ -3,7 +3,7 @@
   "title": "Frostline Defense",
   "version": "2.0.0",
   "entry": "index.html",
-  "category": "strategy",
+  "category": "action",
   "tags": [
     "tower-defense",
     "strategy",
@@ -114,5 +114,11 @@
     "ink": "#0c2a4a",
     "from": "#bfe6ff",
     "to": "#4a4fb8"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Frost towers go first. Slowed creatures spend longer in range of everything else.",
+    "Build at the bends. A tower on a corner covers two stretches of trail.",
+    "Send waves early while you are ahead. The bonus gold pays for the upgrade you need later."
+  ]
 }

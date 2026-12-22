@@ -81,6 +81,39 @@ export function buildCsp(i: CspInput): string {
   ].join("; ");
 }
 
+/**
+ * Policy for the public pages. They are prerendered and served from the CDN, so there is no
+ * request to make a nonce for: Next.js needs its own inline bootstrap, everything else has to come
+ * from this site. With ads on, scripts, frames and images from https are allowed, which is what
+ * Google asks for (its ad scripts load from changing hosts). Plugins, foreign <base> tags,
+ * framing by other sites and form posts elsewhere stay blocked. The admin keeps the strict
+ * nonce policy from buildCsp().
+ */
+export function buildPublicCsp(i: { isDev: boolean; ads: boolean; gameOrigin?: string; mediaOrigin?: string }): string {
+  const ads = i.ads ? "https:" : "";
+  return [
+    "default-src 'self'",
+    `script-src ${list("'self'", "'unsafe-inline'", i.isDev || i.ads ? "'unsafe-eval'" : "", ads)}`,
+    "style-src 'self' 'unsafe-inline'",
+    `img-src ${list("'self'", "blob:", "data:", i.mediaOrigin ?? "", i.gameOrigin ?? "", ads)}`,
+    `font-src ${list("'self'", i.ads ? "https://fonts.gstatic.com" : "")}`,
+    `connect-src ${list("'self'", i.isDev ? "ws:" : "", ads)}`,
+    // Uploaded games may be embeds from hosts the admin has allowed (checked on the server before rendering).
+    "frame-src 'self' https:" + (i.isDev && i.gameOrigin ? ` ${i.gameOrigin}` : ""),
+    "media-src 'self'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(i.isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+
+/** Policy for the built-in games under /play: nothing from outside, and only this site may frame them. */
+export const PLAY_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
 /** Report-only policy: Trusted Types rollout (React/Next may not be fully TT-clean yet). */
 export function buildTrustedTypesReportOnlyCsp(appOrigin: string): string {
   const reportUri = appOrigin ? `${appOrigin}${CSP_REPORT_PATH}` : CSP_REPORT_PATH;

@@ -95,5 +95,11 @@
     "ink": "#170a38",
     "from": "#8a3ffc",
     "to": "#1fb6c9"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Start low on the board. Matches near the bottom move more gems, so more of them line up by luck.",
+    "Hold two special gems next to each other before you swap them. Together they clear far more than one at a time.",
+    "Count your moves. In the last five, spend every special you have saved."
+  ]
 }

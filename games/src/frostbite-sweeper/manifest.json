@@ -94,5 +94,11 @@
     "ink": "#0c3247",
     "from": "#8fe0f2",
     "to": "#1f6f9f"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "A one in a corner with a single closed neighbour is a certain core. Flag it and move on.",
+    "Tap a number once its flags are placed. It opens the rest around it in one go.",
+    "When you must guess, guess away from the numbers, where cores are spread thinner."
+  ]
 }

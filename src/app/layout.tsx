@@ -1,27 +1,16 @@
-import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/figtree";
+import type { Metadata } from "next";
+import { siteUrl } from "@/server/content/url";
 import "./globals.css";
 
 /**
- * Root layout: only html/body + fonts. Public chrome lives in
- * src/app/(public)/layout.tsx, admin chrome in src/app/admin/layout.tsx.
- * Site-wide metadata defaults are generated from DB settings in the public layout.
+ * Root layout: only html and body. The public site brings its own fonts and styles in
+ * src/app/(public)/layout.tsx, the admin in src/app/admin/layout.tsx.
  */
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
-};
-
-export const viewport: Viewport = {
-  themeColor: "#0b0d10",
-  colorScheme: "dark",
-  width: "device-width",
-  initialScale: 1,
-};
+export const metadata: Metadata = { metadataBase: new URL(siteUrl()) };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

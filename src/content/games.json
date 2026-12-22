@@ -1,0 +1,2534 @@
+[
+ {
+  "slug": "blade-spin",
+  "title": "Blade Spin",
+  "line": "Throw blades into the spinning log. Hit another blade and it is over.",
+  "about": "Blade Spin is a one-tap test of nerve. Throw every blade into the spinning target without touching the ones already stuck in it. Slice fruit for bonus points, crack the target open and face a boss with its own rhythm every fifth stage.",
+  "how": "Stick every blade in the target.\n\n- Tap to throw.\n- Never hit another blade.\n- Slice fruit on the rim for bonus points.\n- Every fifth stage is a boss with a tricky spin.",
+  "controls": [
+   {
+    "input": "Tap / Click / Space",
+    "action": "Throw"
+   }
+  ],
+  "tips": [
+   "Watch one full turn before you throw. Every target has a rhythm, and bosses change theirs halfway.",
+   "Aim for the widest gap, not the nearest one. Two quick blades in a big gap are safer than one squeezed throw.",
+   "Fruit on the rim is a bonus, never a duty. Take it only when it passes over empty wood."
+  ],
+  "category": "arcade",
+  "tags": [
+   "one-tap",
+   "knife",
+   "timing",
+   "casual"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 500000,
+   "maxScorePerSecond": 400,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "stage-5",
+    "name": "Boss Breaker",
+    "description": "Break the first boss target."
+   },
+   {
+    "id": "fruit-10",
+    "name": "Fruit Ninjutsu",
+    "description": "Slice 10 pieces of fruit in one run."
+   },
+   {
+    "id": "stage-20",
+    "name": "Steady Hand",
+    "description": "Reach stage 20."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Take that throw again (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#17474d",
+   "mid": "#1a595c",
+   "from": "#1f7a78",
+   "to": "#0f2f3a",
+   "accent": "#ffcf4d",
+   "onAccent": "#141b45",
+   "soft": "#e0ecec"
+  },
+  "lockup": {
+   "em": 3.558,
+   "lines": [
+    {
+     "t": "Blade",
+     "w": 116.7
+    },
+    {
+     "t": "Spin",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "bubble-frenzy",
+  "title": "Bubble Frenzy",
+  "line": "Aim, bounce and pop. Match three glossy bubbles and drop everything hanging below.",
+  "about": "Bubble Frenzy is the classic bubble shooter with glassy bubbles, springy physics and huge drops. Bank shots off the walls, clear clusters to drop whatever hangs underneath, and use bombs and rainbows when the ceiling gets close.",
+  "how": "Clear bubbles before they reach the line.\n\n- Aim and release to shoot. Shots bounce off the walls.\n- Match three or more of a colour to pop them.\n- Cut off a cluster and everything below falls for bonus points.\n- Tap the spare bubble to swap.",
+  "controls": [
+   {
+    "input": "Drag and release / Mouse",
+    "action": "Aim and shoot"
+   },
+   {
+    "input": "Right click / Tap spare",
+    "action": "Swap bubbles"
+   }
+  ],
+  "tips": [
+   "Shoot high first. Cutting a cluster near the ceiling drops everything that hangs from it.",
+   "Use the walls. A bank shot reaches colours that a straight shot cannot see.",
+   "Swap to your spare bubble before you settle for a bad shot."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "bubble-shooter",
+   "match-3",
+   "casual",
+   "aim"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 5000000,
+   "maxScorePerSecond": 8000,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "drop-15",
+    "name": "Avalanche",
+    "description": "Drop 15 bubbles with one shot."
+   },
+   {
+    "id": "bank-pop",
+    "name": "Trick Shot",
+    "description": "Pop a cluster off a wall bounce."
+   },
+   {
+    "id": "level-10",
+    "name": "Bubble Master",
+    "description": "Clear level 10."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Push the bubbles back up (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#1e5393",
+   "mid": "#357fb9",
+   "from": "#5fd0ff",
+   "to": "#7a5cff",
+   "accent": "#ffd447",
+   "onAccent": "#141b45",
+   "soft": "#e9f8ff"
+  },
+  "lockup": {
+   "em": 5.62,
+   "lines": [
+    {
+     "t": "Bubble",
+     "w": 150
+    },
+    {
+     "t": "Frenzy",
+     "w": 146.7
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "carrom-king",
+  "title": "Carrom King",
+  "line": "The classic carrom board in glossy 3D. Beat the computer, win the queen.",
+  "about": "Carrom King brings the family board game to your browser with real striker physics and a polished wooden board. Slide the striker, pull back to set your power and flick. Pocket your coins before the computer does, and cover the queen for the big points.",
+  "how": "Pocket all nine of your coins before your opponent.\n\n- Slide the striker along your baseline.\n- Pull back anywhere on the board to aim, further for more power, then release.\n- Pocket a coin to take another turn.\n- Pocket the red queen, then one of your own coins to keep it.\n- Pocket the striker and you lose a coin.",
+  "controls": [
+   {
+    "input": "Drag the striker",
+    "action": "Position"
+   },
+   {
+    "input": "Pull back and release",
+    "action": "Aim and flick"
+   }
+  ],
+  "tips": [
+   "Soft shots win games. Most coins near a pocket need a nudge, not a hammer blow.",
+   "Go for the queen only when you already have an easy coin lined up to cover it.",
+   "Leave the striker away from the pockets. Sinking it costs you a coin."
+  ],
+  "category": "sports",
+  "tags": [
+   "carrom",
+   "physics",
+   "3d",
+   "vs-ai"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 100000,
+   "maxScorePerSecond": 300,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "win-1",
+    "name": "On the Board",
+    "description": "Win your first game."
+   },
+   {
+    "id": "queen",
+    "name": "Royal Cover",
+    "description": "Pocket and cover the queen."
+   },
+   {
+    "id": "run-4",
+    "name": "On a Roll",
+    "description": "Pocket 4 coins in one turn."
+   }
+  ],
+  "rewards": [],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#4a2417",
+   "mid": "#7c4d2a",
+   "from": "#d99a4e",
+   "to": "#5a2a1f",
+   "accent": "#ff5a4d",
+   "onAccent": "#141b45",
+   "soft": "#faf1e6"
+  },
+  "lockup": {
+   "em": 3.494,
+   "lines": [
+    {
+     "t": "Carrom",
+     "w": 80.7
+    },
+    {
+     "t": "King",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "crystal-cascade",
+  "title": "Crystal Cascade",
+  "line": "Swap cut gems, chain cascades and forge powerful crystals in 30 moves.",
+  "about": "Crystal Cascade is a match-3 with real cut gems that catch the light. Swap two neighbours to line up three or more, then let the cascades do the work. Bigger matches forge Strikers, Bursts and Prisms, and combining two of them clears half the board.",
+  "how": "Score as much as you can in 30 moves.\n\n- Swap two neighbouring gems to line up three or more.\n- Match four to forge a Striker that clears a line.\n- Match an L or T to forge a Burst that clears an area.\n- Match five in a line to forge a Prism that clears a colour.\n- Swap two special gems together for a huge combo.",
+  "controls": [
+   {
+    "input": "Swipe / Click two gems",
+    "action": "Swap"
+   },
+   {
+    "input": "Arrow keys and Space",
+    "action": "Move and pick"
+   }
+  ],
+  "tips": [
+   "Start low on the board. Matches near the bottom move more gems, so more of them line up by luck.",
+   "Hold two special gems next to each other before you swap them. Together they clear far more than one at a time.",
+   "Count your moves. In the last five, spend every special you have saved."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "match-3",
+   "puzzle",
+   "casual",
+   "gems",
+   "relaxing"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 500000,
+   "maxScorePerSecond": 4000,
+   "minDurationMs": 3000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-match",
+    "name": "First Spark",
+    "description": "Make your first match."
+   },
+   {
+    "id": "gem-smith",
+    "name": "Gem Smith",
+    "description": "Forge any special crystal."
+   },
+   {
+    "id": "prism-forged",
+    "name": "Prism Forged",
+    "description": "Match 5 in a line to forge a Prism."
+   },
+   {
+    "id": "chain-4",
+    "name": "Chain Reaction",
+    "description": "Reach a 4-step cascade from one move."
+   },
+   {
+    "id": "score-3000",
+    "name": "Gleaming",
+    "description": "Score 3,000 points in one game."
+   },
+   {
+    "id": "score-8000",
+    "name": "Crystal Crown",
+    "description": "Score 8,000 points in one game."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Five more moves (once per game)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#2b1160",
+   "mid": "#4c2197",
+   "from": "#8a3ffc",
+   "to": "#1fb6c9",
+   "accent": "#7af0ff",
+   "onAccent": "#141b45",
+   "soft": "#efe4ff"
+  },
+  "lockup": {
+   "em": 6.307,
+   "lines": [
+    {
+     "t": "Crystal",
+     "w": 150
+    },
+    {
+     "t": "Cascade",
+     "w": 132.5
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "drift-rally",
+  "title": "Drift Rally",
+  "line": "Throw a rally car sideways down a frozen mountain road and hold the drift.",
+  "about": "Drift Rally is all about the slide. Power a rally car down an endless mountain road, throw it into the bends and hold long drifts to fill your boost. Skim past slower cars for near-miss bonuses, hit ice boosts, and stay out of the snow banks as day turns to a floodlit night.",
+  "how": "Drive as far as you can and drift for points.\n\n- Steer into bends. The car slides, so turn in early.\n- Long drifts build a multiplier.\n- Pass close to traffic for near-miss points.\n- Hitting the snow bank slows you. Hit a car and the run is over.",
+  "controls": [
+   {
+    "input": "Drag / Left and Right",
+    "action": "Steer"
+   },
+   {
+    "input": "Auto",
+    "action": "Throttle"
+   }
+  ],
+  "tips": [
+   "Turn in before the bend, not at it. The car slides wide, so an early nose keeps you off the bank.",
+   "A long, shallow drift is worth more than three short ones because the multiplier keeps growing.",
+   "Save boost for straights after a chain of bends, when the road opens up."
+  ],
+  "category": "racing",
+  "tags": [
+   "racing",
+   "rally",
+   "drift",
+   "cars",
+   "3d",
+   "endless"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 500000,
+   "maxScorePerSecond": 250,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-km",
+    "name": "Cold Start",
+    "description": "Drive one kilometre in a single run."
+   },
+   {
+    "id": "near-miss-5",
+    "name": "Whisker Close",
+    "description": "Pull off 5 near misses in one run."
+   },
+   {
+    "id": "boost-5",
+    "name": "Nitro Frost",
+    "description": "Collect 5 ice boosts in one run."
+   },
+   {
+    "id": "score-3000",
+    "name": "Rally Legend",
+    "description": "Score 3,000 points in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Back on the road (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#1c3f7a",
+   "mid": "#3f6ea5",
+   "from": "#7fc4f5",
+   "to": "#28337f",
+   "accent": "#ff5a3d",
+   "onAccent": "#141b45",
+   "soft": "#edf7fe"
+  },
+  "lockup": {
+   "em": 3.877,
+   "lines": [
+    {
+     "t": "Drift",
+     "w": 142.5
+    },
+    {
+     "t": "Rally",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "frost-2048",
+  "title": "Frost 2048",
+  "line": "Slide glowing ice blocks, merge matching pairs and build your way to 2048.",
+  "about": "Frost 2048 puts the classic number puzzle on a frozen lake. Slide the ice blocks, merge matching pairs and watch the board light up as the numbers climb. Every block has weight, every merge cracks and sparkles, and the northern lights grow brighter with your best tile.",
+  "how": "Join matching blocks to reach 2048.\n\n- Slide in any direction. Every block moves as far as it can.\n- Two blocks with the same number merge into one.\n- A new block appears after every move. When nothing can move, the game ends.\n- Keep your biggest block in a corner.",
+  "controls": [
+   {
+    "input": "Swipe / Arrow keys / WASD",
+    "action": "Slide the blocks"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Pick a corner for your biggest block and never move away from it.",
+   "Work with three directions only. The fourth one is what pulls your board apart.",
+   "Merge small blocks early. A board full of twos and fours leaves no room to recover."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "2048",
+   "puzzle",
+   "numbers",
+   "merge",
+   "logic",
+   "casual",
+   "single-player"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 4000000,
+   "maxScorePerSecond": 6000,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "2048-v1"
+  },
+  "achievements": [
+   {
+    "id": "reach-256",
+    "name": "Cold Snap",
+    "description": "Create a 256 tile."
+   },
+   {
+    "id": "reach-512",
+    "name": "Deep Freeze",
+    "description": "Create a 512 tile."
+   },
+   {
+    "id": "reach-1024",
+    "name": "Permafrost",
+    "description": "Create a 1024 tile."
+   },
+   {
+    "id": "reach-2048",
+    "name": "Frost 2048",
+    "description": "Create the 2048 tile."
+   },
+   {
+    "id": "score-20000",
+    "name": "Avalanche",
+    "description": "Score 20,000 points in a single game."
+   }
+  ],
+  "rewards": [],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#12336b",
+   "mid": "#1c4d90",
+   "from": "#2f7dd6",
+   "to": "#0f2a5c",
+   "accent": "#7fe3ff",
+   "onAccent": "#141b45",
+   "soft": "#e2edf9"
+  },
+  "lockup": {
+   "em": 3.737,
+   "lines": [
+    {
+     "t": "Frost",
+     "w": 119.7
+    },
+    {
+     "t": "2048",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "frost-blocks",
+  "title": "Frost Blocks",
+  "line": "Drop chunky ice pieces onto the board, clear full lines and keep the combo alive.",
+  "about": "Frost Blocks is a relaxed block puzzle with chunky, glassy ice. Drag three pieces at a time onto an 8 by 8 board, fill rows and columns to shatter them, and chain clears for a growing combo. There is no timer, only space.",
+  "how": "Fill rows and columns to clear them.\n\n- Drag any of the three pieces onto the board.\n- Full rows and columns shatter and score.\n- Clear lines on back-to-back turns to build a combo.\n- The game ends when none of your pieces fit.",
+  "controls": [
+   {
+    "input": "Drag",
+    "action": "Place a piece"
+   }
+  ],
+  "tips": [
+   "Keep space for the big square. It ends more games than any other piece.",
+   "Place all three pieces in your head before you drag the first one.",
+   "Clearing on back-to-back turns builds the combo, so set up the next line before you take this one."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "blocks",
+   "block-puzzle",
+   "drag-and-drop",
+   "lines",
+   "combo",
+   "casual"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 2000000,
+   "maxScorePerSecond": 2500,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-clear",
+    "name": "Thaw",
+    "description": "Clear your first row or column."
+   },
+   {
+    "id": "triple-clear",
+    "name": "Ice Breaker",
+    "description": "Clear three or more lines with one piece."
+   },
+   {
+    "id": "combo-3",
+    "name": "Cold Streak",
+    "description": "Clear lines on three placements in a row."
+   },
+   {
+    "id": "score-2000",
+    "name": "Glacier Architect",
+    "description": "Score 2,000 points in one game."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Swap in three fresh pieces (once per game)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#15518d",
+   "mid": "#2f7bb1",
+   "from": "#5fc8f5",
+   "to": "#1c4fa8",
+   "accent": "#ffd34d",
+   "onAccent": "#141b45",
+   "soft": "#e9f7fe"
+  },
+  "lockup": {
+   "em": 4.75,
+   "lines": [
+    {
+     "t": "Frost",
+     "w": 150
+    },
+    {
+     "t": "Blocks",
+     "w": 130.6
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "frostbite-sweeper",
+  "title": "Frostbite Sweeper",
+  "line": "Chip away the ice, read the numbers and leave the frost cores asleep.",
+  "about": "Frostbite Sweeper is classic logic sweeping on a frozen lake. Tap to break the ice, read the numbers to find the hidden cores and flag what you do not trust. Three board sizes, a first tap that is always safe, and slabs that crack open in a wave when you hit an empty patch.",
+  "how": "Uncover every safe tile.\n\n- Tap a tile to break it. The number shows how many cores touch it.\n- Long press or right click to plant a flag.\n- Tap a number with all its flags placed to open the rest around it.\n- Your first tap is always safe.",
+  "controls": [
+   {
+    "input": "Tap / Click",
+    "action": "Break the ice"
+   },
+   {
+    "input": "Long press / Right click",
+    "action": "Flag"
+   },
+   {
+    "input": "Arrow keys, Space, F",
+    "action": "Move, break, flag"
+   }
+  ],
+  "tips": [
+   "A one in a corner with a single closed neighbour is a certain core. Flag it and move on.",
+   "Tap a number once its flags are placed. It opens the rest around it in one go.",
+   "When you must guess, guess away from the numbers, where cores are spread thinner."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "minesweeper",
+   "logic",
+   "puzzle",
+   "grid",
+   "single-player"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 10000,
+   "maxScorePerSecond": 2500,
+   "minDurationMs": 300,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-thaw",
+    "name": "First Thaw",
+    "description": "Clear any board."
+   },
+   {
+    "id": "quick-thaw",
+    "name": "Quick Thaw",
+    "description": "Clear a Beginner board in under 30 seconds."
+   },
+   {
+    "id": "deep-freeze",
+    "name": "Deep Freeze",
+    "description": "Clear an Intermediate board."
+   },
+   {
+    "id": "glacier-master",
+    "name": "Glacier Master",
+    "description": "Clear an Expert board."
+   },
+   {
+    "id": "flagless",
+    "name": "No Flags Needed",
+    "description": "Clear a board without placing a single flag."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Defuse that core and keep playing (once per board)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#1b597d",
+   "mid": "#4488a6",
+   "from": "#8fe0f2",
+   "to": "#1f6f9f",
+   "accent": "#ff6b5e",
+   "onAccent": "#141b45",
+   "soft": "#effbfd"
+  },
+  "lockup": {
+   "em": 7.614,
+   "lines": [
+    {
+     "t": "Frostbite",
+     "w": 142.1
+    },
+    {
+     "t": "Sweeper",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "frostline-defense",
+  "title": "Frostline Defense",
+  "line": "Build, upgrade and hold a snowy pass against 20 waves of thaw creatures.",
+  "about": "Frostline Defense is a compact tower defence on a snowy diorama. Place frost, bolt and mortar towers beside the trail, upgrade them into tall glowing spires and time your waves. Fast sparks, shielded cinders and lumbering Thaw Brutes all want to melt the crystal at the end of the road.",
+  "how": "Protect the crystal for 20 waves.\n\n- Tap a snowy tile to build. Tap a tower to upgrade or sell it.\n- Frost towers slow, bolt towers hit hard, mortars hit groups.\n- Send the next wave early for bonus gold.\n- Every enemy that gets through costs a life.",
+  "controls": [
+   {
+    "input": "Tap / Click",
+    "action": "Build, upgrade, sell"
+   },
+   {
+    "input": "1 2 3",
+    "action": "Pick a tower"
+   },
+   {
+    "input": "Space",
+    "action": "Send the next wave"
+   }
+  ],
+  "tips": [
+   "Frost towers go first. Slowed creatures spend longer in range of everything else.",
+   "Build at the bends. A tower on a corner covers two stretches of trail.",
+   "Send waves early while you are ahead. The bonus gold pays for the upgrade you need later."
+  ],
+  "category": "action",
+  "tags": [
+   "tower-defense",
+   "strategy",
+   "waves",
+   "upgrades",
+   "3d"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 60000,
+   "maxScorePerSecond": 400,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-tower",
+    "name": "Groundbreaker",
+    "description": "Build your first tower."
+   },
+   {
+    "id": "full-arsenal",
+    "name": "Full Arsenal",
+    "description": "Have all three tower types on the map at once."
+   },
+   {
+    "id": "max-tower",
+    "name": "Peak Frost",
+    "description": "Upgrade a tower to level 3."
+   },
+   {
+    "id": "wave-5",
+    "name": "Holding the Line",
+    "description": "Clear wave 5."
+   },
+   {
+    "id": "wave-10",
+    "name": "Deep Winter",
+    "description": "Clear wave 10."
+   },
+   {
+    "id": "brute-breaker",
+    "name": "Brute Breaker",
+    "description": "Defeat a Thaw Brute."
+   },
+   {
+    "id": "hundred-frozen",
+    "name": "Hundred Frozen",
+    "description": "Defeat 100 enemies in one run."
+   },
+   {
+    "id": "victory",
+    "name": "Frostline Held",
+    "description": "Survive all 20 waves."
+   },
+   {
+    "id": "flawless",
+    "name": "Unbroken Ice",
+    "description": "Win without losing a single life."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Restore five lives (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#274e8c",
+   "mid": "#5c83b4",
+   "from": "#bfe6ff",
+   "to": "#4a4fb8",
+   "accent": "#7af0ff",
+   "onAccent": "#141b45",
+   "soft": "#f6fcff"
+  },
+  "lockup": {
+   "em": 6.942,
+   "lines": [
+    {
+     "t": "Frostline",
+     "w": 136.7
+    },
+    {
+     "t": "Defense",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "glacier-dash",
+  "title": "Glacier Dash",
+  "line": "Run, jump and belly-slide across a breaking glacier with Pip.",
+  "about": "Glacier Dash is a side-on endless runner with a big sense of depth. Pip sprints across drifting ice floes, leaps crevasses, bounces off seals and belly-slides under icicles. The ice breaks up faster the further you go.",
+  "how": "Run as far as you can.\n\n- Tap to jump. Tap again in the air for a double jump.\n- Swipe down or hold Down to belly-slide under icicles.\n- Collect frost shards and bounce on seals for extra height.\n- Do not fall between the floes.",
+  "controls": [
+   {
+    "input": "Tap / Space / Up",
+    "action": "Jump, double jump"
+   },
+   {
+    "input": "Swipe down / Down",
+    "action": "Belly-slide"
+   }
+  ],
+  "tips": [
+   "Save the second jump. You can use it as late as the moment you start to drop.",
+   "Seals throw you higher than a double jump, so steer for them when shards hang in the air.",
+   "Slide early under icicles. Pip needs a moment to get up again."
+  ],
+  "category": "runners",
+  "tags": [
+   "runner",
+   "endless-runner",
+   "jump",
+   "reflex",
+   "one-button"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 250000,
+   "maxScorePerSecond": 120,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "dash-100",
+    "name": "First Tracks",
+    "description": "Run 100 metres in one run."
+   },
+   {
+    "id": "dash-500",
+    "name": "Glacier Runner",
+    "description": "Run 500 metres in one run."
+   },
+   {
+    "id": "dash-1500",
+    "name": "Ice Legend",
+    "description": "Run 1,500 metres in one run."
+   },
+   {
+    "id": "shards-20",
+    "name": "Shard Collector",
+    "description": "Collect 20 frost shards in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Climb back onto the ice (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#26548d",
+   "mid": "#5085b5",
+   "from": "#9fe0ff",
+   "to": "#5a6fe0",
+   "accent": "#ffd34d",
+   "onAccent": "#141b45",
+   "soft": "#f2fbff"
+  },
+  "lockup": {
+   "em": 4.131,
+   "lines": [
+    {
+     "t": "Glacier",
+     "w": 104.4
+    },
+    {
+     "t": "Dash",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "helix-plunge",
+  "title": "Helix Plunge",
+  "line": "Spin the tower, drop through the gaps and smash through floors when you catch fire.",
+  "about": "Helix Plunge drops a bouncing ball down a spiral tower. Rotate the tower so the ball falls through the gaps and never touches a hot tile. Fall through three floors without stopping and the ball catches fire, then the next floor you hit shatters. Every level is new, faster and trickier.",
+  "how": "Guide the ball to the bottom of each tower.\n\n- Drag to spin the tower.\n- Never land on a glowing hot tile.\n- Fall three floors in a row to ignite, then smash straight through the next one.",
+  "controls": [
+   {
+    "input": "Drag / Left and Right",
+    "action": "Spin the tower"
+   }
+  ],
+  "tips": [
+   "Turn the tower while the ball is rising. You will be over the gap when it comes down.",
+   "Three floors in a row light the ball. Then it smashes the next floor, hot tiles included.",
+   "Stay calm on wide floors and set up the next two gaps before you drop."
+  ],
+  "category": "arcade",
+  "tags": [
+   "ball",
+   "3d",
+   "casual",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 2000000,
+   "maxScorePerSecond": 1500,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "level-5",
+    "name": "Deep Dive",
+    "description": "Clear level 5."
+   },
+   {
+    "id": "fireball",
+    "name": "Fireball",
+    "description": "Smash a floor while on fire."
+   },
+   {
+    "id": "combo-6",
+    "name": "Free Fall",
+    "description": "Fall through 6 floors in a row."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Bounce back and keep falling (once per level)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#0e5671",
+   "mid": "#167d90",
+   "from": "#25c4c9",
+   "to": "#6a3fd6",
+   "accent": "#ff5fa2",
+   "onAccent": "#141b45",
+   "soft": "#e0f7f7"
+  },
+  "lockup": {
+   "em": 3.992,
+   "lines": [
+    {
+     "t": "Helix",
+     "w": 150
+    },
+    {
+     "t": "Plunge",
+     "w": 109.1
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "hoop-heat",
+  "title": "Hoop Heat",
+  "line": "Flick the ball, hear the swish, catch fire. The hoop starts moving when you do.",
+  "about": "Hoop Heat is a pure flick-shot basketball game. Swipe towards the hoop, sink shots back to back and the ball catches fire for bonus points. The hoop slides, rises and backs away as your streak grows, and the clock only refills when you score.",
+  "how": "Score as many baskets as you can before the clock runs out.\n\n- Flick up towards the hoop to shoot.\n- Clean shots with no rim are worth more.\n- Three in a row sets the ball on fire for double points.\n- Every basket adds time.",
+  "controls": [
+   {
+    "input": "Flick / Drag and release",
+    "action": "Shoot"
+   },
+   {
+    "input": "Arrow keys and Space",
+    "action": "Aim and shoot"
+   }
+  ],
+  "tips": [
+   "Follow through straight. A flick that ends to one side sends the ball to that side.",
+   "A clean swish pays more than a bank shot, so aim just past the front rim.",
+   "Once the hoop moves, shoot at where it will be, not where it is."
+  ],
+  "category": "sports",
+  "tags": [
+   "basketball",
+   "3d",
+   "one-hand",
+   "physics"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 200000,
+   "maxScorePerSecond": 60,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "swish-5",
+    "name": "Nothing But Net",
+    "description": "Make 5 clean shots in a row."
+   },
+   {
+    "id": "fire",
+    "name": "Heating Up",
+    "description": "Set the ball on fire."
+   },
+   {
+    "id": "score-100",
+    "name": "Triple Digits",
+    "description": "Score 100 points in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "15 more seconds on the clock (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#3b1d5e",
+   "mid": "#803858",
+   "from": "#ff6a4d",
+   "to": "#5b2a9a",
+   "accent": "#ff8a3d",
+   "onAccent": "#141b45",
+   "soft": "#ffeae6"
+  },
+  "lockup": {
+   "em": 3.986,
+   "lines": [
+    {
+     "t": "Hoop",
+     "w": 142.1
+    },
+    {
+     "t": "Heat",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "hop-crossing",
+  "title": "Hop Crossing",
+  "line": "Hop Pip across busy roads, rolling logs and railway lines before the blizzard catches up.",
+  "about": "Hop Crossing sends Pip the penguin on a long walk home. Tap to hop forward, swipe to sidestep, and time your way through traffic, log rivers and express trains. The seasons change as you travel and a blizzard rolls in behind you, so do not stand still.",
+  "how": "Hop as far as you can.\n\n- Tap to hop forward, swipe to move in any direction.\n- Wait for a gap in traffic and ride the logs across water.\n- When the crossing lights flash, a train is coming.\n- Keep moving. The blizzard is right behind you.",
+  "controls": [
+   {
+    "input": "Tap / Up",
+    "action": "Hop forward"
+   },
+   {
+    "input": "Swipe / Arrow keys",
+    "action": "Move in any direction"
+   }
+  ],
+  "tips": [
+   "Look two rows ahead. Hopping into a safe row beats waiting on a dangerous one.",
+   "Logs move at different speeds. Step onto the slow one and let the fast one come to you.",
+   "Flashing lights mean a train within a second. Never race it."
+  ],
+  "category": "arcade",
+  "tags": [
+   "one-tap",
+   "3d",
+   "casual",
+   "endless",
+   "cute"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 20000,
+   "maxScorePerSecond": 12,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "hop-50",
+    "name": "Out for a Walk",
+    "description": "Cross 50 rows in one run."
+   },
+   {
+    "id": "hop-150",
+    "name": "Long Way Home",
+    "description": "Cross 150 rows in one run."
+   },
+   {
+    "id": "log-10",
+    "name": "Log Roller",
+    "description": "Ride 10 logs in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Hop back up and keep going (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#335376",
+   "mid": "#5c8685",
+   "from": "#a8e6a1",
+   "to": "#4aa8e8",
+   "accent": "#ffcf3f",
+   "onAccent": "#141b45",
+   "soft": "#f3fcf2"
+  },
+  "lockup": {
+   "em": 3.181,
+   "lines": [
+    {
+     "t": "Hop",
+     "w": 150
+    },
+    {
+     "t": "Crossing",
+     "w": 65.1
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "ice-serpent",
+  "title": "Ice Serpent",
+  "line": "A smooth 3D snake on a frozen pond. Eat, grow, and never bite your own tail.",
+  "about": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The longer you get, the faster and tighter it becomes.",
+  "how": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Do not hit the walls, the rocks or your own body.",
+  "controls": [
+   {
+    "input": "Swipe / Arrow keys / WASD",
+    "action": "Turn"
+   }
+  ],
+  "tips": [
+   "Move in long, tidy loops. Tight turns box you in once the body is long.",
+   "Gems melt fast. Go for one only if your path out of there is clear.",
+   "Follow your own tail when you need time. The space it leaves is always safe."
+  ],
+  "category": "arcade",
+  "tags": [
+   "snake",
+   "classic",
+   "reflex",
+   "casual",
+   "3d"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 20000,
+   "maxScorePerSecond": 60,
+   "minDurationMs": 1000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-bite",
+    "name": "First Bite",
+    "description": "Eat your first berry."
+   },
+   {
+    "id": "length-25",
+    "name": "Long Winter",
+    "description": "Grow the serpent to 25 segments."
+   },
+   {
+    "id": "score-300",
+    "name": "Frost Feast",
+    "description": "Score 300 points in one run."
+   },
+   {
+    "id": "score-800",
+    "name": "Serpent Sage",
+    "description": "Score 800 points in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Shake it off and keep slithering (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#0e5660",
+   "mid": "#1d817d",
+   "from": "#39d0b2",
+   "to": "#14508a",
+   "accent": "#ffcf4d",
+   "onAccent": "#141b45",
+   "soft": "#e3f8f4"
+  },
+  "lockup": {
+   "em": 2.541,
+   "lines": [
+    {
+     "t": "Ice",
+     "w": 150
+    },
+    {
+     "t": "Serpent",
+     "w": 58
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "idol-escape",
+  "title": "Idol Escape",
+  "line": "You took the golden idol. Now outrun the bone guard through crumbling jungle ruins, one hairpin turn at a time.",
+  "about": "Idol Escape is an endless temple run with real corners. Sprint across a crumbling causeway above the treetops, swipe to take each turn, leap broken stone, and slide under blazing gates while the temple's skeleton guard closes in behind you. Grab shields, magnets and the sun dash, which takes the corners for you.",
+  "how": "Run as far as you can before the bone guard catches you.\n\n- Swipe left or right at a junction to turn.\n- On straight stretches the same swipe shifts you to a different lane.\n- Jump gaps and fallen logs, slide under burning gates.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
+  "controls": [
+   {
+    "input": "Swipe left or right / Arrow keys",
+    "action": "Turn at a corner, or change lane"
+   },
+   {
+    "input": "Swipe up / Up",
+    "action": "Jump"
+   },
+   {
+    "input": "Swipe down / Down",
+    "action": "Slide"
+   }
+  ],
+  "tips": [
+   "Swipe for the corner early. The turn is stored and happens at the junction.",
+   "Change lanes on the straights only. Near a junction the same swipe turns the corner.",
+   "One stumble is fine if you run clean for a while. The guard falls back again."
+  ],
+  "category": "runners",
+  "tags": [
+   "endless-runner",
+   "3d",
+   "running",
+   "jungle",
+   "adventure"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 5000000,
+   "maxScorePerSecond": 1500,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "ten-turns",
+    "name": "Sharp Corners",
+    "description": "Take 10 turns in one run."
+   },
+   {
+    "id": "one-k",
+    "name": "Into the Jungle",
+    "description": "Run 1,000 metres."
+   },
+   {
+    "id": "sun-dash",
+    "name": "Sun Dash",
+    "description": "Use the sun dash."
+   },
+   {
+    "id": "idol-200",
+    "name": "Treasure Hunter",
+    "description": "Collect 200 coins in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Get back up and keep running (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#15402f",
+   "mid": "#19563e",
+   "from": "#1f7f5a",
+   "to": "#f2c14e",
+   "accent": "#ffcb3d",
+   "onAccent": "#141b45",
+   "soft": "#e0ede8"
+  },
+  "lockup": {
+   "em": 3.007,
+   "lines": [
+    {
+     "t": "Idol",
+     "w": 150
+    },
+    {
+     "t": "Escape",
+     "w": 78.2
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": true,
+   "live": true
+  }
+ },
+ {
+  "slug": "last-light",
+  "title": "Last Light",
+  "line": "One torch, one graveyard, endless skeletons. Hold out until dawn.",
+  "about": "Last Light is a top-down survival shooter in a moonlit graveyard. Sweep your torch across the dark, keep moving and hold off waves of the risen dead. Pick up shotguns, repeaters, medkits and grenades, dash out of trouble, and see how many waves you can last.",
+  "how": "Survive as many waves as you can.\n\n- Move with one thumb and aim with the other. You fire while aiming.\n- Skeletons outside your torchlight are harder to see and hit harder.\n- Grab crates for better guns, medkits and grenades.\n- Reload when it is quiet.",
+  "controls": [
+   {
+    "input": "WASD and mouse",
+    "action": "Move, aim and shoot"
+   },
+   {
+    "input": "Two thumbs on touch",
+    "action": "Left moves, right aims and fires"
+   },
+   {
+    "input": "R / G / Space",
+    "action": "Reload, grenade, dash"
+   }
+  ],
+  "tips": [
+   "Keep your torch on the pack. Skeletons you cannot see hit harder.",
+   "Walk in circles around the plaza. Corners between gravestones are where runs end.",
+   "Reload between groups, not during them, and dash through a gap before it closes."
+  ],
+  "category": "action",
+  "tags": [
+   "zombies",
+   "shooter",
+   "survival",
+   "top-down",
+   "waves",
+   "3d"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 1000000,
+   "maxScorePerSecond": 400,
+   "minDurationMs": 2000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-blood",
+    "name": "First Light",
+    "description": "Drop your first skeleton."
+   },
+   {
+    "id": "brute-down",
+    "name": "Big One Down",
+    "description": "Take down a Brute."
+   },
+   {
+    "id": "wave-5",
+    "name": "Long Night",
+    "description": "Survive 5 waves."
+   },
+   {
+    "id": "wave-10",
+    "name": "Until Dawn",
+    "description": "Survive 10 waves."
+   },
+   {
+    "id": "kills-100",
+    "name": "Hundred Nights",
+    "description": "Drop 100 skeletons in one run."
+   },
+   {
+    "id": "score-5000",
+    "name": "Beacon",
+    "description": "Score 5,000 points in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "extra-life",
+    "label": "Get an extra life (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#16234f",
+   "mid": "#24366e",
+   "from": "#3f5aa8",
+   "to": "#141433",
+   "accent": "#ffb84d",
+   "onAccent": "#141b45",
+   "soft": "#e4e8f3"
+  },
+  "lockup": {
+   "em": 3.705,
+   "lines": [
+    {
+     "t": "Last",
+     "w": 150
+    },
+    {
+     "t": "Light",
+     "w": 134.3
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "metro-dash",
+  "title": "Metro Dash",
+  "line": "Sprint down live rail tracks, dodge trains and ride the rooftops as the city turns from day to neon night.",
+  "about": "Metro Dash is a fast three-lane endless runner. Swipe between tracks, vault barriers, roll under gates and run up ramps onto moving trains. Grab the magnet, spring boots, hoverboard and jetpack, bank coins and unlock new runners. The city shifts from bright morning to dusk to neon night the further you get.",
+  "how": "Stay ahead of the security drone for as long as you can.\n\n- Change lanes to avoid trains.\n- Jump red barriers, roll under yellow gates.\n- Run up ramps to reach the train roofs. The best coin lines are up there.\n- Clip the side of a train once and you stumble. Do it twice in a row and the drone catches you.",
+  "controls": [
+   {
+    "input": "Swipe / Arrow keys",
+    "action": "Change lane, jump, roll"
+   },
+   {
+    "input": "Down while jumping",
+    "action": "Slam to the ground"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Look for ramps. The train roofs hold the best coin lines and almost no barriers.",
+   "You can change lanes in the air, so jump first and pick your landing after.",
+   "After a stumble, run clean for a few seconds. A second one right away ends the run."
+  ],
+  "category": "runners",
+  "tags": [
+   "endless-runner",
+   "3d",
+   "running",
+   "city",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 5000000,
+   "maxScorePerSecond": 1500,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-km",
+    "name": "First Kilometre",
+    "description": "Run 1,000 metres in one go."
+   },
+   {
+    "id": "roof-rider",
+    "name": "Roof Rider",
+    "description": "Run on top of a train."
+   },
+   {
+    "id": "coin-300",
+    "name": "Loose Change",
+    "description": "Collect 300 coins in one run."
+   },
+   {
+    "id": "night-shift",
+    "name": "Night Shift",
+    "description": "Keep running until nightfall."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Keep running from where you crashed (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#1b3a6b",
+   "mid": "#225296",
+   "from": "#2f7fe6",
+   "to": "#ff8a5c",
+   "accent": "#ffc531",
+   "onAccent": "#141b45",
+   "soft": "#e2edfc"
+  },
+  "lockup": {
+   "em": 4.131,
+   "lines": [
+    {
+     "t": "Metro",
+     "w": 117.6
+    },
+    {
+     "t": "Dash",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": true,
+   "live": true
+  }
+ },
+ {
+  "slug": "neon-descent",
+  "title": "Neon Descent",
+  "line": "Steer a glowing ball down an endless neon slope. It only gets faster.",
+  "about": "Neon Descent is pure speed. A chrome ball rolls down a floating neon track that twists, drops and splits. Steer around blocks, thread the gates, hit boost pads and jump the gaps. One touch, one direction, no brakes.",
+  "how": "Stay on the track.\n\n- Steer left and right around red blocks.\n- Boost pads launch you across gaps.\n- Collect gems for points. The track speeds up the further you roll.",
+  "controls": [
+   {
+    "input": "Drag / Left and Right",
+    "action": "Steer"
+   }
+  ],
+  "tips": [
+   "Steer with small moves. The ball keeps its slide, and big swings throw you off the edge.",
+   "Look at the far end of the track, not at the ball.",
+   "Hit boost pads straight on, so you fly down the middle of the track."
+  ],
+  "category": "arcade",
+  "tags": [
+   "ball",
+   "3d",
+   "speed",
+   "endless"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 2000000,
+   "maxScorePerSecond": 900,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "slope-1k",
+    "name": "Terminal Velocity",
+    "description": "Roll 1,000 metres."
+   },
+   {
+    "id": "gems-50",
+    "name": "Gem Run",
+    "description": "Collect 50 gems in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Drop back onto the track (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#170b3b",
+   "mid": "#3a1780",
+   "from": "#7a2cff",
+   "to": "#00c2ff",
+   "accent": "#3df5c4",
+   "onAccent": "#141b45",
+   "soft": "#ece1ff"
+  },
+  "lockup": {
+   "em": 4.312,
+   "lines": [
+    {
+     "t": "Neon",
+     "w": 150
+    },
+    {
+     "t": "Descent",
+     "w": 95.1
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "nova-strike",
+  "title": "Nova Strike",
+  "line": "Fast space shooter with swarms, power-ups and giant bosses. Your guns never stop.",
+  "about": "Nova Strike is a classic vertical shooter with modern looks. Your ship fires on its own, so all you do is fly. Weave through bullet patterns, grab weapon upgrades, build a kill chain and take down a new boss every few waves.",
+  "how": "Survive the waves and beat the bosses.\n\n- Move your ship. It fires automatically.\n- Collect power cores to upgrade your guns and shields to absorb hits.\n- Kill without getting hit to build your multiplier.\n- Save your nova bomb for when the screen fills up.",
+  "controls": [
+   {
+    "input": "Drag / WASD / Arrow keys",
+    "action": "Fly"
+   },
+   {
+    "input": "Space / Bomb button",
+    "action": "Nova bomb"
+   }
+  ],
+  "tips": [
+   "Your ship is hit only at its centre. Wings can brush past bullets.",
+   "Stay low on the screen. It gives you more time to read a pattern.",
+   "Keep the nova bomb for the boss’s second pattern, not the first."
+  ],
+  "category": "action",
+  "tags": [
+   "space",
+   "3d",
+   "shoot-em-up",
+   "bosses",
+   "action"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 50000000,
+   "maxScorePerSecond": 60000,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "boss-1",
+    "name": "Giant Slayer",
+    "description": "Defeat your first boss."
+   },
+   {
+    "id": "chain-50",
+    "name": "Untouchable",
+    "description": "Reach a 50-kill chain."
+   },
+   {
+    "id": "full-power",
+    "name": "Overcharged",
+    "description": "Fully upgrade your guns."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Relaunch with full shields (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#120a35",
+   "mid": "#201160",
+   "from": "#3a1fb0",
+   "to": "#ff4fa0",
+   "accent": "#5ff0ff",
+   "onAccent": "#141b45",
+   "soft": "#e3e0f4"
+  },
+  "lockup": {
+   "em": 4.254,
+   "lines": [
+    {
+     "t": "Nova",
+     "w": 150
+    },
+    {
+     "t": "Strike",
+     "w": 120.6
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "orchard-slash",
+  "title": "Orchard Slash",
+  "line": "Swipe through flying fruit, chain juicy combos and leave the bombs alone.",
+  "about": "Orchard Slash is a juicy slicing game with fruit that really splits along your cut. Swipe through apples, melons and pineapples, link several in one stroke for combos, and catch the golden peach for a frenzy. One wrong swipe through a bomb ends the run.",
+  "how": "Slice fruit, dodge bombs.\n\n- Swipe to cut. Three or more fruit in one swipe is a combo.\n- Miss three fruit and the run ends.\n- Bombs end the run at once.\n- Golden peaches start a frenzy with no bombs.",
+  "controls": [
+   {
+    "input": "Swipe / Drag the mouse",
+    "action": "Slice"
+   }
+  ],
+  "tips": [
+   "Wait for three fruit to cross, then cut once. One long swipe beats three short ones.",
+   "Give bombs room. Let them drop away before you swipe through the middle.",
+   "Golden peaches start a frenzy with no bombs, so cut as fast as you like."
+  ],
+  "category": "arcade",
+  "tags": [
+   "slicing",
+   "fruit",
+   "swipe",
+   "combo",
+   "reflex",
+   "casual"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 250000,
+   "maxScorePerSecond": 300,
+   "minDurationMs": 500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "first-slice",
+    "name": "First Slice",
+    "description": "Slice your first fruit."
+   },
+   {
+    "id": "combo-3",
+    "name": "Triple Cut",
+    "description": "Slice 3 fruit in a single swipe."
+   },
+   {
+    "id": "combo-5",
+    "name": "Orchard Storm",
+    "description": "Slice 5 fruit in a single swipe."
+   },
+   {
+    "id": "score-500",
+    "name": "Fruit Stand",
+    "description": "Reach 500 points in one run."
+   },
+   {
+    "id": "score-1500",
+    "name": "Orchard Keeper",
+    "description": "Reach 1,500 points in one run."
+   },
+   {
+    "id": "survivor",
+    "name": "Steady Hands",
+    "description": "Keep a run going for 60 seconds."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "extra-life",
+    "label": "Get one extra life (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-01",
+  "version": "2.0.0",
+  "theme": {
+   "deep": "#245844",
+   "mid": "#498351",
+   "from": "#8fd36a",
+   "to": "#1f6a5a",
+   "accent": "#ffcf3f",
+   "onAccent": "#141b45",
+   "soft": "#eff9ea"
+  },
+  "lockup": {
+   "em": 4.572,
+   "lines": [
+    {
+     "t": "Orchard",
+     "w": 97.2
+    },
+    {
+     "t": "Slash",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "planet-merge",
+  "title": "Planet Merge",
+  "line": "Drop planets into the jar. Matching pairs merge into bigger worlds, all the way to the sun.",
+  "about": "Planet Merge is a calm physics puzzle that gets tense fast. Drop small worlds into the jar and let matching ones collide and merge into something bigger. Plan ahead, set up chain reactions and see if you can build a sun before the jar overflows.",
+  "how": "Merge matching planets.\n\n- Move left or right, then drop.\n- Two of the same kind merge into the next size up.\n- Do not let planets settle above the line.",
+  "controls": [
+   {
+    "input": "Drag / Mouse",
+    "action": "Aim"
+   },
+   {
+    "input": "Release / Click / Space",
+    "action": "Drop"
+   }
+  ],
+  "tips": [
+   "Keep the big planets on one side and feed them from the other.",
+   "Drop the smallest worlds last. They roll into the gaps the large ones leave.",
+   "Think in pairs. Two neighbours one size apart are one merge away from a chain."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "merge",
+   "physics",
+   "casual",
+   "space"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 1000000,
+   "maxScorePerSecond": 6000,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "make-saturn",
+    "name": "Ringmaster",
+    "description": "Create a ringed planet."
+   },
+   {
+    "id": "make-sun",
+    "name": "Let There Be Light",
+    "description": "Create a sun."
+   },
+   {
+    "id": "chain-4",
+    "name": "Chain Reaction",
+    "description": "Merge 4 times from one drop."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Clear the smallest planets from the jar (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#2a1f5c",
+   "mid": "#403495",
+   "from": "#6a5cff",
+   "to": "#ff7eb3",
+   "accent": "#ffb84d",
+   "onAccent": "#141b45",
+   "soft": "#eae8ff"
+  },
+  "lockup": {
+   "em": 5.336,
+   "lines": [
+    {
+     "t": "Planet",
+     "w": 150
+    },
+    {
+     "t": "Merge",
+     "w": 145.6
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "powder-rush",
+  "title": "Powder Rush",
+  "line": "Take Pip the penguin sledding down an endless mountain. Thread the pines, hit the ramps and land the flips.",
+  "about": "Powder Rush is an endless downhill sled ride through fresh snow. Steer Pip the penguin between pines and boulders, shave past trees for near-miss combos, launch off ice ramps for flips and scoop up presents on the way down. The mountain runs from bright morning through a pink sunset to an aurora-lit night, and it never stops getting faster.",
+  "how": "Ride as far down the mountain as you can.\n\n- Steer between trees, rocks and snowmen.\n- Skim past an obstacle for a near-miss bonus. Chain them for a combo.\n- Hit ramps to fly. Longer air means more flips and more points.\n- Hop over logs.",
+  "controls": [
+   {
+    "input": "Drag / Left and Right",
+    "action": "Steer"
+   },
+   {
+    "input": "Tap or swipe up / Space",
+    "action": "Hop"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Near misses pay best in a row. Pick a line close to the trees and stay on it.",
+   "Take ramps straight on. The longer you stay in the air, the more flips you land.",
+   "Hop over logs late, just before they reach you."
+  ],
+  "category": "runners",
+  "tags": [
+   "snow",
+   "3d",
+   "sled",
+   "endless",
+   "winter"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 3000000,
+   "maxScorePerSecond": 1200,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "double-flip",
+    "name": "Double Flip",
+    "description": "Land two flips in one jump."
+   },
+   {
+    "id": "combo-10",
+    "name": "Needle Threader",
+    "description": "Reach a 10x near-miss combo."
+   },
+   {
+    "id": "northern-lights",
+    "name": "Northern Lights",
+    "description": "Ride all the way into the night."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Dust off the snow and keep riding (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#234e85",
+   "mid": "#3e73ab",
+   "from": "#6fb7f2",
+   "to": "#eaf6ff",
+   "accent": "#ff5a5f",
+   "onAccent": "#141b45",
+   "soft": "#ebf5fd"
+  },
+  "lockup": {
+   "em": 4.095,
+   "lines": [
+    {
+     "t": "Powder",
+     "w": 94.2
+    },
+    {
+     "t": "Rush",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "sixer-smash",
+  "title": "Sixer Smash",
+  "line": "Pick your shot, time it right and hit it out of the stadium.",
+  "about": "Sixer Smash puts you on strike under the lights. Read the bowler, choose your side and swing at the right moment. Perfect timing clears the ropes, a late swing finds the fielder. Chase bigger targets over by over with yorkers, bouncers and slower balls in the mix.",
+  "how": "Score the target before you run out of balls or wickets.\n\n- Watch the ball pitch, then swing as it reaches you.\n- Swipe left, right or up to choose where to hit it. Tap to play straight.\n- Early or late swings go in the air. Three wickets and you are out.",
+  "controls": [
+   {
+    "input": "Swipe / Arrow keys",
+    "action": "Swing in that direction"
+   },
+   {
+    "input": "Tap / Space",
+    "action": "Straight drive"
+   }
+  ],
+  "tips": [
+   "Watch the bounce. A short ball climbs and wants a pull, a full one wants a straight drive.",
+   "Swing a touch late on slower balls. They are there to make you go early.",
+   "You need the target, not a six every time. A safe four keeps your wickets."
+  ],
+  "category": "sports",
+  "tags": [
+   "cricket",
+   "3d",
+   "timing",
+   "batting"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 1000000,
+   "maxScorePerSecond": 400,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "six-1",
+    "name": "Maximum",
+    "description": "Hit your first six."
+   },
+   {
+    "id": "six-3",
+    "name": "Hat-trick of Sixes",
+    "description": "Hit three sixes in a row."
+   },
+   {
+    "id": "chase-5",
+    "name": "Run Machine",
+    "description": "Win five chases in a row."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "One more wicket in hand (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#0f3b2e",
+   "mid": "#155d43",
+   "from": "#1f9d6b",
+   "to": "#1746a2",
+   "accent": "#ffd23f",
+   "onAccent": "#141b45",
+   "soft": "#e0f1ea"
+  },
+  "lockup": {
+   "em": 4.545,
+   "lines": [
+    {
+     "t": "Sixer",
+     "w": 150
+    },
+    {
+     "t": "Smash",
+     "w": 121.5
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "sky-stack",
+  "title": "Sky Stack",
+  "line": "Drop each slab square on the last. Miss the edge and it gets sliced off. How high can you go?",
+  "about": "Sky Stack is a one-tap tower builder. Slabs glide in from alternate sides; tap to drop them. Land one perfectly and the tower keeps its full width, chain perfects and the slab grows back. The sky shifts from sunrise to deep space as you climb.",
+  "how": "Tap when the moving slab lines up with the tower.\n\n- Any overhang gets sliced off, so your next slab is smaller.\n- Perfect drops keep the full width. Eight in a row makes the slab grow.",
+  "controls": [
+   {
+    "input": "Tap / Space / Click",
+    "action": "Drop the slab"
+   }
+  ],
+  "tips": [
+   "Tap to the beat. Slabs cross at an even pace, so count it out.",
+   "Eight perfect drops in a row make the slab grow back. Protect a streak when you have one.",
+   "Watch the edge of the tower, not the slab."
+  ],
+  "category": "arcade",
+  "tags": [
+   "stacking",
+   "one-tap",
+   "3d",
+   "casual"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 100000,
+   "maxScorePerSecond": 60,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "perfect-8",
+    "name": "Dead Straight",
+    "description": "Land 8 perfect drops in a row."
+   },
+   {
+    "id": "floor-50",
+    "name": "Fifty Floors",
+    "description": "Stack 50 slabs."
+   },
+   {
+    "id": "floor-100",
+    "name": "Edge of Space",
+    "description": "Stack 100 slabs."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Rebuild the top and keep stacking (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#5139bd",
+   "mid": "#8e57a0",
+   "from": "#ff8f6b",
+   "to": "#5b3fd0",
+   "accent": "#ffd34d",
+   "onAccent": "#141b45",
+   "soft": "#ffefea"
+  },
+  "lockup": {
+   "em": 2.974,
+   "lines": [
+    {
+     "t": "Sky",
+     "w": 150
+    },
+    {
+     "t": "Stack",
+     "w": 93.3
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ },
+ {
+  "slug": "turbo-traffic",
+  "title": "Turbo Traffic",
+  "line": "Thread a supercar through sunset highway traffic. The closer the pass, the bigger the score.",
+  "about": "Turbo Traffic is an endless highway racer about nerve. Weave through four lanes of cars, vans and trucks, collect near-miss combos and burn nitro when a gap opens. Watch for indicators: drivers do change lanes. Earn coins to unlock faster cars, and drive from golden hour into a neon city night.",
+  "how": "Go as far as you can without crashing.\n\n- Steer between lanes and overtake everything.\n- Pass close to a car for a near-miss bonus. Chain them for a multiplier.\n- Near misses fill your nitro. Use it for a burst of speed and double points.\n- Look for flashing indicators before a car changes lane.",
+  "controls": [
+   {
+    "input": "Drag / Left and Right",
+    "action": "Steer"
+   },
+   {
+    "input": "Tap the bolt / Up or Space",
+    "action": "Nitro"
+   },
+   {
+    "input": "Down",
+    "action": "Brake"
+   }
+  ],
+  "tips": [
+   "Indicators are honest. If a car blinks, it is coming into your lane.",
+   "Chain near misses along one side of the road instead of weaving across it.",
+   "Nitro doubles your points, so use it when the road ahead is busy but readable."
+  ],
+  "category": "racing",
+  "tags": [
+   "cars",
+   "3d",
+   "highway",
+   "endless",
+   "driving"
+  ],
+  "devices": [
+   "desktop",
+   "mobile",
+   "tablet"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 5000000,
+   "maxScorePerSecond": 2500,
+   "minDurationMs": 1500,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "combo-15",
+    "name": "Paint Swapper",
+    "description": "Chain 15 near misses."
+   },
+   {
+    "id": "speed-300",
+    "name": "Three Hundred",
+    "description": "Hit 300 km/h."
+   },
+   {
+    "id": "ten-km",
+    "name": "Long Haul",
+    "description": "Drive 10 km in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Repair the car and keep driving (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-22",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#3a1f5c",
+   "mid": "#7f4456",
+   "from": "#ff8a4c",
+   "to": "#5b2a8c",
+   "accent": "#ff6a3d",
+   "onAccent": "#141b45",
+   "soft": "#ffefe6"
+  },
+  "lockup": {
+   "em": 5.144,
+   "lines": [
+    {
+     "t": "Turbo",
+     "w": 150
+    },
+    {
+     "t": "Traffic",
+     "w": 129.4
+    }
+   ]
+  },
+  "art": {
+   "clip": false,
+   "hero": false,
+   "live": false
+  }
+ }
+]

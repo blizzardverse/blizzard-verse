@@ -87,5 +87,11 @@
     "ink": "#0c2145",
     "from": "#2f7dd6",
     "to": "#0f2a5c"
-  }
+  },
+  "released": "2026-12-01",
+  "tips": [
+    "Pick a corner for your biggest block and never move away from it.",
+    "Work with three directions only. The fourth one is what pulls your board apart.",
+    "Merge small blocks early. A board full of twos and fours leaves no room to recover."
+  ]
 }

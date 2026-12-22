@@ -1,37 +1,8 @@
 "use client";
 import { useEffect } from "react";
-import Link from "next/link";
-import { Button, buttonClasses } from "@/components/ui/button";
-import { ErrorState } from "@/components/ui/empty-state";
-import { Container } from "@/components/public/container";
+import { Lost } from "@/components/site/lost";
 
-export default function PublicError({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-  const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
-  return (
-    <Container className="py-16">
-      <ErrorState
-        as="h1"
-        title="This page didn't load"
-        description={
-          <>
-            Something went wrong while loading it. Try again, or head back to the homepage.
-            {digest ? <span className="mt-2 block text-xs text-muted">Reference: {digest}</span> : null}
-          </>
-        }
-        action={
-          <>
-            <Button variant="primary" icon="restart" onClick={() => retry()}>
-              Try again
-            </Button>
-            <Link href="/" className={buttonClasses("quiet")}>
-              Go to homepage
-            </Link>
-          </>
-        }
-      />
-    </Container>
-  );
+export default function PublicError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { console.error(error); }, [error]);
+  return <Lost title="The snow hasn’t settled" text={`This page didn’t load properly. Try it again.${error.digest ? ` If it keeps happening, mention code ${error.digest}.` : ""}`}><button type="button" className="btn" onClick={() => reset()}>Try again</button></Lost>;
 }

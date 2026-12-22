@@ -1,44 +1,16 @@
 import type { MetadataRoute } from "next";
-import { cols } from "@/server/db/collections";
-import { queryTimeout } from "@/server/db/client";
-import { publishedGameFilter } from "@/server/services/games/public";
-import { listPublishedPageSlugs } from "@/server/services/pages/public";
-import { absoluteUrl } from "@/components/public/seo";
+import { absoluteUrl, getCategories, getCollections, getGames, getPage } from "@/server/content";
 
-// Built from live data on request, not at build time.
-export const dynamic = "force-dynamic";
-
-const MAX_URLS = 45_000;
-
-async function publishedGames() {
-  return (await cols.games())
-    .find({ $and: [publishedGameFilter(), { "seo.noindex": { $ne: true } }] }, { projection: { _id: 0, slug: 1, updatedAt: 1 } })
-    .sort({ updatedAt: -1 })
-    .limit(MAX_URLS)
-    .maxTimeMS(queryTimeout())
-    .toArray();
-}
-
-async function visible(kind: "categories" | "collections") {
-  const col = kind === "categories" ? await cols.categories() : await cols.collections();
-  return col
-    .find({ visible: true, "seo.noindex": { $ne: true } }, { projection: { _id: 0, slug: 1, updatedAt: 1 } })
-    .limit(1000)
-    .maxTimeMS(queryTimeout())
-    .toArray();
-}
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [games, categories, collections, pages] = await Promise.all([publishedGames(), visible("categories"), visible("collections"), listPublishedPageSlugs()]);
-  const latest = games[0]?.updatedAt ?? new Date();
-  const entries: MetadataRoute.Sitemap = [
-    { url: absoluteUrl("/"), lastModified: latest, changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/games"), lastModified: latest, changeFrequency: "daily", priority: 0.9 },
-    { url: absoluteUrl("/categories"), changeFrequency: "weekly", priority: 0.6 },
-    ...games.map((g) => ({ url: absoluteUrl(`/games/${g.slug}`), lastModified: g.updatedAt, changeFrequency: "weekly" as const, priority: 0.8 })),
-    ...categories.map((c) => ({ url: absoluteUrl(`/categories/${c.slug}`), lastModified: c.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...collections.map((c) => ({ url: absoluteUrl(`/collections/${c.slug}`), lastModified: c.updatedAt, changeFrequency: "weekly" as const, priority: 0.6 })),
-    ...pages.map((p) => ({ url: absoluteUrl(`/${p.slug}`), lastModified: new Date(p.updatedAt), changeFrequency: "monthly" as const, priority: 0.3 })),
+  const [games, categories, collections, pages] = await Promise.all([getGames(), getCategories(), getCollections(), Promise.all(["about", "contact", "privacy-policy", "terms", "dmca"].map(getPage))]);
+  const newest = games.map((g) => g.updatedAt).sort().at(-1);
+  const at = (path: string, priority: number, lastModified = newest) => ({ url: absoluteUrl(path), lastModified, priority });
+  return [
+    at("/", 1), at("/games", 0.9), at("/categories", 0.6),
+    ...games.filter((g) => !g.seo?.noindex).map((g) => ({ ...at(`/games/${g.slug}`, 0.8, g.updatedAt), images: [absoluteUrl(g.cover ?? `/art/${g.slug}/og.jpg`)] })),
+    ...categories.map((c) => at(`/categories/${c.slug}`, 0.7)), ...collections.map((c) => at(`/collections/${c.slug}`, 0.5)),
+    ...pages.flatMap((p) => (p && !p.seo?.noindex ? [at(`/${p.slug}`, 0.3, p.updated)] : [])),
   ];
-  return entries.slice(0, 50_000);
 }
