@@ -1,0 +1,84 @@
+{
+  "slug": "hop-crossing",
+  "title": "Hop Crossing",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "one-tap",
+    "3d",
+    "casual",
+    "endless",
+    "cute"
+  ],
+  "shortDescription": "Hop Pip across busy roads, rolling logs and railway lines before the blizzard catches up.",
+  "description": "Hop Crossing sends Pip the penguin on a long walk home. Tap to hop forward, swipe to sidestep, and time your way through traffic, log rivers and express trains. The seasons change as you travel and a blizzard rolls in behind you, so do not stand still.",
+  "instructions": "Hop as far as you can.\n\n- Tap to hop forward, swipe to move in any direction.\n- Wait for a gap in traffic and ride the logs across water.\n- When the crossing lights flash, a train is coming.\n- Keep moving. The blizzard is right behind you.",
+  "controls": [
+    {
+      "input": "Tap / Up",
+      "action": "Hop forward"
+    },
+    {
+      "input": "Swipe / Arrow keys",
+      "action": "Move in any direction"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 20000,
+    "maxScorePerSecond": 12,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "hop-50",
+      "name": "Out for a Walk",
+      "description": "Cross 50 rows in one run."
+    },
+    {
+      "id": "hop-150",
+      "name": "Long Way Home",
+      "description": "Cross 150 rows in one run."
+    },
+    {
+      "id": "log-10",
+      "name": "Log Roller",
+      "description": "Ride 10 logs in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Hop back up and keep going (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#7cc8f2",
+    "accent": "#ffcf3f",
+    "ink": "#17324d",
+    "from": "#a8e6a1",
+    "to": "#4aa8e8"
+  }
+}

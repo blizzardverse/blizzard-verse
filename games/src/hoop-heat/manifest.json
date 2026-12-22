@@ -1,0 +1,83 @@
+{
+  "slug": "hoop-heat",
+  "title": "Hoop Heat",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "sports",
+  "tags": [
+    "basketball",
+    "3d",
+    "one-hand",
+    "physics"
+  ],
+  "shortDescription": "Flick the ball, hear the swish, catch fire. The hoop starts moving when you do.",
+  "description": "Hoop Heat is a pure flick-shot basketball game. Swipe towards the hoop, sink shots back to back and the ball catches fire for bonus points. The hoop slides, rises and backs away as your streak grows, and the clock only refills when you score.",
+  "instructions": "Score as many baskets as you can before the clock runs out.\n\n- Flick up towards the hoop to shoot.\n- Clean shots with no rim are worth more.\n- Three in a row sets the ball on fire for double points.\n- Every basket adds time.",
+  "controls": [
+    {
+      "input": "Flick / Drag and release",
+      "action": "Shoot"
+    },
+    {
+      "input": "Arrow keys and Space",
+      "action": "Aim and shoot"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 200000,
+    "maxScorePerSecond": 60,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "swish-5",
+      "name": "Nothing But Net",
+      "description": "Make 5 clean shots in a row."
+    },
+    {
+      "id": "fire",
+      "name": "Heating Up",
+      "description": "Set the ball on fire."
+    },
+    {
+      "id": "score-100",
+      "name": "Triple Digits",
+      "description": "Score 100 points in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "15 more seconds on the clock (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#3b1d5e",
+    "accent": "#ff8a3d",
+    "ink": "#2a1240",
+    "from": "#ff6a4d",
+    "to": "#5b2a9a"
+  }
+}

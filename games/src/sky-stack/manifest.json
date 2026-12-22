@@ -1,0 +1,79 @@
+{
+  "slug": "sky-stack",
+  "title": "Sky Stack",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "stacking",
+    "one-tap",
+    "3d",
+    "casual"
+  ],
+  "shortDescription": "Drop each slab square on the last. Miss the edge and it gets sliced off. How high can you go?",
+  "description": "Sky Stack is a one-tap tower builder. Slabs glide in from alternate sides; tap to drop them. Land one perfectly and the tower keeps its full width, chain perfects and the slab grows back. The sky shifts from sunrise to deep space as you climb.",
+  "instructions": "Tap when the moving slab lines up with the tower.\n\n- Any overhang gets sliced off, so your next slab is smaller.\n- Perfect drops keep the full width. Eight in a row makes the slab grow.",
+  "controls": [
+    {
+      "input": "Tap / Space / Click",
+      "action": "Drop the slab"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 100000,
+    "maxScorePerSecond": 60,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "perfect-8",
+      "name": "Dead Straight",
+      "description": "Land 8 perfect drops in a row."
+    },
+    {
+      "id": "floor-50",
+      "name": "Fifty Floors",
+      "description": "Stack 50 slabs."
+    },
+    {
+      "id": "floor-100",
+      "name": "Edge of Space",
+      "description": "Stack 100 slabs."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Rebuild the top and keep stacking (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#5b3fd0",
+    "accent": "#ffd34d",
+    "ink": "#241a4a",
+    "from": "#ff8f6b",
+    "to": "#5b3fd0"
+  }
+}

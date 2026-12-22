@@ -17,3 +17,6 @@ games/*/bv-sdk.js
 
 # e2e credentials and session state (written by tests/e2e/global-setup.ts)
 tests/e2e/.auth/
+
+# games are built from games/src into public/play by scripts/build-games.mjs
+public/play/

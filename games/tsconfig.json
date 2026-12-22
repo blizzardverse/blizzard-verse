@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM", "DOM.Iterable"], "strict": false, "noImplicitAny": false, "skipLibCheck": true, "noEmit": true, "resolveJsonModule": true, "types": [], "paths": { "@engine": ["./engine/game.ts"] } }, "include": ["engine/**/*.ts", "src/**/*.ts"] }

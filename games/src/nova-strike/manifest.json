@@ -1,0 +1,84 @@
+{
+  "slug": "nova-strike",
+  "title": "Nova Strike",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "shooter",
+  "tags": [
+    "space",
+    "3d",
+    "shoot-em-up",
+    "bosses",
+    "action"
+  ],
+  "shortDescription": "Fast space shooter with swarms, power-ups and giant bosses. Your guns never stop.",
+  "description": "Nova Strike is a classic vertical shooter with modern looks. Your ship fires on its own, so all you do is fly. Weave through bullet patterns, grab weapon upgrades, build a kill chain and take down a new boss every few waves.",
+  "instructions": "Survive the waves and beat the bosses.\n\n- Move your ship. It fires automatically.\n- Collect power cores to upgrade your guns and shields to absorb hits.\n- Kill without getting hit to build your multiplier.\n- Save your nova bomb for when the screen fills up.",
+  "controls": [
+    {
+      "input": "Drag / WASD / Arrow keys",
+      "action": "Fly"
+    },
+    {
+      "input": "Space / Bomb button",
+      "action": "Nova bomb"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 50000000,
+    "maxScorePerSecond": 60000,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "boss-1",
+      "name": "Giant Slayer",
+      "description": "Defeat your first boss."
+    },
+    {
+      "id": "chain-50",
+      "name": "Untouchable",
+      "description": "Reach a 50-kill chain."
+    },
+    {
+      "id": "full-power",
+      "name": "Overcharged",
+      "description": "Fully upgrade your guns."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Relaunch with full shields (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#120a35",
+    "accent": "#5ff0ff",
+    "ink": "#07202b",
+    "from": "#3a1fb0",
+    "to": "#ff4fa0"
+  }
+}

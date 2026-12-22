@@ -1,0 +1,12 @@
+{
+  "slug": "metro-dash", "title": "Metro Dash", "version": "1.0.0", "entry": "index.html", "category": "action", "tags": ["endless-runner", "3d", "running", "city", "one-hand"],
+  "shortDescription": "Sprint down live rail tracks, dodge trains and ride the rooftops as the city turns from day to neon night.",
+  "description": "Metro Dash is a fast three-lane endless runner. Swipe between tracks, vault barriers, roll under gates and run up ramps onto moving trains. Grab the magnet, spring boots, hoverboard and jetpack, bank coins and unlock new runners. The city shifts from bright morning to dusk to neon night the further you get.",
+  "instructions": "Stay ahead of the security drone for as long as you can.\n\n- Change lanes to avoid trains.\n- Jump red barriers, roll under yellow gates.\n- Run up ramps to reach the train roofs. The best coin lines are up there.\n- Clip the side of a train once and you stumble. Do it twice in a row and the drone catches you.",
+  "controls": [{ "input": "Swipe / Arrow keys", "action": "Change lane, jump, roll" }, { "input": "Down while jumping", "action": "Slam to the ground" }, { "input": "Esc", "action": "Pause" }],
+  "devices": ["desktop", "mobile", "tablet"], "orientation": "any", "minViewport": { "width": 320, "height": 480 }, "aspectRatio": "16:9", "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 5000000, "maxScorePerSecond": 1500, "minDurationMs": 1500, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [{ "id": "first-km", "name": "First Kilometre", "description": "Run 1,000 metres in one go." }, { "id": "roof-rider", "name": "Roof Rider", "description": "Run on top of a train." }, { "id": "coin-300", "name": "Loose Change", "description": "Collect 300 coins in one run." }, { "id": "night-shift", "name": "Night Shift", "description": "Keep running until nightfall." }],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Keep running from where you crashed (once per run)" }] },
+  "palette": { "bg": "#1b3a6b", "accent": "#ffc531", "ink": "#1b2540", "from": "#2f7fe6", "to": "#ff8a5c" }
+}

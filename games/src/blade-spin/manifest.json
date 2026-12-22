@@ -1,0 +1,79 @@
+{
+  "slug": "blade-spin",
+  "title": "Blade Spin",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "one-tap",
+    "knife",
+    "timing",
+    "casual"
+  ],
+  "shortDescription": "Throw blades into the spinning log. Hit another blade and it is over.",
+  "description": "Blade Spin is a one-tap test of nerve. Throw every blade into the spinning target without touching the ones already stuck in it. Slice fruit for bonus points, crack the target open and face a boss with its own rhythm every fifth stage.",
+  "instructions": "Stick every blade in the target.\n\n- Tap to throw.\n- Never hit another blade.\n- Slice fruit on the rim for bonus points.\n- Every fifth stage is a boss with a tricky spin.",
+  "controls": [
+    {
+      "input": "Tap / Click / Space",
+      "action": "Throw"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 500000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "stage-5",
+      "name": "Boss Breaker",
+      "description": "Break the first boss target."
+    },
+    {
+      "id": "fruit-10",
+      "name": "Fruit Ninjutsu",
+      "description": "Slice 10 pieces of fruit in one run."
+    },
+    {
+      "id": "stage-20",
+      "name": "Steady Hand",
+      "description": "Reach stage 20."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Take that throw again (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#17474d",
+    "accent": "#ffcf4d",
+    "ink": "#1a2a2c",
+    "from": "#1f7a78",
+    "to": "#0f2f3a"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "carrom-king",
+  "title": "Carrom King",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "board",
+  "tags": [
+    "carrom",
+    "physics",
+    "3d",
+    "vs-ai"
+  ],
+  "shortDescription": "The classic carrom board in glossy 3D. Beat the computer, win the queen.",
+  "description": "Carrom King brings the family board game to your browser with real striker physics and a polished wooden board. Slide the striker, pull back to set your power and flick. Pocket your coins before the computer does, and cover the queen for the big points.",
+  "instructions": "Pocket all nine of your coins before your opponent.\n\n- Slide the striker along your baseline.\n- Pull back anywhere on the board to aim, further for more power, then release.\n- Pocket a coin to take another turn.\n- Pocket the red queen, then one of your own coins to keep it.\n- Pocket the striker and you lose a coin.",
+  "controls": [
+    {
+      "input": "Drag the striker",
+      "action": "Position"
+    },
+    {
+      "input": "Pull back and release",
+      "action": "Aim and flick"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 100000,
+    "maxScorePerSecond": 300,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "win-1",
+      "name": "On the Board",
+      "description": "Win your first game."
+    },
+    {
+      "id": "queen",
+      "name": "Royal Cover",
+      "description": "Pocket and cover the queen."
+    },
+    {
+      "id": "run-4",
+      "name": "On a Roll",
+      "description": "Pocket 4 coins in one turn."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": []
+  },
+  "palette": {
+    "bg": "#4a2417",
+    "accent": "#ff5a4d",
+    "ink": "#ffffff",
+    "from": "#d99a4e",
+    "to": "#5a2a1f"
+  }
+}

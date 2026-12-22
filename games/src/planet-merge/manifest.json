@@ -1,0 +1,83 @@
+{
+  "slug": "planet-merge",
+  "title": "Planet Merge",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": [
+    "merge",
+    "physics",
+    "casual",
+    "space"
+  ],
+  "shortDescription": "Drop planets into the jar. Matching pairs merge into bigger worlds, all the way to the sun.",
+  "description": "Planet Merge is a calm physics puzzle that gets tense fast. Drop small worlds into the jar and let matching ones collide and merge into something bigger. Plan ahead, set up chain reactions and see if you can build a sun before the jar overflows.",
+  "instructions": "Merge matching planets.\n\n- Move left or right, then drop.\n- Two of the same kind merge into the next size up.\n- Do not let planets settle above the line.",
+  "controls": [
+    {
+      "input": "Drag / Mouse",
+      "action": "Aim"
+    },
+    {
+      "input": "Release / Click / Space",
+      "action": "Drop"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 1000000,
+    "maxScorePerSecond": 6000,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "make-saturn",
+      "name": "Ringmaster",
+      "description": "Create a ringed planet."
+    },
+    {
+      "id": "make-sun",
+      "name": "Let There Be Light",
+      "description": "Create a sun."
+    },
+    {
+      "id": "chain-4",
+      "name": "Chain Reaction",
+      "description": "Merge 4 times from one drop."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Clear the smallest planets from the jar (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#2a1f5c",
+    "accent": "#ffb84d",
+    "ink": "#1a1240",
+    "from": "#6a5cff",
+    "to": "#ff7eb3"
+  }
+}

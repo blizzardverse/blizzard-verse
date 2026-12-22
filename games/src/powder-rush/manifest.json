@@ -1,0 +1,12 @@
+{
+  "slug": "powder-rush", "title": "Powder Rush", "version": "1.0.0", "entry": "index.html", "category": "sports", "tags": ["snow", "3d", "sled", "endless", "winter"],
+  "shortDescription": "Take Pip the penguin sledding down an endless mountain. Thread the pines, hit the ramps and land the flips.",
+  "description": "Powder Rush is an endless downhill sled ride through fresh snow. Steer Pip the penguin between pines and boulders, shave past trees for near-miss combos, launch off ice ramps for flips and scoop up presents on the way down. The mountain runs from bright morning through a pink sunset to an aurora-lit night, and it never stops getting faster.",
+  "instructions": "Ride as far down the mountain as you can.\n\n- Steer between trees, rocks and snowmen.\n- Skim past an obstacle for a near-miss bonus. Chain them for a combo.\n- Hit ramps to fly. Longer air means more flips and more points.\n- Hop over logs.",
+  "controls": [{ "input": "Drag / Left and Right", "action": "Steer" }, { "input": "Tap or swipe up / Space", "action": "Hop" }, { "input": "Esc", "action": "Pause" }],
+  "devices": ["desktop", "mobile", "tablet"], "orientation": "any", "minViewport": { "width": 320, "height": 480 }, "aspectRatio": "16:9", "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 3000000, "maxScorePerSecond": 1200, "minDurationMs": 1500, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [{ "id": "double-flip", "name": "Double Flip", "description": "Land two flips in one jump." }, { "id": "combo-10", "name": "Needle Threader", "description": "Reach a 10x near-miss combo." }, { "id": "northern-lights", "name": "Northern Lights", "description": "Ride all the way into the night." }],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Dust off the snow and keep riding (once per run)" }] },
+  "palette": { "bg": "#2a5f9e", "accent": "#ff5a5f", "ink": "#ffffff", "from": "#6fb7f2", "to": "#eaf6ff" }
+}

@@ -1,0 +1,83 @@
+{
+  "slug": "sixer-smash",
+  "title": "Sixer Smash",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "sports",
+  "tags": [
+    "cricket",
+    "3d",
+    "timing",
+    "batting"
+  ],
+  "shortDescription": "Pick your shot, time it right and hit it out of the stadium.",
+  "description": "Sixer Smash puts you on strike under the lights. Read the bowler, choose your side and swing at the right moment. Perfect timing clears the ropes, a late swing finds the fielder. Chase bigger targets over by over with yorkers, bouncers and slower balls in the mix.",
+  "instructions": "Score the target before you run out of balls or wickets.\n\n- Watch the ball pitch, then swing as it reaches you.\n- Swipe left, right or up to choose where to hit it. Tap to play straight.\n- Early or late swings go in the air. Three wickets and you are out.",
+  "controls": [
+    {
+      "input": "Swipe / Arrow keys",
+      "action": "Swing in that direction"
+    },
+    {
+      "input": "Tap / Space",
+      "action": "Straight drive"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 1000000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "six-1",
+      "name": "Maximum",
+      "description": "Hit your first six."
+    },
+    {
+      "id": "six-3",
+      "name": "Hat-trick of Sixes",
+      "description": "Hit three sixes in a row."
+    },
+    {
+      "id": "chase-5",
+      "name": "Run Machine",
+      "description": "Win five chases in a row."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "One more wicket in hand (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#0f3b2e",
+    "accent": "#ffd23f",
+    "ink": "#0c2a20",
+    "from": "#1f9d6b",
+    "to": "#1746a2"
+  }
+}

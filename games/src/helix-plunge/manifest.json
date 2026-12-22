@@ -1,0 +1,79 @@
+{
+  "slug": "helix-plunge",
+  "title": "Helix Plunge",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "ball",
+    "3d",
+    "casual",
+    "one-hand"
+  ],
+  "shortDescription": "Spin the tower, drop through the gaps and smash through floors when you catch fire.",
+  "description": "Helix Plunge drops a bouncing ball down a spiral tower. Rotate the tower so the ball falls through the gaps and never touches a hot tile. Fall through three floors without stopping and the ball catches fire, then the next floor you hit shatters. Every level is new, faster and trickier.",
+  "instructions": "Guide the ball to the bottom of each tower.\n\n- Drag to spin the tower.\n- Never land on a glowing hot tile.\n- Fall three floors in a row to ignite, then smash straight through the next one.",
+  "controls": [
+    {
+      "input": "Drag / Left and Right",
+      "action": "Spin the tower"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 2000000,
+    "maxScorePerSecond": 1500,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "level-5",
+      "name": "Deep Dive",
+      "description": "Clear level 5."
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "description": "Smash a floor while on fire."
+    },
+    {
+      "id": "combo-6",
+      "name": "Free Fall",
+      "description": "Fall through 6 floors in a row."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Bounce back and keep falling (once per level)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#0f5f7a",
+    "accent": "#ff5fa2",
+    "ink": "#ffffff",
+    "from": "#25c4c9",
+    "to": "#6a3fd6"
+  }
+}

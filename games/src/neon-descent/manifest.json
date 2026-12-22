@@ -1,0 +1,74 @@
+{
+  "slug": "neon-descent",
+  "title": "Neon Descent",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "ball",
+    "3d",
+    "speed",
+    "endless"
+  ],
+  "shortDescription": "Steer a glowing ball down an endless neon slope. It only gets faster.",
+  "description": "Neon Descent is pure speed. A chrome ball rolls down a floating neon track that twists, drops and splits. Steer around blocks, thread the gates, hit boost pads and jump the gaps. One touch, one direction, no brakes.",
+  "instructions": "Stay on the track.\n\n- Steer left and right around red blocks.\n- Boost pads launch you across gaps.\n- Collect gems for points. The track speeds up the further you roll.",
+  "controls": [
+    {
+      "input": "Drag / Left and Right",
+      "action": "Steer"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 2000000,
+    "maxScorePerSecond": 900,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "slope-1k",
+      "name": "Terminal Velocity",
+      "description": "Roll 1,000 metres."
+    },
+    {
+      "id": "gems-50",
+      "name": "Gem Run",
+      "description": "Collect 50 gems in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Drop back onto the track (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#170b3b",
+    "accent": "#3df5c4",
+    "ink": "#0b1030",
+    "from": "#7a2cff",
+    "to": "#00c2ff"
+  }
+}

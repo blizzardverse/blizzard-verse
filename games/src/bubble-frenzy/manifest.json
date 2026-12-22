@@ -1,0 +1,83 @@
+{
+  "slug": "bubble-frenzy",
+  "title": "Bubble Frenzy",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": [
+    "bubble-shooter",
+    "match-3",
+    "casual",
+    "aim"
+  ],
+  "shortDescription": "Aim, bounce and pop. Match three glossy bubbles and drop everything hanging below.",
+  "description": "Bubble Frenzy is the classic bubble shooter with glassy bubbles, springy physics and huge drops. Bank shots off the walls, clear clusters to drop whatever hangs underneath, and use bombs and rainbows when the ceiling gets close.",
+  "instructions": "Clear bubbles before they reach the line.\n\n- Aim and release to shoot. Shots bounce off the walls.\n- Match three or more of a colour to pop them.\n- Cut off a cluster and everything below falls for bonus points.\n- Tap the spare bubble to swap.",
+  "controls": [
+    {
+      "input": "Drag and release / Mouse",
+      "action": "Aim and shoot"
+    },
+    {
+      "input": "Right click / Tap spare",
+      "action": "Swap bubbles"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 5000000,
+    "maxScorePerSecond": 8000,
+    "minDurationMs": 1500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "drop-15",
+      "name": "Avalanche",
+      "description": "Drop 15 bubbles with one shot."
+    },
+    {
+      "id": "bank-pop",
+      "name": "Trick Shot",
+      "description": "Pop a cluster off a wall bounce."
+    },
+    {
+      "id": "level-10",
+      "name": "Bubble Master",
+      "description": "Clear level 10."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Push the bubbles back up (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#2b7fd6",
+    "accent": "#ffd447",
+    "ink": "#0e2f5c",
+    "from": "#5fd0ff",
+    "to": "#7a5cff"
+  }
+}
