@@ -1,0 +1,30 @@
+# Code owners: reviews from these owners are REQUIRED when branch protection / rulesets
+# enable "Require review from Code Owners" on main.
+#
+# CONFIGURE: replace @OWNER-PLACEHOLDER with your GitHub user or team (e.g. @your-org/security).
+# The placeholder matches no account, so GitHub ignores these lines until you edit them.
+#
+# Recommended ruleset for `main`: require PR + 1 approval (code owner), dismiss stale approvals,
+# require status checks (CI / static, build, integration; Security / codeql, semgrep, gitleaks,
+# trivy-fs, osv-scanner, dependency-review; Supply chain / image), require signed commits,
+# block force pushes and deletions, require linear history.
+
+# Security-sensitive paths: every change needs a security owner.
+/.github/                     @OWNER-PLACEHOLDER
+/infra/                       @OWNER-PLACEHOLDER
+/Dockerfile                   @OWNER-PLACEHOLDER
+/.dockerignore                @OWNER-PLACEHOLDER
+/renovate.json                @OWNER-PLACEHOLDER
+/.gitleaks.toml               @OWNER-PLACEHOLDER
+/package.json                 @OWNER-PLACEHOLDER
+/pnpm-lock.yaml               @OWNER-PLACEHOLDER
+/next.config.ts               @OWNER-PLACEHOLDER
+/src/proxy.ts                 @OWNER-PLACEHOLDER
+/src/config/                  @OWNER-PLACEHOLDER
+/src/server/security/         @OWNER-PLACEHOLDER
+/src/server/http/             @OWNER-PLACEHOLDER
+/src/server/services/auth/    @OWNER-PLACEHOLDER
+/src/app/api/auth/            @OWNER-PLACEHOLDER
+/scripts/security/            @OWNER-PLACEHOLDER
+/docs/security/               @OWNER-PLACEHOLDER
+/SECURITY.md                  @OWNER-PLACEHOLDER

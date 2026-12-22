@@ -1,0 +1,39 @@
+{
+  "slug": "crystal-cascade",
+  "title": "Crystal Cascade",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Swap crystals, chain cascades and forge Strikers, Bursts and Prisms. Score as much as you can in 30 moves.",
+  "description": "Crystal Cascade is a match-3 puzzle on an 8x8 board of six distinct crystal shapes. Line up three or more to shatter them, let the board refill into chain reactions and forge special crystals from bigger matches. You have 30 moves to post your best score.",
+  "instructions": "Swap two neighbouring crystals to make a line of 3 or more of the same shape and colour. Swaps that make no match slide back and cost nothing.\nEach crystal cleared is worth 10 points, multiplied by the cascade step (second chain x2, third x3...). Forging a special adds 50.\n4 in a line forges a Striker that clears its whole row or column when matched.\nAn L or T shape forges a Burst that shatters the 3x3 area around it.\n5 in a line forges a Prism: swap it with any crystal to clear every crystal of that colour (two Prisms clear the board).\nIf no move is possible the board reshuffles automatically. The game ends when your 30 moves are used up.",
+  "controls": [
+    { "input": "Drag / Swipe a crystal", "action": "Swap it with a neighbour" },
+    { "input": "Click / Tap two neighbours", "action": "Select, then swap" },
+    { "input": "Arrow keys", "action": "Move the cursor" },
+    { "input": "Enter / Space", "action": "Select, then swap with the cursor" },
+    { "input": "P / Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "3:4",
+  "category": "puzzle",
+  "tags": ["match-3", "puzzle", "casual", "gems", "cascade", "keyboard", "touch", "relaxing"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 500000,
+    "maxScorePerSecond": 4000,
+    "minDurationMs": 3000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-match", "name": "First Spark", "description": "Make your first match." },
+    { "id": "gem-smith", "name": "Gem Smith", "description": "Forge any special crystal." },
+    { "id": "prism-forged", "name": "Prism Forged", "description": "Match 5 in a line to forge a Prism." },
+    { "id": "chain-4", "name": "Chain Reaction", "description": "Reach a 4-step cascade from one move." },
+    { "id": "score-3000", "name": "Gleaming", "description": "Score 3,000 points in one game." },
+    { "id": "score-8000", "name": "Crystal Crown", "description": "Score 8,000 points in one game." }
+  ]
+}

@@ -1,0 +1,16 @@
+# Quarantine: any pod labelled bv.security/quarantine=true loses ALL network access (NetworkPolicies
+# are additive allows, so this works by excluding quarantined pods from the allow policies: the
+# allow policies in networkpolicy.yaml select component=web; the responder ALSO removes that label).
+# Responder steps (Falco Talon / custom function), in order:
+#   1. kubectl label pod <pod> bv.security/quarantine=true app.kubernetes.io/component-  (drops out of Service + allow policies)
+#   2. the Deployment creates a clean replacement automatically
+#   3. keep the quarantined pod for forensics (kubectl debug / checkpoint), then delete
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: quarantine-deny-all
+  namespace: blizzardverse
+spec:
+  podSelector:
+    matchLabels: { bv.security/quarantine: "true" }
+  policyTypes: [Ingress, Egress]

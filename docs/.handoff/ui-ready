@@ -1,0 +1,2 @@
+Monetization finished 2026-12-13T15:51:36Z. UI agent may now edit src/app/(public)/**, src/components/public/**, src/components/ui/**.
+Preserve: ad placements and their labels/collapse behavior, E security constraints (SafeLink, bridge guard, storage.ts, no innerHTML), game-frame sandbox, a11y.

@@ -1,0 +1,39 @@
+{
+  "slug": "drift-rally",
+  "title": "Drift Rally",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Thread a rally car through night traffic on a winding frozen mountain road. Near misses and ice boosts pay big.",
+  "description": "Drift Rally is a top-down arcade racer on an endless, procedurally winding winter road. Slide between lanes of slower traffic, skim past bumpers for near-miss bonuses and hit glowing ice boosts for a burst of speed. The road keeps curving and the traffic keeps thickening, so one touch of a barrier or another car ends the run.",
+  "instructions": "Your car drives forward on its own. Steer left and right to weave through the traffic and follow the curves of the road.\nAccelerate to cover distance faster, brake to squeeze through tight gaps. Drifting onto the snowy shoulder slows you down; hitting the ice barrier or any car ends the run.\nScore = distance travelled + 50 for every near miss (passing a car very closely) + 25 for each ice boost pickup.\nOn touch screens hold the left or right half of the screen to steer, and both halves to brake.",
+  "controls": [
+    { "input": "Left / Right arrows or A / D", "action": "Steer" },
+    { "input": "Up arrow / W", "action": "Accelerate" },
+    { "input": "Down arrow / S", "action": "Brake" },
+    { "input": "Hold left / right half of screen", "action": "Steer (touch)" },
+    { "input": "Hold both halves", "action": "Brake (touch)" },
+    { "input": "P / Esc", "action": "Pause" },
+    { "input": "M", "action": "Mute / unmute" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "9:16",
+  "category": "racing",
+  "tags": ["racing", "rally", "driving", "cars", "top-down", "endless", "traffic", "arcade"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 500000,
+    "maxScorePerSecond": 250,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-km", "name": "Cold Start", "description": "Drive one kilometre in a single run." },
+    { "id": "near-miss-5", "name": "Whisker Close", "description": "Pull off 5 near misses in one run." },
+    { "id": "boost-5", "name": "Nitro Frost", "description": "Collect 5 ice boosts in one run." },
+    { "id": "score-3000", "name": "Rally Legend", "description": "Score 3,000 points in one run." }
+  ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Frostline Defense</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .td-panel { position: fixed; z-index: 10; display: none; gap: 8px; padding: 10px; background: #14171c; border: 1px solid #262c35; }
+  .td-panel.landscape { right: 0; top: 52px; bottom: 0; flex-direction: column; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; display: flex; }
+  .td-panel.portrait { left: 0; right: 0; bottom: 0; height: 150px; flex-direction: column; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 14px 14px 0 0; display: flex; }
+  .td-panel[style*="display: none"] { display: none !important; }
+  .td-towers { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .portrait .td-towers { grid-template-columns: repeat(3, 1fr); }
+  .tool {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px;
+    background: #1b2027; color: #e8ecf1; border: 1px solid #262c35; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;
+  }
+  .tool:hover:not(:disabled) { border-color: #3a4350; }
+  .tool:disabled { opacity: 0.45; cursor: default; }
+  .tool small { font-weight: 500; color: #ffb86b; margin-left: 4px; }
+  .tool.primary { background: #7fe3f0; color: #071317; border-color: #7fe3f0; }
+  .tool.primary:disabled { background: #1b2027; color: #8a93a0; border-color: #262c35; opacity: 1; }
+  .td-tower { justify-content: flex-start; padding: 4px 10px 4px 6px; }
+  .td-tower canvas { width: 32px; height: 32px; flex: none; }
+  .td-tower .nm { flex: 1; text-align: left; }
+  .td-tower .cost { color: #ffb86b; font-size: 13px; }
+  .td-tower.on { border-color: #7fe3f0; background: #17303a; }
+  .td-tower.poor .cost { color: #ff8a8a; }
+  .portrait .td-tower { flex-direction: column; gap: 0; padding: 4px; min-height: 56px; justify-content: center; }
+  .portrait .td-tower .nm { text-align: center; font-size: 12px; flex: none; }
+  .portrait .td-tower .cost { font-size: 11px; }
+  .portrait .td-tower canvas { width: 26px; height: 26px; }
+  .td-sel { display: none; background: #101318; border: 1px solid #262c35; border-radius: 10px; padding: 8px; }
+  .has-sel .td-sel { display: block; }
+  .portrait.has-sel .td-towers { display: none; }
+  .portrait .td-sel { min-height: 80px; }
+  .sel-head { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sel-head .lv { color: #7fe3f0; font-size: 12px; font-weight: 700; }
+  .sel-head .x { margin-left: auto; background: none; border: 0; color: #8a93a0; font-size: 20px; cursor: pointer; width: 28px; height: 28px; }
+  .sel-stat { color: #8a93a0; font-size: 12px; margin: 4px 0 8px; }
+  .sel-btns { display: flex; gap: 6px; }
+  .sel-btns .tool { flex: 1; min-height: 38px; font-size: 13px; padding: 0 8px; }
+  .td-ctrl { display: flex; gap: 6px; margin-top: auto; }
+  .td-ctrl #td-wave { flex: 1; }
+  .td-ctrl #td-speed { width: 56px; flex: none; }
+  .portrait .td-ctrl { margin-top: auto; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Frostline Defense map"></canvas>
+<script src="bv-sdk.js"></script>
+<script src="shell.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

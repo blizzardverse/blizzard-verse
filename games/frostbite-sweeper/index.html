@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Frostbite Sweeper</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sw-bar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: none; gap: 8px; z-index: 10; }
+  .tool {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+    background: #14171c; color: #e8ecf1; border: 1px solid #262c35; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;
+  }
+  .tool:hover { border-color: #3a4350; }
+  .tool.on { background: #ffb86b; color: #1a1206; border-color: #ffb86b; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Frostbite Sweeper board"></canvas>
+<script src="bv-sdk.js"></script>
+<script src="shell.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Binary authorization with Sigstore policy-controller (https://docs.sigstore.dev/policy-controller/overview/).
+# Install the controller (Helm chart sigstore/policy-controller), label the namespace
+# `policy.sigstore.dev/include: "true"` (namespace.yaml does), then apply this file.
+#
+# Effect: in labelled namespaces a Pod is admitted only if EVERY image is
+#   - from ghcr.io/OWNER/REPO, and
+#   - signed keylessly by .github/workflows/supply-chain.yml of OWNER/REPO on main or a v* tag
+#     (Fulcio certificate identity + GitHub OIDC issuer, recorded in Rekor), and
+#   - carries a CycloneDX SBOM attestation from the same workflow.
+# Images matching no policy are DENIED (no-match-policy below), so unknown images cannot run.
+# Replace OWNER/REPO (lower case) before applying.
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: blizzardverse-signed-by-ci
+spec:
+  images:
+    - glob: "ghcr.io/OWNER/REPO**"
+  authorities:
+    - name: github-actions-keyless
+      keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/OWNER/REPO/\.github/workflows/supply-chain\.yml@refs/(heads/main|tags/v[0-9].*)$'
+      ctlog:
+        url: https://rekor.sigstore.dev
+      attestations:
+        - name: cyclonedx-sbom
+          predicateType: https://cyclonedx.org/bom
+          policy:
+            type: cue
+            data: |
+              predicateType: "https://cyclonedx.org/bom"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-policy-controller
+  namespace: cosign-system
+data:
+  # Deny images that match no ClusterImagePolicy (default is "deny"; set explicitly).
+  no-match-policy: deny

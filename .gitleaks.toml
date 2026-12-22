@@ -1,0 +1,18 @@
+# gitleaks configuration: default ruleset + narrow allowlist for known non-secrets.
+# Never allowlist a real credential: rotate it (docs/security/INCIDENT-RESPONSE.md) and
+# rewrite history instead.
+title = "BlizzardVerse gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfile integrity hashes, documented placeholders and test fixtures"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''\.env\.example$''',
+  '''(^|/)tests/.*fixtures?.*''',
+]
+regexes = [
+  '''sha512-[A-Za-z0-9+/=]{80,}''',
+]

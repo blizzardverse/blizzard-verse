@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BV monetization host fixture (TEST ONLY)</title>
+<style>
+  body { margin: 0; background: #0b0d10; color: #e8ecf1; font: 13px system-ui; }
+  #wrap { position: relative; width: 960px; height: 540px; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #prompt { position: absolute; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.8); }
+  #prompt.show { display: grid; }
+</style>
+</head>
+<body>
+<!-- Test-only page: mounts the REAL host modules (bundled from src/lib/monetization) around a real sandboxed game. -->
+<div id="wrap">
+  <iframe id="frame" title="game" sandbox="allow-scripts allow-pointer-lock"></iframe>
+  <div id="prompt" role="dialog"><div><p id="prompt-label"></p><button id="nothanks">No thanks</button> <button id="watch">Watch ad</button></div></div>
+</div>
+<script src="../../../test-results/monetization/host.js"></script>
+</body>
+</html>

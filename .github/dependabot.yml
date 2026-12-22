@@ -1,0 +1,46 @@
+# Dependabot version updates. Use EITHER this file OR Renovate (renovate.json), not both.
+# Renovate is preferred (SHA-pins actions + digest-pins base images automatically).
+# Dependabot *security* updates are enabled separately (Settings → Code security) and are
+# fine to keep on with either tool.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Kolkata }
+    open-pull-requests-limit: 8
+    cooldown: { default-days: 3 }
+    versioning-strategy: increase
+    labels: [dependencies]
+    groups:
+      next-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      dev-minor-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+      runtime-patch:
+        dependency-type: production
+        update-types: [patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Kolkata }
+    labels: [dependencies, ci]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Kolkata }
+    labels: [dependencies, docker]
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories: ["/infra/terraform/atlas", "/infra/terraform/cloudflare", "/infra/terraform/vercel"]
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Asia/Kolkata }
+    labels: [dependencies, infra]
+    groups:
+      providers:
+        patterns: ["*"]

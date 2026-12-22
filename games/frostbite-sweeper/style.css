@@ -1,0 +1,89 @@
+:root {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-2: #1b2027;
+  --line: #262c35;
+  --text: #e8ecf1;
+  --muted: #8a93a0;
+  --ice: #7fe3f0;
+  --warm: #ffb86b;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+#game { display: block; position: fixed; inset: 0; touch-action: none; outline: none; }
+button { font: inherit; }
+
+.bv-hud { position: fixed; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 20; }
+.bv-icon {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  background: rgba(20, 23, 28, 0.86); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; padding: 0;
+}
+.bv-icon:hover { border-color: #3a4350; }
+.bv-icon:focus-visible, .bv-btn:focus-visible, .tool:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+.bv-overlay {
+  position: fixed; inset: 0; z-index: 30; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(11, 13, 16, 0.55), rgba(11, 13, 16, 0.9));
+  overflow-y: auto;
+}
+.bv-overlay.show { display: flex; }
+.bv-card {
+  width: min(440px, 100%); margin: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 22px 22px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  animation: bv-pop 0.22s ease-out;
+}
+@keyframes bv-pop { from { transform: translateY(8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.bv-kicker { color: var(--ice); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+.bv-title { margin: 6px 0 10px; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em; }
+.bv-body { color: #c4cbd4; font-size: 14px; line-height: 1.5; }
+.bv-body p { margin: 0 0 10px; }
+.bv-body ul { margin: 0 0 10px; padding-left: 18px; }
+.bv-body li { margin: 2px 0; }
+.bv-body kbd {
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--text);
+}
+.bv-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.bv-btn {
+  flex: 1 1 120px; min-height: 44px; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line); font-weight: 600;
+}
+.bv-btn:hover { border-color: #3a4350; }
+.bv-btn.primary { background: var(--ice); color: #071317; border-color: var(--ice); }
+.bv-btn.primary:hover { background: #9debf5; }
+.bv-btn small { display: block; font-weight: 500; opacity: 0.75; font-size: 12px; }
+.bv-foot { margin-top: 12px; color: var(--muted); font-size: 12px; }
+.bv-score { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 2px; }
+.bv-score span { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+.bv-score strong { font-size: 40px; color: var(--ice); font-variant-numeric: tabular-nums; }
+.bv-best { color: var(--muted); font-size: 14px; text-align: right; }
+.bv-best b { color: var(--text); }
+.bv-best em { color: var(--warm); font-style: normal; font-weight: 700; }
+.bv-stats { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.bv-stat { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.bv-stat b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.bv-toast {
+  position: fixed; left: 50%; top: 58px; transform: translate(-50%, -140px); z-index: 40;
+  background: var(--surface); border: 1px solid var(--warm); color: var(--text);
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; transition: transform 0.25s ease;
+  pointer-events: none; max-width: calc(100% - 120px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bv-toast.show { transform: translate(-50%, 0); }
+
+@media (max-width: 420px), (max-height: 460px) {
+  .bv-card { padding: 16px 16px 14px; border-radius: 14px; }
+  .bv-title { font-size: 23px; }
+  .bv-body { font-size: 13px; }
+  .bv-score strong { font-size: 32px; }
+}

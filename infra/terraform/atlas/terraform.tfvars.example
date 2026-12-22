@@ -1,0 +1,17 @@
+# Copy to <env>.tfvars (git-ignored via infra/.gitignore). No secrets here: provider
+# credentials come from environment variables; alert_email via TF_VAR_alert_email.
+atlas_org_id  = "<24-hex org id>"
+project_name  = "blizzardverse-prod"
+environment   = "production"
+region        = "AP_SOUTH_1"
+instance_size = "M10"
+
+# Vercel Secure Compute egress IPs (Project → Settings → Secure Compute) and operator VPN.
+ip_access_list = {
+  "203.0.113.10/32" = "vercel-secure-compute-1"
+  "203.0.113.11/32" = "vercel-secure-compute-2"
+}
+
+runtime_auth = "x509"
+kms_enabled  = true
+aws_region   = "ap-south-1"

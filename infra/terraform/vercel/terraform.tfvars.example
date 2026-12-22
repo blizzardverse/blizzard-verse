@@ -1,0 +1,30 @@
+team_id    = "team_xxxxxxxxxxxxxxxxxxxxxxxx"
+project_id = "prj_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+hostname   = "blizzardverse.com"
+
+config = {
+  production = {
+    APP_ENV                = "production"
+    APP_URL                = "https://blizzardverse.com"
+    GAME_ORIGIN            = "https://play.blizzardverse-cdn.com/games"
+    MEDIA_PUBLIC_URL       = "https://media.blizzardverse-cdn.com/media"
+    MONGODB_DB             = "blizzardverse"
+    MONGODB_AUTH_MECHANISM = "X509"
+    RATE_LIMIT_DRIVER      = "redis"
+    TRUSTED_PROXY_HOPS     = "1"
+    STORAGE_DRIVER         = "s3"
+    S3_ENDPOINT            = "https://<account>.r2.cloudflarestorage.com"
+    S3_BUCKET              = "blizzardverse-prod"
+    EMAIL_PROVIDER         = "resend"
+  }
+  preview = {
+    APP_ENV = "staging"
+    # … staging URLs, staging bucket, staging Atlas project
+  }
+}
+
+static_ip_regions       = ["bom1"]
+admin_allowed_countries = ["IN"]
+# admin_allowed_ips     = ["198.51.100.7/32"]
+
+# Secrets: NOT here. export TF_VAR_secrets="$(your-secret-manager get bv/vercel-secrets-json)"

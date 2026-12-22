@@ -1,0 +1,236 @@
+# Continuous integration: static checks, unit tests, production build + client-bundle
+# leak check, browser suites (games + frontend sanitizer), DB-backed integration tests
+# against real MongoDB 7 / Redis 7 service containers, and the full e2e journey suite.
+#
+# Hardening: workflow-level `permissions: {}` (each job opts in to the minimum),
+# actions pinned by commit SHA (Renovate keeps them current), no pull_request_target,
+# checkout without persisted credentials, throwaway per-run secrets (no repo secrets used).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: Run the full e2e journey suite
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Dummy, non-secret configuration. Secrets are generated per job (see "Throwaway secrets").
+  APP_ENV: test
+  APP_URL: http://localhost:3000
+  GAME_ORIGIN: http://127.0.0.1:3100/games
+  MEDIA_PUBLIC_URL: http://127.0.0.1:3100/media
+  MONGODB_URI: mongodb://127.0.0.1:27017
+  MONGODB_DB: blizzardverse_ci
+  REDIS_URL: redis://127.0.0.1:6379
+  RATE_LIMIT_DRIVER: redis
+  STORAGE_DRIVER: local
+  EMAIL_PROVIDER: none
+  LOG_LEVEL: warn
+
+jobs:
+  static:
+    name: Lockfile, typecheck, lint, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Lockfile hygiene (registry.npmjs.org only, integrity on every package)
+        run: pnpm security:lockfile
+      - name: Production dependency audit (high+)
+        run: pnpm audit --prod --audit-level high
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm exec vitest run tests/unit src
+      - name: Security script tests
+        run: pnpm security:test
+      - name: Frontend security tests (lockfile/install-script policy, sanitizers)
+        if: hashFiles('tests/frontend-security/vitest.config.ts') != ''
+        run: pnpm exec vitest run --config tests/frontend-security/vitest.config.ts
+      - name: Offline posture (repo + lockfile rules; env rules need a real deployment env)
+        run: pnpm security:posture --checks repo
+
+  build:
+    name: Production build + client bundle leak check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Throwaway secrets
+        run: bash .github/scripts/ci-secrets.sh
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: next build
+        run: pnpm build
+      - name: Client bundle must not contain server secrets, source maps or private keys
+        if: hashFiles('scripts/check-client-bundle.ts') != ''
+        run: pnpm check:bundle
+
+  browser:
+    name: Browser suites (games + frontend sanitizer)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Throwaway secrets
+        run: bash .github/scripts/ci-secrets.sh
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Game suites (batch A)
+        run: pnpm exec playwright test -c tests/games/playwright.games.config.ts
+      - name: Game suites (batch B)
+        run: pnpm exec playwright test -c tests/games/playwright.games-b.config.ts
+      - name: Frontend sanitizer spec
+        if: hashFiles('tests/frontend-security/playwright.config.ts') != ''
+        run: pnpm exec playwright test -c tests/frontend-security/playwright.config.ts
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-results
+          path: test-results/
+          retention-days: 7
+
+  integration:
+    name: Integration tests (MongoDB 7 + Redis 7)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Throwaway secrets
+        run: bash .github/scripts/ci-secrets.sh
+      - name: MongoDB must be reachable (integration tests silently skip otherwise)
+        run: |
+          node --input-type=module -e "
+            import { MongoClient } from 'mongodb';
+            const c = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+            await c.connect(); await c.db('admin').command({ ping: 1 }); await c.close();
+            console.log('mongo ok');"
+      - name: Integration tests
+        run: |
+          pnpm exec vitest run tests/integration 2>&1 | tee integration.log
+          if grep -q "\[integration\] SKIPPED" integration.log; then
+            echo "::error::integration tests were skipped although MongoDB is running"; exit 1
+          fi
+
+  e2e:
+    name: E2E journeys
+    # Optional: on pushes to main, or on demand.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.run_e2e)
+    needs: [static, integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      E2E_MONGODB_DB: blizzardverse_e2e
+      E2E_WORKERS: "2"
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Throwaway secrets
+        run: bash .github/scripts/ci-secrets.sh
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E (build + start + storage server, see playwright.config.ts)
+        run: pnpm test:e2e
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

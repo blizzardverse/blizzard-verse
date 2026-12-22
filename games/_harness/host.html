@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BV game harness</title>
+<style>
+  body { margin: 0; background: #0b0d10; color: #e8ecf1; font: 13px system-ui; display: grid; grid-template-rows: 1fr 160px; height: 100vh; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  #log { overflow: auto; padding: 8px; border-top: 1px solid #222; white-space: pre-wrap; font-family: ui-monospace, monospace; }
+  #bar { position: fixed; top: 8px; right: 8px; display: flex; gap: 6px; }
+  button { background: #14171c; color: #e8ecf1; border: 1px solid #333; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="game" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; gamepad"></iframe>
+<div id="bar"><button id="mute">mute</button><button id="restart">restart</button><button id="pause">pause</button><button id="resume">resume</button></div>
+<div id="log"></div>
+<script>
+  // Mirrors the platform host: sandbox without allow-same-origin, strict message checks.
+  var slug = new URLSearchParams(location.search).get("game") || "";
+  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error("bad slug");
+  var frame = document.getElementById("frame");
+  var log = document.getElementById("log");
+  var muted = false;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem("bvh:" + slug) || "null"); } catch (e) {}
+  window.__messages = [];
+  frame.src = "../" + slug + "/index.html";
+
+  // ---- Fake host ad simulator (LOCAL TESTING ONLY; never part of the platform) ----
+  // ?ads=interstitial,reward:extra-life  -> capabilities sent in "init" (SDK v2)
+  // &adsim=shown|skip|unavailable|viewed|dismissed|silent|double
+  //   shown/skip/unavailable : answer to ad_break_request
+  //   viewed/dismissed/unavailable/double/silent : answer to ad_reward_request
+  //   ("double" sends reward_granted twice to prove the SDK grants once; "silent" never answers)
+  var params = new URLSearchParams(location.search);
+  var adsParam = (params.get("ads") || "").split(",").filter(Boolean);
+  var adsim = params.get("adsim") || "shown";
+  var adsCaps = null;
+  if (adsParam.length) {
+    adsCaps = { interstitial: adsParam.indexOf("interstitial") >= 0, rewarded: [] };
+    adsParam.forEach(function (a) { if (a.indexOf("reward:") === 0) adsCaps.rewarded.push(a.slice(7)); });
+  }
+  window.__adLog = [];
+  function adSend(type, payload) { window.__adLog.push({ dir: "out", type: type, payload: payload }); send(type, payload); }
+  function fakeAd(id, then) {
+    adSend("ad_pause", { id: id });
+    setTimeout(function () { adSend("ad_resume", { id: id }); then(); }, 300);
+  }
+  function simulate(m) {
+    var id = m.payload && m.payload.id;
+    if (typeof id !== "string") return;
+    window.__adLog.push({ dir: "in", type: m.type, payload: m.payload });
+    if (adsim === "silent") return;
+    if (m.type === "ad_break_request") {
+      if (adsim === "skip") adSend("ad_break_done", { id: id, outcome: "skipped" });
+      else if (adsim === "unavailable") adSend("ad_break_done", { id: id, outcome: "unavailable" });
+      else fakeAd(id, function () { adSend("ad_break_done", { id: id, outcome: "shown" }); });
+    } else if (m.type === "ad_reward_request") {
+      if (adsim === "unavailable") { adSend("reward_unavailable", { id: id }); return; }
+      adSend("reward_prompt", { id: id });
+      setTimeout(function () {
+        if (adsim === "dismissed") fakeAd(id, function () { adSend("reward_dismissed", { id: id }); });
+        else fakeAd(id, function () {
+          adSend("reward_granted", { id: id });
+          if (adsim === "double") adSend("reward_granted", { id: id });
+        });
+      }, 100);
+    }
+  }
+  function send(type, payload) { frame.contentWindow.postMessage({ bv: 1, type: type, payload: payload || {} }, "*"); }
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow) return;
+    var m = e.data;
+    if (!m || m.bv !== 1) return;
+    window.__messages.push(m);
+    log.textContent = JSON.stringify(m) + "\n" + log.textContent.slice(0, 5000);
+    if (m.type === "ready") send("init", adsCaps ? { muted: muted, saved: saved, ads: adsCaps } : { muted: muted, saved: saved });
+    if (adsCaps && (m.type === "ad_break_request" || m.type === "ad_reward_request")) simulate(m);
+    if (m.type === "save") { saved = m.payload.data; localStorage.setItem("bvh:" + slug, JSON.stringify(saved)); }
+  });
+  document.getElementById("mute").onclick = function () { muted = !muted; send("mute", { muted: muted }); };
+  document.getElementById("restart").onclick = function () { send("restart"); frame.focus(); };
+  document.getElementById("pause").onclick = function () { send("pause"); };
+  document.getElementById("resume").onclick = function () { send("resume"); frame.focus(); };
+  window.bvSend = send;
+</script>
+</body>
+</html>

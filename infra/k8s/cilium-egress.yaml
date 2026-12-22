@@ -1,0 +1,26 @@
+# Optional (Cilium CNI): hostname-based egress allowlist, the in-cluster equivalent of the app's
+# EGRESS_ALLOWLIST. Replaces the Cloudflare-range rule in networkpolicy.yaml with exact FQDNs.
+# Keep the host list in sync with egress.ts derived hosts + EGRESS_ALLOWLIST.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: web-egress-fqdn
+  namespace: blizzardverse
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: blizzardverse, app.kubernetes.io/component: web }
+  egress:
+    - toEndpoints:
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: kube-system, k8s-app: kube-dns }
+      toPorts:
+        - ports: [{ port: "53", protocol: ANY }]
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchPattern: "*.r2.cloudflarestorage.com"
+        - matchName: api.resend.com
+        # - matchPattern: "*.ingest.sentry.io"   # if SENTRY_DSN is set
+        # - matchName: hooks.slack.com           # ALERT_WEBHOOK_URL host
+      toPorts:
+        - ports: [{ port: "443", protocol: TCP }]

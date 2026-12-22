@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/*
+ * BlizzardVerse design tokens.
+ * Charcoal neutrals with one restrained glacial accent ("frost") and a warm
+ * secondary ("ember") used sparingly for highlights like ratings and "new".
+ * Use these tokens via Tailwind utilities (bg-surface, text-muted, border-line,
+ * text-frost, bg-frost, etc). Do not introduce ad-hoc hex colors in components.
+ */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0b0d10; /* page background */
+  --color-surface: #121519; /* cards, nav */
+  --color-raised: #181c21; /* hover / raised */
+  --color-sunken: #0e1013; /* inputs, wells */
+  --color-line: #232830; /* borders */
+  --color-line-strong: #323943;
+
+  --color-fg: #eef1f5; /* primary text */
+  --color-muted: #9aa3ae; /* secondary text (AA on ink) */
+  --color-faint: #6b7480; /* tertiary/meta, large text only */
+
+  --color-frost: #7fe3f0; /* accent */
+  --color-frost-strong: #a9eef6;
+  --color-frost-ink: #062227; /* text on frost */
+  --color-frost-soft: rgb(127 227 240 / 0.12);
+
+  --color-ember: #ffb86b;
+  --color-ember-soft: rgb(255 184 107 / 0.12);
+
+  --color-danger: #ff6b6b;
+  --color-danger-soft: rgb(255 107 107 / 0.12);
+  --color-success: #5fd39a;
+  --color-success-soft: rgb(95 211 154 / 0.12);
+  --color-warning: #f3c969;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--color-frost);
+    color: var(--color-frost-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-frost);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface) 0%, var(--color-raised) 50%, var(--color-surface) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}

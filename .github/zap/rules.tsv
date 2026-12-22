@@ -1,0 +1,15 @@
+# ZAP baseline rule overrides: <rule id>\t<IGNORE|WARN|FAIL>\t<reason>
+# Default: every passive alert WARNs; the rules below FAIL the build. Never IGNORE without a reason.
+10020	FAIL	Anti-clickjacking header missing
+10021	FAIL	X-Content-Type-Options missing
+10035	FAIL	Strict-Transport-Security missing
+10037	FAIL	Server leaks X-Powered-By
+10038	FAIL	Content-Security-Policy header not set
+10054	FAIL	Cookie without SameSite
+10010	FAIL	Cookie without HttpOnly
+10011	FAIL	Cookie without Secure
+10055	WARN	CSP weaknesses (review; nonce policy expected)
+10098	WARN	Cross-domain misconfiguration (CORS)
+90022	FAIL	Application error disclosure
+10027	WARN	Information disclosure in comments (Next.js bundles are minified)
+10096	IGNORE	Timestamp disclosure: build ids and ISO dates in JSON are not sensitive

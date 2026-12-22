@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: blizzardverse
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - networkpolicy.yaml
+  # - cilium-egress.yaml   # if the cluster runs Cilium
+images:
+  # Set from the supply-chain workflow summary: always a digest, never a tag.
+  #   kustomize edit set image ghcr.io/OWNER/REPO=ghcr.io/<owner>/<repo>@sha256:<digest>
+  - name: ghcr.io/OWNER/REPO
+    newName: ghcr.io/OWNER/REPO
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

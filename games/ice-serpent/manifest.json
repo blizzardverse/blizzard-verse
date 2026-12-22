@@ -1,0 +1,84 @@
+{
+  "slug": "ice-serpent",
+  "title": "Ice Serpent",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Steer a crystal serpent across a frozen grid, eat warm berries, grab melting frost gems and grow as long as you dare.",
+  "description": "Ice Serpent is a crisp take on the classic grid snake. Guide a glassy serpent across a frozen lake, eating berries to grow longer and faster. The edges wrap around, so you can slip off one side and glide back in on the other. Rare frost gems are worth triple but melt away in seconds, so every detour is a gamble against your own tail.",
+  "instructions": "Steer the serpent to eat the orange berries. Each berry is worth 10 points, makes you one segment longer and speeds you up a little.\nThere are no walls: leave the board on one side and you come back in on the opposite side.\nBlue frost gems appear now and then: grab one before its timer runs out for 30 points and two extra segments.\nThe run ends if you bite your own body.\nYou can queue up to three turns ahead for tight corners.",
+  "controls": [
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Turn"
+    },
+    {
+      "input": "Swipe / on-screen d-pad",
+      "action": "Turn (touch)"
+    },
+    {
+      "input": "P / Esc",
+      "action": "Pause"
+    },
+    {
+      "input": "M",
+      "action": "Mute / unmute"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "1:1",
+  "category": "arcade",
+  "tags": [
+    "snake",
+    "arcade",
+    "classic",
+    "grid",
+    "reflex",
+    "retro",
+    "casual",
+    "single-player"
+  ],
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 20000,
+    "maxScorePerSecond": 60,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-bite",
+      "name": "First Bite",
+      "description": "Eat your first berry."
+    },
+    {
+      "id": "length-25",
+      "name": "Long Winter",
+      "description": "Grow the serpent to 25 segments."
+    },
+    {
+      "id": "score-300",
+      "name": "Frost Feast",
+      "description": "Score 300 points in one run."
+    },
+    {
+      "id": "score-800",
+      "name": "Serpent Sage",
+      "description": "Score 800 points in one run."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "slug": "frostbite-sweeper",
+  "title": "Frostbite Sweeper",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Clear a frozen field without cracking a hidden frost core. Classic logic sweeping in three sizes, with a safe first reveal every time.",
+  "description": "Frostbite Sweeper is a crisp logic puzzle: each number tells you how many frost cores touch that tile. Reveal safe ice, flag the cores and chord through cleared numbers. Pick Beginner, Intermediate or Expert and chase your best clear time.",
+  "instructions": "Reveal every tile that does not hide a frost core.\nA number shows how many cores touch that tile (including diagonals).\nYour first reveal is always safe and opens an empty area.\nFlag suspected cores with right-click, a long-press on touch, or the Flag mode button.\nClick (or tap) a number whose surrounding flags match it to reveal all its other neighbours (chording).\nWinning score = difficulty base minus seconds taken: Beginner 1000 - 5/s (min 100), Intermediate 4000 - 8/s (min 400), Expert 10000 - 10/s (min 1000). A lost board scores the number of safe tiles you uncovered.\nBest times are saved per difficulty.",
+  "controls": [
+    { "input": "Left click / Tap", "action": "Reveal a tile (chord on a number)" },
+    { "input": "Right click / Long-press", "action": "Place or remove a flag" },
+    { "input": "Flag mode button", "action": "Make taps place flags" },
+    { "input": "Arrow keys", "action": "Move the cursor" },
+    { "input": "Space / Enter", "action": "Reveal or chord at the cursor" },
+    { "input": "F", "action": "Flag at the cursor" },
+    { "input": "N", "action": "New board" },
+    { "input": "Drag / Scroll", "action": "Pan large boards on small screens" },
+    { "input": "P / Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "category": "puzzle",
+  "tags": ["minesweeper", "logic", "puzzle", "grid", "single-player", "keyboard", "touch", "winter"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 10000,
+    "maxScorePerSecond": 2500,
+    "minDurationMs": 300,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-thaw", "name": "First Thaw", "description": "Clear any board." },
+    { "id": "quick-thaw", "name": "Quick Thaw", "description": "Clear a Beginner board in under 30 seconds." },
+    { "id": "deep-freeze", "name": "Deep Freeze", "description": "Clear an Intermediate board." },
+    { "id": "glacier-master", "name": "Glacier Master", "description": "Clear an Expert board." },
+    { "id": "flagless", "name": "No Flags Needed", "description": "Clear a board without placing a single flag." }
+  ]
+}

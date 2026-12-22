@@ -1,0 +1,27 @@
+# Keep secrets, VCS data, local state and tests out of the build context.
+.env*
+!.env.example
+.git
+.github
+.gitignore
+.gitleaks.toml
+node_modules
+.next
+out
+.storage
+.data
+dist-games
+coverage
+test-results
+playwright-report
+tests
+*.tsbuildinfo
+*.pem
+*.key
+*.p12
+docs
+infra
+Dockerfile
+.dockerignore
+README.md
+SECURITY.md

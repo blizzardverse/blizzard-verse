@@ -1,0 +1,39 @@
+{
+  "slug": "glacier-dash",
+  "title": "Glacier Dash",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Sprint across a frozen ridge, leap ice crystals and slide under overhangs in an endless runner that keeps getting faster.",
+  "description": "Glacier Dash is a one-button-plus endless runner set on a moonlit glacier. Your bundled-up runner never stops: jump crystal spikes and ice blocks, slide beneath icicle overhangs and dodge drifting ember wisps. Collect frost shards for bonus points while the ridge accelerates under your feet.",
+  "instructions": "Your runner moves automatically and the pace keeps rising.\nJump over crystals, ice blocks and ember wisps. Hold jump for a higher leap, tap it for a short hop.\nSlide under icicle overhangs; pressing slide in mid-air drops you down fast.\nScore is the distance in metres plus 10 points for every frost shard. One hit ends the run.",
+  "controls": [
+    { "input": "Space / Up arrow / W", "action": "Jump (hold for higher)" },
+    { "input": "Down arrow / S", "action": "Slide / fast fall" },
+    { "input": "Tap", "action": "Jump (touch)" },
+    { "input": "Swipe down", "action": "Slide (touch)" },
+    { "input": "P / Esc", "action": "Pause" },
+    { "input": "M", "action": "Mute / unmute" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "landscape",
+  "minViewport": { "width": 320, "height": 320 },
+  "aspectRatio": "16:9",
+  "category": "action",
+  "tags": ["runner", "endless-runner", "action", "jump", "reflex", "winter", "one-button", "arcade"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "ads": { "interstitial": false, "rewarded": [{ "name": "continue", "label": "Continue this run (once)" }] },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 250000,
+    "maxScorePerSecond": 120,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "dash-100", "name": "First Tracks", "description": "Run 100 metres in one run." },
+    { "id": "dash-500", "name": "Glacier Runner", "description": "Run 500 metres in one run." },
+    { "id": "dash-1500", "name": "Ice Legend", "description": "Run 1,500 metres in one run." },
+    { "id": "shards-20", "name": "Shard Collector", "description": "Collect 20 frost shards in one run." }
+  ]
+}

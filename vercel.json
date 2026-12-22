@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/publish-all", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/rollup-analytics", "schedule": "20 0 * * *" },
+    { "path": "/api/cron/prune-history", "schedule": "40 2 * * *" },
+    { "path": "/api/cron/cleanup-storage", "schedule": "10 3 * * *" },
+    { "path": "/api/cron/security-sweep", "schedule": "50 3 * * *" }
+  ]
+}

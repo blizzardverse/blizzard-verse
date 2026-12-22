@@ -1,0 +1,39 @@
+{
+  "slug": "orchard-slash",
+  "title": "Orchard Slash",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Swipe through flying fruit, chain combos and dodge the bombs. A fast, juicy slicing game for mouse and touch.",
+  "description": "Orchard Slash tosses apples, oranges, melons and more into the air for you to cut with a single swipe. Slice several in one stroke for combo bonuses, keep any fruit from hitting the ground and never touch a bomb. The pace picks up the longer you last.",
+  "instructions": "Hold the mouse button and drag, or swipe with your finger, to slice fruit as it flies.\nEvery fruit is worth 10 points. Slicing 3 or more fruit in one swipe adds a combo bonus of 10 per fruit.\nEach fruit that falls back down unsliced costs one of your 3 lives.\nSlicing a bomb (dark sphere with a red ring and lit fuse) ends the run immediately.\nThe game speeds up and throws more fruit (and bombs) over time.",
+  "controls": [
+    { "input": "Mouse drag", "action": "Slice" },
+    { "input": "Swipe", "action": "Slice" },
+    { "input": "P / Esc", "action": "Pause" },
+    { "input": "M", "action": "Mute" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "category": "arcade",
+  "tags": ["slicing", "arcade", "fruit", "swipe", "combo", "reflex", "touch", "casual"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "ads": { "interstitial": false, "rewarded": [{ "name": "extra-life", "label": "Get one extra life (once per run)" }] },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 250000,
+    "maxScorePerSecond": 300,
+    "minDurationMs": 500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-slice", "name": "First Slice", "description": "Slice your first fruit." },
+    { "id": "combo-3", "name": "Triple Cut", "description": "Slice 3 fruit in a single swipe." },
+    { "id": "combo-5", "name": "Orchard Storm", "description": "Slice 5 fruit in a single swipe." },
+    { "id": "score-500", "name": "Fruit Stand", "description": "Reach 500 points in one run." },
+    { "id": "score-1500", "name": "Orchard Keeper", "description": "Reach 1,500 points in one run." },
+    { "id": "survivor", "name": "Steady Hands", "description": "Keep a run going for 60 seconds." }
+  ]
+}

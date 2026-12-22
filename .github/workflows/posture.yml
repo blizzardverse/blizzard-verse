@@ -1,0 +1,84 @@
+# Daily security posture (CSPM-lite): live headers/cookies/CORS/exposed files of the
+# production site, MongoDB Atlas configuration (read-only API key), anonymous bucket
+# listing, repo/lockfile rules. Opens (or updates) an issue labelled `security-posture`
+# when anything fails; closes it automatically when everything passes again.
+#
+# Configure (Settings → Secrets and variables → Actions, environment `posture`):
+#   variables: SITE_URL, GAME_ASSET_URL (optional, any object URL on GAME_ORIGIN),
+#              GAME_ORIGIN, MEDIA_PUBLIC_URL, S3_ENDPOINT, S3_BUCKET
+#   secrets:   ATLAS_PUBLIC_KEY, ATLAS_PRIVATE_KEY, ATLAS_PROJECT_ID
+#              (Atlas org → Access Manager → API key with ONLY "Project Read Only";
+#               add GitHub runner egress to the key's access list or leave the list empty
+#               only if your org policy allows it.)
+name: Posture
+
+on:
+  schedule:
+    - cron: "41 5 * * *" # daily 05:41 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: posture
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  posture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: posture
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Run posture checks
+        id: run
+        env:
+          ATLAS_PUBLIC_KEY: ${{ secrets.ATLAS_PUBLIC_KEY }}
+          ATLAS_PRIVATE_KEY: ${{ secrets.ATLAS_PRIVATE_KEY }}
+          ATLAS_PROJECT_ID: ${{ secrets.ATLAS_PROJECT_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          GAME_ASSET_URL: ${{ vars.GAME_ASSET_URL }}
+          GAME_ORIGIN: ${{ vars.GAME_ORIGIN }}
+          MEDIA_PUBLIC_URL: ${{ vars.MEDIA_PUBLIC_URL }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          args=(--target production --markdown posture.md --checks repo,atlas,storage)
+          if [ -n "${SITE_URL}" ]; then args=(--target production --markdown posture.md --checks repo,headers,atlas,storage --url "${SITE_URL}"); fi
+          if [ -n "${GAME_ASSET_URL}" ]; then args+=(--game-url "${GAME_ASSET_URL}"); fi
+          set +e
+          pnpm --silent security:posture "${args[@]}"
+          code=$?
+          set -e
+          cat posture.md >> "$GITHUB_STEP_SUMMARY"
+          echo "exit=${code}" >> "$GITHUB_OUTPUT"
+      - name: Open / update / close the posture issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXIT: ${{ steps.run.outputs.exit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=security-posture
+          gh label create "$label" --color B60205 --description "Failed daily posture check" 2>/dev/null || true
+          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          { echo "Run: ${RUN_URL}"; echo; cat posture.md; } > body.md
+          if [ "$EXIT" != "0" ]; then
+            if [ -n "$existing" ]; then gh issue comment "$existing" --body-file body.md
+            else gh issue create --title "Security posture check failing" --label "$label" --body-file body.md; fi
+            exit 1
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "All posture checks pass again: ${RUN_URL}"
+          fi

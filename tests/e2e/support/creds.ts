@@ -1,0 +1,30 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { AUTH_DIR, CREDS_FILE } from "./env";
+
+export interface Account {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export interface Creds {
+  owner: Account;
+  /** Limited role without games.publish. */
+  editor: Account;
+  /** Used for wrong-password / lockout probes so real sessions are never affected. */
+  probe: Account;
+  db: string;
+}
+
+export type Role = "owner" | "editor";
+
+export function readCreds(): Creds {
+  if (!existsSync(CREDS_FILE)) throw new Error("tests/e2e/.auth/creds.json is missing: global setup did not run (see tests/e2e/README.md).");
+  return JSON.parse(readFileSync(CREDS_FILE, "utf8")) as Creds;
+}
+
+/** Playwright storage state (session cookie) written by auth.setup.ts. */
+export function storageStatePath(role: Role): string {
+  return path.join(AUTH_DIR, `${role}.json`);
+}

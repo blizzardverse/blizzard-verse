@@ -1,0 +1,3 @@
+Frontend security (E) and data/transport (C) are finished as of 2026-12-13T15:38:57Z.
+The monetization agent may now edit E-owned public files (game player, bridge, ad components, consent, public pages) and C-owned CSP/env files if its Requests are still OPEN.
+Keep E constraints: SafeLink for links, createBridgeGuard + strict parser for new SDK messages, no new "*" postMessage targets, storage only via src/lib/client/storage.ts, AdSense loader keeps nonce + consent + lazyOnload.

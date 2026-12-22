@@ -1,0 +1,60 @@
+# Alternative to sigstore-policy-controller.yaml for clusters running Kyverno (>= 1.13).
+# Use ONE of the two. Replace OWNER/REPO (lower case).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: blizzardverse-verify-images
+  annotations:
+    policies.kyverno.io/title: Only signed BlizzardVerse images
+    policies.kyverno.io/description: >-
+      Pods in the blizzardverse namespace may only run images from ghcr.io/OWNER/REPO that were
+      signed keylessly by the supply-chain workflow and carry its CycloneDX SBOM attestation.
+spec:
+  webhookTimeoutSeconds: 30
+  background: false
+  rules:
+    - name: only-our-registry
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [blizzardverse]
+      validate:
+        failureAction: Enforce
+        message: "Only ghcr.io/OWNER/REPO images pinned by digest are allowed."
+        foreach:
+          - list: "request.object.spec.[initContainers, ephemeralContainers, containers][]"
+            deny:
+              conditions:
+                any:
+                  - key: "{{ element.image }}"
+                    operator: NotEquals
+                    value: "ghcr.io/OWNER/REPO@sha256:*"
+    - name: verify-signature-and-sbom
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [blizzardverse]
+      verifyImages:
+        - imageReferences: ["ghcr.io/OWNER/REPO*"]
+          failureAction: Enforce
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: https://token.actions.githubusercontent.com
+                    subjectRegExp: '^https://github\.com/OWNER/REPO/\.github/workflows/supply-chain\.yml@refs/(heads/main|tags/v[0-9].*)$'
+                    rekor:
+                      url: https://rekor.sigstore.dev
+          attestations:
+            - type: https://cyclonedx.org/bom
+              attestors:
+                - entries:
+                    - keyless:
+                        issuer: https://token.actions.githubusercontent.com
+                        subjectRegExp: '^https://github\.com/OWNER/REPO/\.github/workflows/supply-chain\.yml@refs/(heads/main|tags/v[0-9].*)$'
+                        rekor:
+                          url: https://rekor.sigstore.dev

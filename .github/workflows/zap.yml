@@ -1,0 +1,64 @@
+# OWASP ZAP baseline (passive) scan against a deployed URL — typically a Vercel preview.
+# Passive only: spiders and inspects responses, sends no attack payloads, so it is safe
+# against staging/preview. Run an authenticated/active scan only against an isolated
+# environment you own (see docs/security/SECURITY-TESTING.md).
+#
+# Vercel previews are protected by Vercel Authentication (infra/terraform/vercel). Store the
+# project's "Protection Bypass for Automation" secret as VERCEL_AUTOMATION_BYPASS_SECRET;
+# it is sent as the x-vercel-protection-bypass header through a ZAP replacer rule.
+name: ZAP baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Base URL to scan (https://…)
+        required: true
+        type: string
+  schedule:
+    - cron: "23 6 * * 3" # weekly against vars.ZAP_DEFAULT_TARGET (staging), if set
+
+permissions: {}
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  zap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write # the action files its report as an issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve target
+        id: target
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          DEFAULT_TARGET: ${{ vars.ZAP_DEFAULT_TARGET }}
+        run: |
+          t="${INPUT_TARGET:-$DEFAULT_TARGET}"
+          if [ -z "$t" ]; then echo "No target (set vars.ZAP_DEFAULT_TARGET for scheduled runs)"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          case "$t" in https://*) ;; *) echo "::error::target must be https://"; exit 1;; esac
+          echo "url=$t" >> "$GITHUB_OUTPUT"
+      - name: ZAP baseline
+        if: steps.target.outputs.skip != 'true'
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ steps.target.outputs.url }}
+          rules_file_name: .github/zap/rules.tsv
+          # -a: include alpha passive rules, -j: AJAX spider (client-rendered routes).
+          # The replacer rule adds the Vercel protection-bypass header to every request.
+          cmd_options: >-
+            ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET != '' && format('-a -j -z "-config replacer.full_list(0).description=vercel-bypass -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=x-vercel-protection-bypass -config replacer.full_list(0).regex=false -config replacer.full_list(0).replacement={0}"', secrets.VERCEL_AUTOMATION_BYPASS_SECRET) || '-a -j' }}
+          fail_action: true
+          issue_title: ZAP baseline findings
+          artifact_name: zap-baseline

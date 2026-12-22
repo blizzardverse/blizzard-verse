@@ -1,0 +1,47 @@
+{
+  "slug": "frostline-defense",
+  "title": "Frostline Defense",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Hold a winding frozen trail for 20 waves with frost, bolt and mortar towers. Upgrade, sell and time your waves to protect the crystal gate.",
+  "description": "Frostline Defense is a compact tower defense on a fixed winding trail. Spend gold on Frost Spires that slow, Bolt Prisms that zap and Ember Mortars that splash, then upgrade them as fast Skitters, armored Plated and the hulking Thaw Brute push toward your gate. Survive all 20 waves for victory.",
+  "instructions": "Enemies follow the trail from the orange marker to the crystal gate. Each one that slips through costs lives (bosses cost 5). You start with 20 lives and 160 gold.\nPick a tower in the side/bottom panel, then click or tap an empty tile next to the trail. Click a placed tower to see its range, upgrade it (up to level 3) or sell it for 70% of what you spent.\nFrost Spire: slows and chips everything in range. Bolt Prism: fast single-target damage. Ember Mortar: slow splash damage that ignores most armor.\nPress Start wave when you are ready; clearing a wave pays bonus gold. Use the speed button for 2x or 3x.\nScore: points for every enemy defeated (Drifter 10, Skitter 12, Plated 20, Thaw Brute 200) + 100 per wave cleared + 50 per remaining life on victory. The run ends when lives reach 0 or after wave 20.",
+  "controls": [
+    { "input": "Click / Tap tower button, then tile", "action": "Build a tower" },
+    { "input": "Click / Tap a tower", "action": "Select it to upgrade or sell" },
+    { "input": "1 / 2 / 3", "action": "Choose Frost, Bolt or Mortar" },
+    { "input": "Arrow keys + Enter", "action": "Move the build cursor and build/select" },
+    { "input": "U / S", "action": "Upgrade / sell the selected tower" },
+    { "input": "Space", "action": "Start the next wave" },
+    { "input": "F", "action": "Cycle game speed 1x / 2x / 3x" },
+    { "input": "Esc", "action": "Cancel selection (pause when nothing selected)" },
+    { "input": "P", "action": "Pause" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "category": "strategy",
+  "tags": ["tower-defense", "strategy", "waves", "upgrades", "single-player", "touch", "winter"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "ads": { "interstitial": true, "rewarded": [] },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 60000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-tower", "name": "Groundbreaker", "description": "Build your first tower." },
+    { "id": "full-arsenal", "name": "Full Arsenal", "description": "Have all three tower types on the map at once." },
+    { "id": "max-tower", "name": "Peak Frost", "description": "Upgrade a tower to level 3." },
+    { "id": "wave-5", "name": "Holding the Line", "description": "Clear wave 5." },
+    { "id": "wave-10", "name": "Deep Winter", "description": "Clear wave 10." },
+    { "id": "brute-breaker", "name": "Brute Breaker", "description": "Defeat a Thaw Brute." },
+    { "id": "hundred-frozen", "name": "Hundred Frozen", "description": "Defeat 100 enemies in one run." },
+    { "id": "victory", "name": "Frostline Held", "description": "Survive all 20 waves." },
+    { "id": "flawless", "name": "Unbroken Ice", "description": "Win without losing a single life." }
+  ]
+}

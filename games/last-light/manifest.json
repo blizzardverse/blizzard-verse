@@ -1,0 +1,43 @@
+{
+  "slug": "last-light",
+  "title": "Last Light",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Hold back the night in a top-down zombie survival shooter. Move, aim your flashlight, manage ammo and survive wave after wave.",
+  "description": "Last Light drops you into a blacked-out lot where only your flashlight and a few flickering lamps cut through the dark. Shamblers, sprinting Runners, armored Brutes and acid-spitting Spitters close in from every side. Scavenge ammo and med kits, keep moving and see how many waves you can survive.",
+  "instructions": "Move with WASD or the arrow keys. Aim with the mouse and click (or hold) to fire; Space also fires toward your aim. Press R (or right-click) to reload.\nOn touch screens, drag anywhere on the left half to move and drag on the right half to aim; pulling the right stick further fires. Tap Reload to reload early.\nYour magazine holds 15 rounds. Ammo crates add 30 rounds and med kits heal 35. If you run completely dry you can scavenge 6 emergency rounds, slowly.\nScore: Shambler 10, Runner 15, Spitter 25, Brute 40, plus 100 x wave number for every wave survived. The run ends when your health reaches zero.",
+  "controls": [
+    { "input": "WASD / Arrow keys", "action": "Move" },
+    { "input": "Mouse", "action": "Aim the flashlight and gun" },
+    { "input": "Click / Hold / Space", "action": "Fire" },
+    { "input": "R / Right click", "action": "Reload" },
+    { "input": "Left touch stick", "action": "Move" },
+    { "input": "Right touch stick", "action": "Aim and fire" },
+    { "input": "P / Esc", "action": "Pause" },
+    { "input": "M", "action": "Mute" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 320 },
+  "aspectRatio": "16:9",
+  "category": "action",
+  "tags": ["zombies", "shooter", "survival", "top-down", "twin-stick", "waves", "night", "touch"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "ads": { "interstitial": true, "rewarded": [{ "name": "extra-life", "label": "Get an extra life (once per run)" }] },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 1000000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 2000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    { "id": "first-blood", "name": "First Light", "description": "Drop your first zombie." },
+    { "id": "brute-down", "name": "Big One Down", "description": "Take down a Brute." },
+    { "id": "wave-5", "name": "Long Night", "description": "Survive 5 waves." },
+    { "id": "wave-10", "name": "Until Dawn", "description": "Survive 10 waves." },
+    { "id": "kills-100", "name": "Hundred Nights", "description": "Drop 100 zombies in one run." },
+    { "id": "score-5000", "name": "Beacon", "description": "Score 5,000 points in one run." }
+  ]
+}

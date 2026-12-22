@@ -1,0 +1,92 @@
+/*
+ * Motion styles for src/components/motion. Only transform/opacity/filter are
+ * animated (compositor-only, no layout → no CLS). Every animation here is also
+ * switched off by prefers-reduced-motion and by the site's own preference
+ * (html[data-motion="reduce"], set by SiteConfigProvider).
+ * The reveal and spotlight treatments are adapted from React Bits BlurText and
+ * SpotlightCard; Copyright (c) 2026 David Haz, MIT + Commons Clause. See
+ * THIRD_PARTY_NOTICES.md.
+ */
+
+/* ---------- RevealText (hero heading) ---------- */
+
+.word {
+  display: inline-block;
+  /* starts at first paint: no hydration wait, nothing to block LCP */
+  animation: bv-word-in 760ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: calc(var(--bv-i, 0) * 75ms + var(--bv-delay, 0ms));
+}
+
+@keyframes bv-word-in {
+  from {
+    /* never fully transparent, so the heading still counts as painted for LCP */
+    opacity: 0.06;
+    filter: blur(12px);
+    transform: translate3d(0, 0.32em, 0);
+  }
+  55% {
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* ---------- Spotlight (game cards, category tiles) ---------- */
+
+.spotFill,
+.spotRim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.spotFill {
+  background: radial-gradient(circle 190px at var(--bv-spot-x, 50%) var(--bv-spot-y, 50%), rgb(127 227 240 / 0.09), transparent 72%);
+}
+
+/* 1px frost rim that catches the light where the pointer is: an edge of ice, not a glow */
+.spotRim {
+  padding: 1px;
+  background: radial-gradient(circle 130px at var(--bv-spot-x, 50%) var(--bv-spot-y, 50%), rgb(127 227 240 / 0.6), transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+:global([data-spot-on]) > .spotFill,
+:global([data-spot-on]) > .spotRim {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+  }
+  .spotFill,
+  .spotRim {
+    display: none;
+  }
+}
+
+:global(html[data-motion="reduce"]) .word {
+  animation: none;
+}
+
+:global(html[data-motion="reduce"]) .spotFill,
+:global(html[data-motion="reduce"]) .spotRim {
+  display: none;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .spotFill,
+  .spotRim {
+    display: none;
+  }
+}

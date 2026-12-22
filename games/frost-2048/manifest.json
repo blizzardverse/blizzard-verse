@@ -1,0 +1,37 @@
+{
+  "slug": "frost-2048",
+  "title": "Frost 2048",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Slide frozen number tiles, merge matching pairs and chase the 2048 tile on a 4x4 sheet of ice.",
+  "description": "Frost 2048 is a calm, strategic number puzzle. Every slide moves all tiles on the ice; two tiles with the same number fuse into one worth double. Plan your corners, keep big tiles together and see how far past 2048 you can push before the board freezes solid.",
+  "instructions": "Slide all tiles up, down, left or right. When two tiles with the same number touch, they merge into one tile worth their sum and that value is added to your score.\nAfter every move a new 2 (or sometimes a 4) appears in an empty cell.\nThe game ends when the board is full and no neighbouring tiles match.\nTip: keep your largest tile in a corner and build chains toward it.",
+  "controls": [
+    { "input": "Arrow keys / WASD", "action": "Slide tiles" },
+    { "input": "Swipe", "action": "Slide tiles (touch)" },
+    { "input": "N or R", "action": "New game" },
+    { "input": "M", "action": "Mute / unmute" }
+  ],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "3:4",
+  "category": "puzzle",
+  "tags": ["2048", "puzzle", "numbers", "merge", "sliding-tiles", "logic", "casual", "single-player"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 4000000,
+    "maxScorePerSecond": 6000,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "2048-v1"
+  },
+  "achievements": [
+    { "id": "reach-256", "name": "Cold Snap", "description": "Create a 256 tile." },
+    { "id": "reach-512", "name": "Deep Freeze", "description": "Create a 512 tile." },
+    { "id": "reach-1024", "name": "Permafrost", "description": "Create a 1024 tile." },
+    { "id": "reach-2048", "name": "Frost 2048", "description": "Create the 2048 tile." },
+    { "id": "score-20000", "name": "Avalanche", "description": "Score 20,000 points in a single game." }
+  ]
+}

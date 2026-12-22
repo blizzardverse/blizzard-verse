@@ -1,0 +1,80 @@
+# Micro-segmentation: default-deny in both directions, then explicit allows.
+# Standard NetworkPolicy is IP-based. Replace the CIDRs marked REPLACE with your values
+# (Atlas PrivateLink endpoint subnet, Redis subnet). For hostname-based egress use
+# cilium-egress.yaml instead (Cilium toFQDNs).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: blizzardverse
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-ingress-from-ingress-controller
+  namespace: blizzardverse
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: blizzardverse, app.kubernetes.io/component: web }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx } # REPLACE with your ingress namespace
+      ports:
+        - { protocol: TCP, port: 3000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-egress
+  namespace: blizzardverse
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: blizzardverse, app.kubernetes.io/component: web }
+  policyTypes: [Egress]
+  egress:
+    # DNS (kube-dns / CoreDNS only)
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # MongoDB Atlas via PrivateLink interface endpoint (Atlas uses 1024-65535 for PrivateLink nodes).
+    - to:
+        - ipBlock: { cidr: 10.20.0.0/24 } # REPLACE: subnet(s) of the Atlas VPC endpoint
+      ports:
+        - { protocol: TCP, port: 27017 }
+        - { protocol: TCP, port: 1024, endPort: 65535 }
+    # Redis (TLS) — ACL user limited to bv:* keys
+    - to:
+        - ipBlock: { cidr: 10.20.1.0/24 } # REPLACE: Redis subnet / private endpoint
+      ports:
+        - { protocol: TCP, port: 6379 }
+        - { protocol: TCP, port: 6380 }
+    # Cloudflare R2 + other HTTPS egress over Cloudflare's published ranges (https://www.cloudflare.com/ips/).
+    # This also covers anything else on Cloudflare; use cilium-egress.yaml for exact hostnames.
+    - to:
+        - ipBlock: { cidr: 173.245.48.0/20 }
+        - ipBlock: { cidr: 103.21.244.0/22 }
+        - ipBlock: { cidr: 103.22.200.0/22 }
+        - ipBlock: { cidr: 103.31.4.0/22 }
+        - ipBlock: { cidr: 141.101.64.0/18 }
+        - ipBlock: { cidr: 108.162.192.0/18 }
+        - ipBlock: { cidr: 190.93.240.0/20 }
+        - ipBlock: { cidr: 188.114.96.0/20 }
+        - ipBlock: { cidr: 197.234.240.0/22 }
+        - ipBlock: { cidr: 198.41.128.0/17 }
+        - ipBlock: { cidr: 162.158.0.0/15 }
+        - ipBlock: { cidr: 104.16.0.0/13 }
+        - ipBlock: { cidr: 104.24.0.0/14 }
+        - ipBlock: { cidr: 172.64.0.0/13 }
+        - ipBlock: { cidr: 131.0.72.0/22 }
+      ports:
+        - { protocol: TCP, port: 443 }

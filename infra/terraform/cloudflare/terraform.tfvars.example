@@ -1,0 +1,19 @@
+account_id     = "<cloudflare account id>"
+environment    = "production"
+cdn_zone_id    = "<zone id of blizzardverse-cdn.com>"
+cdn_zone_name  = "blizzardverse-cdn.com"
+game_hostname  = "play.blizzardverse-cdn.com"
+media_hostname = "media.blizzardverse-cdn.com"
+app_origin     = "https://blizzardverse.com"
+bucket_name    = "blizzardverse-prod"
+
+# Look these up once (see variables.tf description).
+r2_write_permission_group_id = "<id of 'Workers R2 Storage Bucket Item Write'>"
+r2_read_permission_group_id  = "<id of 'Workers R2 Storage Bucket Item Read'>"
+token_rotation_anchor        = "2026-12-09T00:00:00Z"
+
+# Only if the site itself is proxied by Cloudflare (not the default on Vercel):
+# site_zone_id            = "<zone id of blizzardverse.com>"
+# site_hostname           = "blizzardverse.com"
+# admin_allowed_cidrs     = ["198.51.100.7/32"]
+# admin_allowed_countries = ["IN"]
