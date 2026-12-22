@@ -1,0 +1,99 @@
+{
+  "slug": "crystal-cascade",
+  "title": "Crystal Cascade",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": [
+    "match-3",
+    "puzzle",
+    "casual",
+    "gems",
+    "relaxing"
+  ],
+  "shortDescription": "Swap cut gems, chain cascades and forge powerful crystals in 30 moves.",
+  "description": "Crystal Cascade is a match-3 with real cut gems that catch the light. Swap two neighbours to line up three or more, then let the cascades do the work. Bigger matches forge Strikers, Bursts and Prisms, and combining two of them clears half the board.",
+  "instructions": "Score as much as you can in 30 moves.\n\n- Swap two neighbouring gems to line up three or more.\n- Match four to forge a Striker that clears a line.\n- Match an L or T to forge a Burst that clears an area.\n- Match five in a line to forge a Prism that clears a colour.\n- Swap two special gems together for a huge combo.",
+  "controls": [
+    {
+      "input": "Swipe / Click two gems",
+      "action": "Swap"
+    },
+    {
+      "input": "Arrow keys and Space",
+      "action": "Move and pick"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 500000,
+    "maxScorePerSecond": 4000,
+    "minDurationMs": 3000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-match",
+      "name": "First Spark",
+      "description": "Make your first match."
+    },
+    {
+      "id": "gem-smith",
+      "name": "Gem Smith",
+      "description": "Forge any special crystal."
+    },
+    {
+      "id": "prism-forged",
+      "name": "Prism Forged",
+      "description": "Match 5 in a line to forge a Prism."
+    },
+    {
+      "id": "chain-4",
+      "name": "Chain Reaction",
+      "description": "Reach a 4-step cascade from one move."
+    },
+    {
+      "id": "score-3000",
+      "name": "Gleaming",
+      "description": "Score 3,000 points in one game."
+    },
+    {
+      "id": "score-8000",
+      "name": "Crystal Crown",
+      "description": "Score 8,000 points in one game."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Five more moves (once per game)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#2b1160",
+    "accent": "#7af0ff",
+    "ink": "#170a38",
+    "from": "#8a3ffc",
+    "to": "#1fb6c9"
+  }
+}

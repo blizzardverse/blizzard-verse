@@ -1,0 +1,85 @@
+{
+  "slug": "ice-serpent",
+  "title": "Ice Serpent",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "snake",
+    "classic",
+    "reflex",
+    "casual",
+    "3d"
+  ],
+  "shortDescription": "A smooth 3D snake on a frozen pond. Eat, grow, and never bite your own tail.",
+  "description": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The longer you get, the faster and tighter it becomes.",
+  "instructions": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Do not hit the walls, the rocks or your own body.",
+  "controls": [
+    {
+      "input": "Swipe / Arrow keys / WASD",
+      "action": "Turn"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 20000,
+    "maxScorePerSecond": 60,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-bite",
+      "name": "First Bite",
+      "description": "Eat your first berry."
+    },
+    {
+      "id": "length-25",
+      "name": "Long Winter",
+      "description": "Grow the serpent to 25 segments."
+    },
+    {
+      "id": "score-300",
+      "name": "Frost Feast",
+      "description": "Score 300 points in one run."
+    },
+    {
+      "id": "score-800",
+      "name": "Serpent Sage",
+      "description": "Score 800 points in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Shake it off and keep slithering (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#0f6b6f",
+    "accent": "#ffcf4d",
+    "ink": "#06302f",
+    "from": "#39d0b2",
+    "to": "#14508a"
+  }
+}

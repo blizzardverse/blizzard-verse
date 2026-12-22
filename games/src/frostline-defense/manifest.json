@@ -1,0 +1,118 @@
+{
+  "slug": "frostline-defense",
+  "title": "Frostline Defense",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "strategy",
+  "tags": [
+    "tower-defense",
+    "strategy",
+    "waves",
+    "upgrades",
+    "3d"
+  ],
+  "shortDescription": "Build, upgrade and hold a snowy pass against 20 waves of thaw creatures.",
+  "description": "Frostline Defense is a compact tower defence on a snowy diorama. Place frost, bolt and mortar towers beside the trail, upgrade them into tall glowing spires and time your waves. Fast sparks, shielded cinders and lumbering Thaw Brutes all want to melt the crystal at the end of the road.",
+  "instructions": "Protect the crystal for 20 waves.\n\n- Tap a snowy tile to build. Tap a tower to upgrade or sell it.\n- Frost towers slow, bolt towers hit hard, mortars hit groups.\n- Send the next wave early for bonus gold.\n- Every enemy that gets through costs a life.",
+  "controls": [
+    {
+      "input": "Tap / Click",
+      "action": "Build, upgrade, sell"
+    },
+    {
+      "input": "1 2 3",
+      "action": "Pick a tower"
+    },
+    {
+      "input": "Space",
+      "action": "Send the next wave"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 60000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-tower",
+      "name": "Groundbreaker",
+      "description": "Build your first tower."
+    },
+    {
+      "id": "full-arsenal",
+      "name": "Full Arsenal",
+      "description": "Have all three tower types on the map at once."
+    },
+    {
+      "id": "max-tower",
+      "name": "Peak Frost",
+      "description": "Upgrade a tower to level 3."
+    },
+    {
+      "id": "wave-5",
+      "name": "Holding the Line",
+      "description": "Clear wave 5."
+    },
+    {
+      "id": "wave-10",
+      "name": "Deep Winter",
+      "description": "Clear wave 10."
+    },
+    {
+      "id": "brute-breaker",
+      "name": "Brute Breaker",
+      "description": "Defeat a Thaw Brute."
+    },
+    {
+      "id": "hundred-frozen",
+      "name": "Hundred Frozen",
+      "description": "Defeat 100 enemies in one run."
+    },
+    {
+      "id": "victory",
+      "name": "Frostline Held",
+      "description": "Survive all 20 waves."
+    },
+    {
+      "id": "flawless",
+      "name": "Unbroken Ice",
+      "description": "Win without losing a single life."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Restore five lives (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#3a78c9",
+    "accent": "#7af0ff",
+    "ink": "#0c2a4a",
+    "from": "#bfe6ff",
+    "to": "#4a4fb8"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "slug": "drift-rally",
+  "title": "Drift Rally",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "racing",
+  "tags": [
+    "racing",
+    "rally",
+    "drift",
+    "cars",
+    "3d",
+    "endless"
+  ],
+  "shortDescription": "Throw a rally car sideways down a frozen mountain road and hold the drift.",
+  "description": "Drift Rally is all about the slide. Power a rally car down an endless mountain road, throw it into the bends and hold long drifts to fill your boost. Skim past slower cars for near-miss bonuses, hit ice boosts, and stay out of the snow banks as day turns to a floodlit night.",
+  "instructions": "Drive as far as you can and drift for points.\n\n- Steer into bends. The car slides, so turn in early.\n- Long drifts build a multiplier.\n- Pass close to traffic for near-miss points.\n- Hitting the snow bank slows you. Hit a car and the run is over.",
+  "controls": [
+    {
+      "input": "Drag / Left and Right",
+      "action": "Steer"
+    },
+    {
+      "input": "Auto",
+      "action": "Throttle"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 500000,
+    "maxScorePerSecond": 250,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-km",
+      "name": "Cold Start",
+      "description": "Drive one kilometre in a single run."
+    },
+    {
+      "id": "near-miss-5",
+      "name": "Whisker Close",
+      "description": "Pull off 5 near misses in one run."
+    },
+    {
+      "id": "boost-5",
+      "name": "Nitro Frost",
+      "description": "Collect 5 ice boosts in one run."
+    },
+    {
+      "id": "score-3000",
+      "name": "Rally Legend",
+      "description": "Score 3,000 points in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Back on the road (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#1c3f7a",
+    "accent": "#ff5a3d",
+    "ink": "#ffffff",
+    "from": "#7fc4f5",
+    "to": "#28337f"
+  }
+}

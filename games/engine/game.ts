@@ -57,7 +57,7 @@ export class Game {
     this.input.poll(); const dt = real * this.slow;
     if (this.phase === "play") { if (this.autoOn) this.impl.auto?.(dt); this.time += dt; this.impl.update(dt); this.ui.score(this.score); if (this.coins !== undefined && this.def.coins) this.ui.coins(this.coins); const s = Math.floor(this.score); if (s !== this.lastSent && this.time - this.started > 0.5) { this.started = this.time; this.lastSent = s; BV.score(s); } }
     else if (this.phase !== "pause") this.impl.idle?.(dt);
-    if (this.phase !== "pause") { for (let i = this.tweens.length - 1; i >= 0; i--) { const w = this.tweens[i]!; w.t += w.always ? real : dt; const k = clamp(w.t / w.d); w.f(w.e(k)); if (k >= 1) { this.tweens.splice(this.tweens.indexOf(w), 1); w.r(); } } this.fx.update(dt); }
+    if (this.phase !== "pause") { for (let i = this.tweens.length - 1; i >= 0; i--) { const w = this.tweens[i]; if (!w) continue; w.t += w.always ? real : dt; const k = clamp(w.t / w.d); w.f(w.e(k)); if (k >= 1) { this.tweens.splice(this.tweens.indexOf(w), 1); w.r(); } } this.fx.update(dt); }
     this.draw(this.phase === "pause" ? 0 : dt, real);
   }
   private draw(dt: number, real: number) { if (this.shkT > 0) { this.shkT -= real; const a = this.shk * clamp(this.shkT * 3); this.off.set((Math.random() - 0.5) * a, (Math.random() - 0.5) * a, (Math.random() - 0.5) * a * 0.4); this.camera.position.add(this.off); this.camera.updateMatrixWorld(); this.gfx.render(dt); this.camera.position.sub(this.off); } else this.gfx.render(dt); }
@@ -85,7 +85,7 @@ export class Game {
   resetMood() { this.moodKey = -1; }
   shake(mag: number, dur = 0.35) { this.shk = Math.max(this.shkT > 0 ? this.shk : 0, mag); this.shkT = Math.max(this.shkT, dur); }
   tween(d: number, f: (k: number) => void, e: (k: number) => number = ease.out, always = false) { return new Promise<void>((r) => { this.tweens.push({ t: 0, d: Math.max(0.0001, d), f, e, r, always }); f(e(0)); }); }
-  after(d: number, f: () => void, always = false) { void this.tween(d, () => {}, ease.linear, always).then(f); }
+  after(d: number, f: () => void, always = false) { this.tweens.push({ t: 0, d: Math.max(0.0001, d), f: () => {}, e: ease.linear, r: f, always }); }
   buzz(ms: number | number[]) { if (this.ui.touch) try { navigator.vibrate?.(ms); } catch { /* not supported */ } }
   tagAt(text: string, v: THREE.Vector3, color?: string) { const p = this.gfx.project(v); if (p.on) this.ui.tag(text, p.x, p.y, color); }
   achieve(id: string) { const a = (this.save.data.ach ??= {}); if (a[id]) return; a[id] = 1; BV.achievement(id); }

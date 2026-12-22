@@ -1,0 +1,86 @@
+{
+  "slug": "frost-blocks",
+  "title": "Frost Blocks",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": [
+    "blocks",
+    "block-puzzle",
+    "drag-and-drop",
+    "lines",
+    "combo",
+    "casual"
+  ],
+  "shortDescription": "Drop chunky ice pieces onto the board, clear full lines and keep the combo alive.",
+  "description": "Frost Blocks is a relaxed block puzzle with chunky, glassy ice. Drag three pieces at a time onto an 8 by 8 board, fill rows and columns to shatter them, and chain clears for a growing combo. There is no timer, only space.",
+  "instructions": "Fill rows and columns to clear them.\n\n- Drag any of the three pieces onto the board.\n- Full rows and columns shatter and score.\n- Clear lines on back-to-back turns to build a combo.\n- The game ends when none of your pieces fit.",
+  "controls": [
+    {
+      "input": "Drag",
+      "action": "Place a piece"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 2000000,
+    "maxScorePerSecond": 2500,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-clear",
+      "name": "Thaw",
+      "description": "Clear your first row or column."
+    },
+    {
+      "id": "triple-clear",
+      "name": "Ice Breaker",
+      "description": "Clear three or more lines with one piece."
+    },
+    {
+      "id": "combo-3",
+      "name": "Cold Streak",
+      "description": "Clear lines on three placements in a row."
+    },
+    {
+      "id": "score-2000",
+      "name": "Glacier Architect",
+      "description": "Score 2,000 points in one game."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Swap in three fresh pieces (once per game)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#1b6fb8",
+    "accent": "#ffd34d",
+    "ink": "#0e2f52",
+    "from": "#5fc8f5",
+    "to": "#1c4fa8"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "glacier-dash",
+  "title": "Glacier Dash",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "action",
+  "tags": [
+    "runner",
+    "endless-runner",
+    "jump",
+    "reflex",
+    "one-button"
+  ],
+  "shortDescription": "Run, jump and belly-slide across a breaking glacier with Pip.",
+  "description": "Glacier Dash is a side-on endless runner with a big sense of depth. Pip sprints across drifting ice floes, leaps crevasses, bounces off seals and belly-slides under icicles. The ice breaks up faster the further you go.",
+  "instructions": "Run as far as you can.\n\n- Tap to jump. Tap again in the air for a double jump.\n- Swipe down or hold Down to belly-slide under icicles.\n- Collect frost shards and bounce on seals for extra height.\n- Do not fall between the floes.",
+  "controls": [
+    {
+      "input": "Tap / Space / Up",
+      "action": "Jump, double jump"
+    },
+    {
+      "input": "Swipe down / Down",
+      "action": "Belly-slide"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 250000,
+    "maxScorePerSecond": 120,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "dash-100",
+      "name": "First Tracks",
+      "description": "Run 100 metres in one run."
+    },
+    {
+      "id": "dash-500",
+      "name": "Glacier Runner",
+      "description": "Run 500 metres in one run."
+    },
+    {
+      "id": "dash-1500",
+      "name": "Ice Legend",
+      "description": "Run 1,500 metres in one run."
+    },
+    {
+      "id": "shards-20",
+      "name": "Shard Collector",
+      "description": "Collect 20 frost shards in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "continue",
+        "label": "Climb back onto the ice (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#3f8fe0",
+    "accent": "#ffd34d",
+    "ink": "#0e2c55",
+    "from": "#9fe0ff",
+    "to": "#5a6fe0"
+  }
+}

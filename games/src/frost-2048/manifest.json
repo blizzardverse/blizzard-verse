@@ -1,0 +1,91 @@
+{
+  "slug": "frost-2048",
+  "title": "Frost 2048",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": [
+    "2048",
+    "puzzle",
+    "numbers",
+    "merge",
+    "logic",
+    "casual",
+    "single-player"
+  ],
+  "shortDescription": "Slide glowing ice blocks, merge matching pairs and build your way to 2048.",
+  "description": "Frost 2048 puts the classic number puzzle on a frozen lake. Slide the ice blocks, merge matching pairs and watch the board light up as the numbers climb. Every block has weight, every merge cracks and sparkles, and the northern lights grow brighter with your best tile.",
+  "instructions": "Join matching blocks to reach 2048.\n\n- Slide in any direction. Every block moves as far as it can.\n- Two blocks with the same number merge into one.\n- A new block appears after every move. When nothing can move, the game ends.\n- Keep your biggest block in a corner.",
+  "controls": [
+    {
+      "input": "Swipe / Arrow keys / WASD",
+      "action": "Slide the blocks"
+    },
+    {
+      "input": "Esc",
+      "action": "Pause"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 4000000,
+    "maxScorePerSecond": 6000,
+    "minDurationMs": 1000,
+    "lowerIsBetter": false,
+    "replay": "2048-v1"
+  },
+  "achievements": [
+    {
+      "id": "reach-256",
+      "name": "Cold Snap",
+      "description": "Create a 256 tile."
+    },
+    {
+      "id": "reach-512",
+      "name": "Deep Freeze",
+      "description": "Create a 512 tile."
+    },
+    {
+      "id": "reach-1024",
+      "name": "Permafrost",
+      "description": "Create a 1024 tile."
+    },
+    {
+      "id": "reach-2048",
+      "name": "Frost 2048",
+      "description": "Create the 2048 tile."
+    },
+    {
+      "id": "score-20000",
+      "name": "Avalanche",
+      "description": "Score 20,000 points in a single game."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": []
+  },
+  "palette": {
+    "bg": "#12336b",
+    "accent": "#7fe3ff",
+    "ink": "#0c2145",
+    "from": "#2f7dd6",
+    "to": "#0f2a5c"
+  }
+}

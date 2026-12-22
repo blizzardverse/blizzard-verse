@@ -1,0 +1,96 @@
+{
+  "slug": "orchard-slash",
+  "title": "Orchard Slash",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": [
+    "slicing",
+    "fruit",
+    "swipe",
+    "combo",
+    "reflex",
+    "casual"
+  ],
+  "shortDescription": "Swipe through flying fruit, chain juicy combos and leave the bombs alone.",
+  "description": "Orchard Slash is a juicy slicing game with fruit that really splits along your cut. Swipe through apples, melons and pineapples, link several in one stroke for combos, and catch the golden peach for a frenzy. One wrong swipe through a bomb ends the run.",
+  "instructions": "Slice fruit, dodge bombs.\n\n- Swipe to cut. Three or more fruit in one swipe is a combo.\n- Miss three fruit and the run ends.\n- Bombs end the run at once.\n- Golden peaches start a frenzy with no bombs.",
+  "controls": [
+    {
+      "input": "Swipe / Drag the mouse",
+      "action": "Slice"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 250000,
+    "maxScorePerSecond": 300,
+    "minDurationMs": 500,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-slice",
+      "name": "First Slice",
+      "description": "Slice your first fruit."
+    },
+    {
+      "id": "combo-3",
+      "name": "Triple Cut",
+      "description": "Slice 3 fruit in a single swipe."
+    },
+    {
+      "id": "combo-5",
+      "name": "Orchard Storm",
+      "description": "Slice 5 fruit in a single swipe."
+    },
+    {
+      "id": "score-500",
+      "name": "Fruit Stand",
+      "description": "Reach 500 points in one run."
+    },
+    {
+      "id": "score-1500",
+      "name": "Orchard Keeper",
+      "description": "Reach 1,500 points in one run."
+    },
+    {
+      "id": "survivor",
+      "name": "Steady Hands",
+      "description": "Keep a run going for 60 seconds."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "extra-life",
+        "label": "Get one extra life (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#2f7a4d",
+    "accent": "#ffcf3f",
+    "ink": "#123322",
+    "from": "#8fd36a",
+    "to": "#1f6a5a"
+  }
+}

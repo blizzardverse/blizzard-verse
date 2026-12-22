@@ -1,0 +1,104 @@
+{
+  "slug": "last-light",
+  "title": "Last Light",
+  "version": "2.0.0",
+  "entry": "index.html",
+  "category": "action",
+  "tags": [
+    "zombies",
+    "shooter",
+    "survival",
+    "top-down",
+    "waves",
+    "3d"
+  ],
+  "shortDescription": "One torch, one graveyard, endless skeletons. Hold out until dawn.",
+  "description": "Last Light is a top-down survival shooter in a moonlit graveyard. Sweep your torch across the dark, keep moving and hold off waves of the risen dead. Pick up shotguns, repeaters and grenades, drop a lantern to hold ground, and see how many nights you can last.",
+  "instructions": "Survive as many waves as you can.\n\n- Move with one thumb and aim with the other. You fire while aiming.\n- Skeletons outside your torchlight are harder to see and hit harder.\n- Grab crates for better guns, medkits and grenades.\n- Reload when it is quiet.",
+  "controls": [
+    {
+      "input": "WASD and mouse",
+      "action": "Move, aim and shoot"
+    },
+    {
+      "input": "Two thumbs on touch",
+      "action": "Left moves, right aims and fires"
+    },
+    {
+      "input": "R / G / Space",
+      "action": "Reload, grenade, dash"
+    }
+  ],
+  "devices": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "orientation": "any",
+  "minViewport": {
+    "width": 320,
+    "height": 480
+  },
+  "aspectRatio": "16:9",
+  "capabilities": {
+    "restart": true,
+    "mute": true,
+    "save": true
+  },
+  "scoring": {
+    "enabled": true,
+    "maxScore": 1000000,
+    "maxScorePerSecond": 400,
+    "minDurationMs": 2000,
+    "lowerIsBetter": false,
+    "replay": "none"
+  },
+  "achievements": [
+    {
+      "id": "first-blood",
+      "name": "First Light",
+      "description": "Drop your first skeleton."
+    },
+    {
+      "id": "brute-down",
+      "name": "Big One Down",
+      "description": "Take down a Brute."
+    },
+    {
+      "id": "wave-5",
+      "name": "Long Night",
+      "description": "Survive 5 waves."
+    },
+    {
+      "id": "wave-10",
+      "name": "Until Dawn",
+      "description": "Survive 10 waves."
+    },
+    {
+      "id": "kills-100",
+      "name": "Hundred Nights",
+      "description": "Drop 100 skeletons in one run."
+    },
+    {
+      "id": "score-5000",
+      "name": "Beacon",
+      "description": "Score 5,000 points in one run."
+    }
+  ],
+  "ads": {
+    "interstitial": true,
+    "rewarded": [
+      {
+        "name": "extra-life",
+        "label": "Get an extra life (once per run)"
+      }
+    ]
+  },
+  "palette": {
+    "bg": "#16234f",
+    "accent": "#ffb84d",
+    "ink": "#1a1226",
+    "from": "#3f5aa8",
+    "to": "#141433"
+  }
+}
