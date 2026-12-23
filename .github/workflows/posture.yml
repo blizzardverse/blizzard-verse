@@ -56,8 +56,8 @@ jobs:
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
           S3_BUCKET: ${{ vars.S3_BUCKET }}
         run: |
-          args=(--target production --markdown posture.md --checks repo,atlas,storage)
-          if [ -n "${SITE_URL}" ]; then args=(--target production --markdown posture.md --checks repo,headers,atlas,storage --url "${SITE_URL}"); fi
+          args=(--target production --markdown posture.md --checks "repo,atlas,storage")
+          if [ -n "${SITE_URL}" ]; then args=(--target production --markdown posture.md --checks "repo,headers,atlas,storage" --url "${SITE_URL}"); fi
           if [ -n "${GAME_ASSET_URL}" ]; then args+=(--game-url "${GAME_ASSET_URL}"); fi
           set +e
           pnpm --silent security:posture "${args[@]}"

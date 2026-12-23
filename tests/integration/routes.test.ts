@@ -20,6 +20,8 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
   const { resetLimit } = await import("@/server/security/rate-limit");
   const { sessionCookieName } = await import("@/server/security/session");
   const { totp } = await import("@/server/services/auth/totp");
+  const { emailHash } = await import("@/server/services/auth/login");
+  const { clearFailures } = await import("@/server/services/auth/attempts");
 
   const gamesRoute = await import("@/app/api/v1/games/route");
   const gameRoute = await import("@/app/api/v1/games/[slug]/route");
@@ -62,6 +64,8 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
   const ipHash = anonHash("ip:untrusted-proxy");
   const PASSWORD = "Correct-Horse-42";
   const email = "owner@example.test";
+  /** A failed login makes the next attempt wait (250 ms and doubling). Tests about something else skip that wait. */
+  const skipBackoff = () => clearFailures(emailHash(email));
 
   beforeAll(async () => {
     ({ storageDir } = await fx.setupIntegrationDb());
@@ -80,6 +84,8 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
   beforeEach(async () => {
     resetCookies();
     await resetLimit("auth.login.ip", ipHash);
+    await resetLimit("auth.login.account", emailHash(email));
+    await skipBackoff();
   });
 
   describe("public API", () => {
@@ -147,6 +153,14 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
       expect(b).toEqual(a);
     });
 
+    it("makes the next attempt wait after a failure, even with the right password", async () => {
+      expect((await login("Wrong-Password-1")).status).toBe(401);
+      expect((await login(PASSWORD)).status).toBe(429);
+      await skipBackoff();
+      expect((await login(PASSWORD)).status).toBe(200);
+      await call(logoutRoute.POST, "POST", "/api/auth/logout");
+    });
+
     it("logs in, exposes the session with a CSRF token, and logs out server-side", async () => {
       const res = await login(PASSWORD);
       expect(res).toEqual({ status: 200, json: { mfaRequired: false } });
@@ -170,40 +184,44 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
       expect((await login("Wrong-Password-1")).status).toBe(401);
       const locked = await (await cols.adminUsers()).findOne({ email });
       expect(locked?.lockedUntil?.getTime()).toBeGreaterThan(Date.now());
+      await skipBackoff();
       expect((await login(PASSWORD)).status).toBe(401); // locked: even the right password fails, generically
       await (await cols.adminUsers()).updateOne({ _id: user!._id }, { $set: { lockedUntil: null, failedLogins: 0 } });
-      for (let i = 0; i < 6; i++) await login("Wrong-Password-1");
-      expect((await login("Wrong-Password-1")).status).toBe(429);
-      await resetLimit("auth.login.account", (await import("@/server/services/auth/login")).emailHash(email));
+      for (let i = 0; i < 6; i++) {
+        await skipBackoff();
+        expect((await login("Wrong-Password-1")).status).toBe(401);
+      }
+      await skipBackoff();
+      expect((await login("Wrong-Password-1")).status).toBe(429); // ninth attempt in the window
       await (await cols.adminUsers()).updateOne({ _id: user!._id }, { $set: { lockedUntil: null, failedLogins: 0 } });
     });
 
     it("enrols TOTP, requires it at login and rejects replayed codes", async () => {
       await login(PASSWORD);
       const csrf = String((await call(authSessionRoute.GET, "GET", "/api/auth/session")).json.csrfToken);
-      expect((await call(mfaSetupRoute.POST, "POST", "/x", {})).status).toBe(403); // missing CSRF header
-      const setup = await call(mfaSetupRoute.POST, "POST", "/x", { headers: { "x-csrf-token": csrf } });
+      expect((await call(mfaSetupRoute.POST, "POST", "/api/auth/mfa/setup", {})).status).toBe(403); // missing CSRF header
+      const setup = await call(mfaSetupRoute.POST, "POST", "/api/auth/mfa/setup", { headers: { "x-csrf-token": csrf } });
       const secret = String(setup.json.secret);
       expect(setup.json.otpauthUrl).toMatch(/^otpauth:\/\/totp\//);
-      expect((await call(mfaEnableRoute.POST, "POST", "/x", { headers: { "x-csrf-token": csrf }, body: { code: totp(secret) } })).status).toBe(200);
-      await call(logoutRoute.POST, "POST", "/x");
+      expect((await call(mfaEnableRoute.POST, "POST", "/api/auth/mfa/enable", { headers: { "x-csrf-token": csrf }, body: { code: totp(secret) } })).status).toBe(200);
+      await call(logoutRoute.POST, "POST", "/api/auth/logout");
 
       expect((await login(PASSWORD)).json).toEqual({ mfaRequired: true });
-      expect((await call(authSessionRoute.GET, "GET", "/x")).status).toBe(401); // pending session is not a session
-      expect((await call(mfaRoute.POST, "POST", "/x", { body: { code: "000000" } })).status).toBe(401);
+      expect((await call(authSessionRoute.GET, "GET", "/api/auth/session")).status).toBe(401); // pending session is not a session
+      expect((await call(mfaRoute.POST, "POST", "/api/auth/mfa", { body: { code: "000000" } })).status).toBe(401);
       const next = totp(secret, Date.now() + 30_000);
-      expect((await call(mfaRoute.POST, "POST", "/x", { body: { code: next } })).status).toBe(200);
-      expect((await call(authSessionRoute.GET, "GET", "/x")).status).toBe(200);
-      await call(logoutRoute.POST, "POST", "/x");
+      expect((await call(mfaRoute.POST, "POST", "/api/auth/mfa", { body: { code: next } })).status).toBe(200);
+      expect((await call(authSessionRoute.GET, "GET", "/api/auth/session")).status).toBe(200);
+      await call(logoutRoute.POST, "POST", "/api/auth/logout");
       await login(PASSWORD);
-      expect((await call(mfaRoute.POST, "POST", "/x", { body: { code: next } })).status).toBe(401); // replay
+      expect((await call(mfaRoute.POST, "POST", "/api/auth/mfa", { body: { code: next } })).status).toBe(401); // replay
       await (await cols.adminUsers()).updateOne({ email }, { $set: { mfa: null } });
     });
 
     it("password reset: always 200, single-use token, revokes sessions", async () => {
       await login(PASSWORD);
-      const unknown = await call(resetRequestRoute.POST, "POST", "/x", { body: { email: "nobody@example.test" } });
-      const known = await call(resetRequestRoute.POST, "POST", "/x", { body: { email } });
+      const unknown = await call(resetRequestRoute.POST, "POST", "/api/auth/password-reset/request", { body: { email: "nobody@example.test" } });
+      const known = await call(resetRequestRoute.POST, "POST", "/api/auth/password-reset/request", { body: { email } });
       expect(unknown).toEqual(known);
       expect(known.status).toBe(200);
       expect(await (await cols.passwordResets()).countDocuments({ usedAt: null })).toBe(1);
@@ -212,15 +230,19 @@ describe.skipIf(!available)("route handlers (MongoDB + Redis)", async () => {
       const raw = `test-token-${randomUUID()}`;
       await (await cols.passwordResets()).insertOne({ _id: new ObjectId(), tokenHash: sha256(raw), userId: user!._id, expiresAt: new Date(Date.now() + 600_000), usedAt: null, createdAt: new Date() });
       const NEW = "Fresh-Glacier-77";
-      expect((await call(resetConfirmRoute.POST, "POST", "/x", { body: { token: raw, password: NEW } })).status).toBe(200);
-      expect((await call(resetConfirmRoute.POST, "POST", "/x", { body: { token: raw, password: NEW } })).status).toBe(400);
+      expect((await call(resetConfirmRoute.POST, "POST", "/api/auth/password-reset/confirm", { body: { token: raw, password: NEW } })).status).toBe(200);
+      expect((await call(resetConfirmRoute.POST, "POST", "/api/auth/password-reset/confirm", { body: { token: raw, password: NEW } })).status).toBe(400);
       expect(await (await cols.adminSessions()).countDocuments({ userId: user!._id })).toBe(0);
       expect((await login(NEW)).status).toBe(200);
 
-      const csrf = String((await call(authSessionRoute.GET, "GET", "/x")).json.csrfToken);
-      const changed = await call(pwChangeRoute.POST, "POST", "/x", { headers: { "x-csrf-token": csrf }, body: { current: NEW, next: PASSWORD } });
-      expect(changed.status).toBe(200);
-      expect((await call(authSessionRoute.GET, "GET", "/x")).status).toBe(200); // rotated session still valid
+      const csrf = String((await call(authSessionRoute.GET, "GET", "/api/auth/session")).json.csrfToken);
+      const change = (next: string) => call(pwChangeRoute.POST, "POST", "/api/auth/password/change", { headers: { "x-csrf-token": csrf }, body: { current: NEW, next } });
+      expect((await change("Second-Glacier-88")).json).toMatchObject({ error: { code: "forbidden", fields: { mfa: "enrollment_required" } } }); // the owner has to set up MFA first
+      const setup = await call(mfaSetupRoute.POST, "POST", "/api/auth/mfa/setup", { headers: { "x-csrf-token": csrf } });
+      expect((await call(mfaEnableRoute.POST, "POST", "/api/auth/mfa/enable", { headers: { "x-csrf-token": csrf }, body: { code: totp(String(setup.json.secret)) } })).status).toBe(200);
+      expect((await change(PASSWORD)).status).toBe(422); // recently used
+      expect((await change("Second-Glacier-88")).status).toBe(200);
+      expect((await call(authSessionRoute.GET, "GET", "/api/auth/session")).status).toBe(200); // rotated session still valid
     });
   });
 

@@ -12,6 +12,8 @@ paths = [
   '''pnpm-lock\.yaml$''',
   '''\.env\.example$''',
   '''(^|/)tests/.*fixtures?.*''',
+  # Holds the sample token from jwt.io to prove that the log scrubber removes tokens.
+  '''tests/unit/security/dlp\.test\.ts$''',
 ]
 regexes = [
   '''sha512-[A-Za-z0-9+/=]{80,}''',

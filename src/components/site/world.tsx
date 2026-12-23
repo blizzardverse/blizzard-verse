@@ -33,6 +33,7 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
   }, [game.slug, game.art.live, first]);
 
   const hero = game.art.hero;
+  const focus: (CSSProperties & Record<"--fx", number>) | undefined = hero ? undefined : { "--fx": game.cover ? 0.5 : game.art.focus };
   const layer = (cut: "" | "-cut") => (
     <picture>
       {hero ? <source media={TALL} srcSet={`/art/${game.slug}/hero-tall${cut}.avif`} type="image/avif" width={540} height={960} /> : null}
@@ -40,7 +41,7 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
     </picture>
   );
   return (
-    <div className="world" data-live={live} data-flat={!hero} style={hero ? undefined : ({ "--fx": game.cover ? 0.5 : game.art.focus } as CSSProperties)}>
+    <div className="world" data-live={live} data-flat={!hero} style={focus}>
       <div className="world-far"><div className="cover" data-morph={morph ? "" : undefined}>{layer("")}{hero ? <video ref={video} muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" /> : null}</div></div>
       <div className="world-shade" />
       <div className="wrap world-title"><Lockup data={game.lockup} as={heading} /></div>
