@@ -9,7 +9,7 @@ interface Thing extends Handle { k: Kind; solid: boolean; deadly: boolean; mesh:
 
 run({
   slug: "stage-fright", title: "Stage <em>Fright</em>", accent: "#ffca3a", ink: "#3a1405", bg: "#6d1430", panel: "#3a1030", music: "street", fov: 34, overTitle: "The audience left", revive: { name: "continue", label: "Win the audience back (once per run)", button: "Win them back" },
-  touch: [["left", "Walk"], ["up", "Jump"]], keys: [["← →", "Walk"], ["Space", "Jump, hold for higher"]],
+  touch: [["left right", "Walk"], ["up", "Jump"]], keys: [["← →", "Walk"], ["Space", "Jump, hold for higher"]],
   async build(g: Game): Promise<Impl> {
     const scene = g.scene, cam = g.camera; g.gfx.setWorld(HOUSE); g.gfx.shadowSize = 12; const kit = uber({ kit: true }), wood = uber({ kit: true, detail: 0.5 }), P = new THREE.Vector3(), C = new THREE.Color(); type V3 = [number, number, number];
     const at = (geo: THREE.BufferGeometry, a: V3, rot?: V3, scale?: number | V3): Placement => ({ geo, at: a, rot, scale }), mesh = (l: Placement[] | THREE.BufferGeometry, mat: THREE.Material = kit, shadow = true) => { const m = new THREE.Mesh(Array.isArray(l) ? fuse(l) : l, mat); m.castShadow = m.receiveShadow = shadow; return m; }, put = (l: Placement[], mat: THREE.Material = kit, shadow = true) => { const m = mesh(l, mat, shadow); scene.add(m); return m; };

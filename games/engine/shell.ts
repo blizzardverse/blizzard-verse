@@ -13,11 +13,11 @@ export interface OverInfo { title: string; score: number; best: number; isBest: 
 const h = (html: string) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 /** Menus, HUD and settings. Plain DOM over the canvas: crisp text, real buttons, keyboard friendly. */
 export class Shell {
-  root: HTMLElement; private $ = (s: string) => this.root.querySelector(s) as HTMLElement; private shown = ""; private last = -1; private lastCoins = -1; private lastBest = -1; touch = matchMedia("(pointer: coarse)").matches;
+  root: HTMLElement; private $ = (s: string) => this.root.querySelector(s) as HTMLElement; private shown = ""; private last = -1; private lastCoins = -1; private lastBest = -1; private near: { x: number; y: number; half: number; t: number }[] = []; touch = matchMedia("(pointer: coarse)").matches;
   cb: Record<string, (a?: any) => void> = {};
   constructor(o: { title: string; accent: string; ink?: string; bg: string; panel?: string; touch: Hint[]; keys: Hint[]; coins?: boolean; start?: string }) {
     const st = document.documentElement.style; st.setProperty("--acc", o.accent); st.setProperty("--bg", o.bg); if (o.ink) st.setProperty("--ink", o.ink); if (o.panel) st.setProperty("--panel", o.panel);
-    const hint = (l: Hint[]) => l.map(([k, t]) => `<span>${k in ICON ? ICON[k as IconName].replace("<svg", '<svg width="22" height="22"') : k.split(" ").map((x) => `<kbd>${x}</kbd>`).join("")}${t}</span>`).join("");
+    const hint = (l: Hint[]) => l.map(([k, t]) => `<span>${k.split(" ").map((x) => x in ICON ? ICON[x as IconName].replace("<svg", '<svg width="22" height="22"') : `<kbd>${x}</kbd>`).join("")}${t}</span>`).join("");
     this.root = h(`<div id="ui" class="on-load${this.touch ? " touch" : ""}">
       <div class="hud"><div class="score"><b>0</b><span><i class="bst"></i>${o.coins ? `<i class="cns">${ICON.coin}<u style="text-decoration:none">0</u></i>` : ""}</span></div><div class="extra"></div><div class="tr"><button class="ib" data-a="pause" aria-label="Pause">${ICON.pause}</button></div><div class="pops" aria-live="polite"></div></div><div class="tags"></div><div class="pads"></div>
       <div class="veil menu"><h1>${o.title}</h1><div class="foot"><div class="keys">${hint(this.touch ? o.touch : o.keys)}</div><div class="row"><button class="btn go" data-a="start">${ICON.play}${o.start ?? "Play"}</button><button class="btn alt go shopb" style="min-width:0;padding:0 22px 3px;display:none" data-a="shop" aria-label="Characters">${ICON.shirt}</button><button class="btn alt go" style="min-width:0;padding:0 22px 3px" data-a="settings" aria-label="Settings">${ICON.gear}</button></div></div></div>
@@ -36,7 +36,12 @@ export class Shell {
   extra(html: string) { this.$(".extra").innerHTML = html; return this.$(".extra"); }
   pop(text: string, o: { sub?: string; color?: string } = {}) { const p = h(`<div class="pop">${text}${o.sub ? `<small>${o.sub}</small>` : ""}</div>`); if (o.color) p.style.setProperty("--c", o.color); const box = this.$(".pops"); box.replaceChildren(p); setTimeout(() => p.remove(), 960); }
   /** Small floating label at a screen position (+10, "Near miss"…). */
-  tag(text: string, x: number, y: number, color = "#fff") { const box = this.$(".tags"); if (box.children.length > 14) box.firstElementChild!.remove(); const t = h(`<div class="tag">${text}</div>`); t.style.cssText = `transform:translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%);--c:${color}`; box.append(t); setTimeout(() => t.remove(), 800); }
+  tag(text: string, x: number, y: number, color = "#fff") {
+    const box = this.$(".tags"), now = performance.now(), half = 6 + String(text).length * 6.6, W = innerWidth; if (box.children.length > 14) box.firstElementChild!.remove();
+    /* Always on the screen and under the top row; several at one spot stack upwards instead of covering each other. */
+    x = Math.max(half + 6, Math.min(W - half - 6, x)); y = Math.max(W <= 600 ? 112 : 70, Math.min(innerHeight - 20, y)); this.near = this.near.filter((n) => now - n.t < 240); for (const n of this.near) if (Math.abs(n.x - x) < half + n.half - 4 && Math.abs(n.y - y) < 21 && (y < 190 || n.y > 60)) y = n.y + (y < 190 ? 22 : -22); this.near.push({ x, y, half, t: now });
+    const t = h(`<div class="tag">${text}</div>`); t.style.cssText = `transform:translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%);--c:${color}`; box.append(t); setTimeout(() => t.remove(), 800);
+  }
   async countdown() { for (const n of ["3", "2", "1"]) { const c = h(`<div class="count"><span>${n}</span></div>`); this.root.append(c); this.cb.count?.(n); await new Promise((r) => setTimeout(r, 620)); c.remove(); } }
   /** The controls, over the first seconds of a player's first runs. */
   coach(on: boolean) { const old = this.root.querySelector(".coach"); if (!on) { old?.classList.add("bye"); setTimeout(() => old?.remove(), 420); return; } old?.remove(); const c = h('<div class="coach"></div>'); c.append(this.$(".menu .keys").cloneNode(true)); this.root.append(c); }

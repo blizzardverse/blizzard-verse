@@ -34,6 +34,7 @@ Built-in games run on `/play` in a frame of our own site, uploaded games in sand
 
 ## 1. Create and configure an AdSense account
 1. Go to https://adsense.google.com and sign in with the Google account that will receive payments. Enter your site URL, for example `https://blizzardverse.com`.
+   **Use a domain of your own.** Google accepts [domains and subdomains of platforms on the public suffix list](https://support.google.com/adsense/answer/12170421), and `vercel.app` is on that list, but developers report that `*.vercel.app` sites are turned down and pass after moving to their own domain. Buy a domain, add it to the Vercel project under **Settings → Domains**, set `APP_URL` to it, redeploy, and enter that domain in AdSense.
 2. Fill in payment details (country, name and address) under **Payments**.
 3. **Connect your site.** BlizzardVerse supports two methods:
    - **Meta tag** (recommended). Already in place: every public page outputs `<meta name="google-adsense-account" content="ca-pub-…">`, and no ad script or unit loads while ads are off. `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` replaces the built-in ID.
