@@ -82,3 +82,36 @@ export function blob(size = 1, alpha = 0.42) {
   if (!blobTex) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d")!, g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.45, "rgba(0,0,0,.62)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); blobTex = new THREE.CanvasTexture(c); }
   const m = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: alpha, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); bend(m); const p = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); p.rotation.x = -Math.PI / 2; p.renderOrder = 5; return p;
 }
+
+/** Flames that lick and flicker, always turned to the camera. One draw call for all fires. */
+export function makeFlames(n: number) {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, defines: { LITE: "" }, uniforms: { t: U.time, n: U.noise, uCurve: U.curve },
+    vertexShader: "uniform float t; uniform vec2 uCurve; varying vec2 v; varying float s; void main(){ v=uv; vec3 o=instanceMatrix[3].xyz; s=fract(o.x*.37+o.z*.71); vec4 p=modelViewMatrix*vec4(o,1.); vec2 k=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz)); p.xy+=vec2(position.x,position.y+.5)*k+uCurve*p.z*p.z; gl_Position=projectionMatrix*p; }",
+    fragmentShader: `varying vec2 v; varying float s; uniform float t; uniform sampler2D n;
+void main(){ vec2 p=vec2((v.x-.5)*2.,v.y); float a=texture2D(n,vec2(p.x*.16+s*7.,p.y*.3-t*.55)).r-.5, b=texture2D(n,vec2(p.x*.42-s*3.,p.y*.62-t*1.05)).g-.5; p.x+=(a*1.5+b*.7)*p.y; float w=.66*pow(max(1.-p.y,0.),.72)*smoothstep(-.05,.2,p.y)+.001, d=abs(p.x)/w;
+float body=smoothstep(1.,.45,d)*smoothstep(1.,.7,p.y+b*.3), core=smoothstep(.8,.05,d)*smoothstep(.72,.05,p.y);
+vec3 c=mix(vec3(1.,.2,.03),vec3(1.,.55,.1),body); c=mix(c,vec3(1.,.9,.55),core); float halo=exp(-dot(vec2((v.x-.5)*2.6,(v.y-.34)*2.2),vec2((v.x-.5)*2.6,(v.y-.34)*2.2))*2.6)*.16;
+gl_FragColor=vec4(c*body*(1.1+core*1.5)+vec3(1.,.45,.12)*halo,body*.7);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`,
+  });
+  const f = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, n); f.frustumCulled = false; f.renderOrder = 60; f.count = 0; return f;
+}
+
+/** Sunbeams: tall soft sheets that shimmer slowly and fade where the camera touches them. Instances stand on their foot, y up. */
+export function beamMat(color: string, power = 0.5) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, defines: { LITE: "" }, uniforms: { t: U.time, n: U.noise, uCurve: U.curve, c: { value: new THREE.Color(color) }, k: { value: power } },
+    vertexShader: "uniform vec2 uCurve; varying vec2 v; varying float d, s; void main(){ v=uv; vec4 p=vec4(position,1.); s=0.;\n#ifdef USE_INSTANCING\np=instanceMatrix*p; s=fract(instanceMatrix[3].x*.13+instanceMatrix[3].z*.17);\n#endif\np=modelViewMatrix*p; d=-p.z; p.xy+=uCurve*p.z*p.z; gl_Position=projectionMatrix*p; }",
+    fragmentShader: `varying vec2 v; varying float d, s; uniform float t, k; uniform sampler2D n; uniform vec3 c;
+void main(){ float e=smoothstep(0.,.3,v.x)*smoothstep(1.,.7,v.x)*smoothstep(0.,.35,v.y)*smoothstep(1.,.8,v.y); float a=texture2D(n,vec2(v.x*.55+s*5.+t*.006,s*3.+t*.004)).a; a=.3+.95*smoothstep(.35,.95,a); gl_FragColor=vec4(c*k*e*a*smoothstep(1.5,7.,d)*smoothstep(95.,45.,d),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#ifdef TONE_MAPPING
+gl_FragColor.rgb*=.3; /* no effects chain: the light is added to finished colours, where it counts for far more */
+#endif
+}`,
+  });
+}

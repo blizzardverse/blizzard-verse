@@ -65,7 +65,7 @@ export class Field {
   define(key: string, geo: THREE.BufferGeometry, cap: number, o: { shadow?: boolean; mat?: THREE.Material } = {}) { const m = instanced(geo, o.mat ?? this.mat, cap, o.shadow !== false); m.name = key; this.sets.set(key, m); this.group.add(m); return this; }
   begin() { for (const m of this.sets.values()) m.count = 0; }
   put(key: string, m: THREE.Matrix4) { const s = this.sets.get(key); if (!s) throw new Error("no set " + key); if (s.count < s.instanceMatrix.count) s.setMatrixAt(s.count++, m); }
-  end() { for (const m of this.sets.values()) m.instanceMatrix.needsUpdate = true; }
+  end() { for (const m of this.sets.values()) if (m.count) { const a = m.instanceMatrix; a.clearUpdateRanges(); a.addUpdateRange(0, m.count * 16); a.needsUpdate = true; } }
 }
 const jobs = new Map<string, Promise<any>>();
 const once = <T>(k: string, f: () => Promise<T>): Promise<T> => { let p = jobs.get(k); if (!p) jobs.set(k, (p = f())); return p; };

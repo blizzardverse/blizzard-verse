@@ -1875,9 +1875,9 @@
  {
   "slug": "idol-escape",
   "title": "Idol Escape",
-  "line": "You took the golden idol. Now outrun the bone guard through crumbling jungle ruins, one hairpin turn at a time.",
-  "about": "Idol Escape is an endless temple run with real corners. Sprint across a crumbling causeway above the treetops, swipe to take each turn, leap broken stone, and slide under blazing gates while the temple's skeleton guard closes in behind you. Grab shields, magnets and the sun dash, which takes the corners for you.",
-  "how": "Run as far as you can before the bone guard catches you.\n\n- Swipe left or right at a junction to turn.\n- On straight stretches the same swipe shifts you to a different lane.\n- Jump gaps and fallen logs, slide under burning gates.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
+  "line": "You took the golden idol. Now outrun the bone guard along jungle trails, over rope bridges and through booby-trapped temple halls.",
+  "about": "Idol Escape is an endless temple run with real corners. Race down a sunlit jungle trail, across a rope bridge between waterfalls, through torch-lit halls full of spikes and along a crumbling causeway above the treetops, while the temple's skeleton guard closes in behind you. Dodge totems, leap broken stone, slide under burning gates, and grab shields, magnets and the sun dash, which takes the corners for you.",
+  "how": "Run as far as you can before the bone guard catches you.\n\n- Change lanes to get past totems, crates and fallen heads, and to stay on the path where one side has collapsed.\n- Jump gaps, spikes and logs. Slide under gates and low trunks.\n- At a crossroads the golden arrows on the wall show which way is open. Swipe that way to turn.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
   "controls": [
    {
     "input": "Swipe left or right / Arrow keys",
@@ -1893,8 +1893,9 @@
    }
   ],
   "tips": [
-   "Swipe for the corner early. The turn is stored and happens at the junction.",
-   "Change lanes on the straights only. Near a junction the same swipe turns the corner.",
+   "Swipe for the corner early. The turn is stored and happens at the crossroads.",
+   "Change lanes on the straights only. Close to a crossroads the same swipe turns the corner.",
+   "Spikes shoot up when you get near, so look for the gold-edged plate in the floor.",
    "One stumble is fine if you run clean for a while. The guard falls back again."
   ],
   "category": "runners",

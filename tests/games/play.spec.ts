@@ -140,3 +140,45 @@ test("Last Light: V changes the view, and W walks the way each view looks", asyn
   expect(r.north[1]).toBeLessThan(-1.5);
   expect(Math.abs(r.north[0])).toBeLessThan(0.5);
 });
+
+test("Idol Escape: the straights are long", async ({ page }) => {
+  await open(page, "idol-escape");
+  const r = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, secs: number[] = [], places = new Set<string>(); let dead = 0;
+    for (const seed of [1, 2, 3]) {
+      t.seed(seed); t.start(); t.auto(true); let turns = -1;
+      for (let i = 0; i < 60 * 70; i++) { t.step(1, 1 / 60, false); const s = t.state; places.add(s.zone as string); if (s.dead) { dead++; break; } if (s.turns !== turns) { turns = s.turns as number; secs.push(s.secs as number); } }
+    }
+    return { shortest: Math.min(...secs), stretches: secs.length, places: [...places].sort(), dead };
+  });
+  expect(r.shortest).toBeGreaterThan(7);
+  expect(r.stretches).toBeGreaterThan(15);
+  expect(r.places).toEqual(["hall", "stone", "trail", "wood"]);
+  expect(r.dead).toBe(0); // the autopilot can always get through, so a player can too
+});
+
+test("Idol Escape: you fall where the ground is missing and hit what stands there, and nothing else", async ({ page }) => {
+  await open(page, "idol-escape");
+  const r = await page.evaluate(() => {
+    const { __BV_TEST__: t, __THREE: T } = window as unknown as GameWindow, sets: Instanced[] = [], wrong: string[] = [], n = { ground: 0, holes: 0, blocked: 0, free: 0 };
+    t.game.scene.traverse((o) => { if (o.isInstancedMesh) sets.push(o); });
+    const floor = sets.filter((o) => /^(slab|broken|half|trail|pit|plank|hall|junction)/.test(o.name)), things = sets.filter((o) => /^(totem|crates|column|stump|side|boulders)$/.test(o.name)), ray = new T.Raycaster();
+    const hit = (l: Instanced[], x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => { ray.set(new T.Vector3(x, y, z), new T.Vector3(dx, dy, dz)); ray.far = far; return ray.intersectObjects(l, false).length > 0; };
+    type Spot = { x: number; z: number; dx: number; dz: number; falls: boolean; hits: boolean };
+    for (const seed of [2, 5]) {
+      t.seed(seed); t.start();
+      for (let k = 0; k < 4; k++) {
+        const len = t.state.len as number, blocks = t.blocks!() as number[];
+        for (let a = 4.25; a < len - 2; a += 24) { // a quarter metre off the tile edges, so no sample lies exactly on the rim of a hole
+          t.near!(len - a); t.step(1, 0.0001, false); for (const o of [...floor, ...things]) if (o.count) o.computeBoundingSphere();
+          for (let s = a; s < Math.min(a + 24, len - 2); s += 1.5) for (const l of [-1, 0, 1]) { const p = t.spot!(s, l) as Spot, drawn = [-0.15, 0, 0.15].some((e) => hit(floor, p.x + p.dx * e, 0.5, p.z + p.dz * e, 0, -1, 0, 1)); /* a foot is wider than the joint between two planks */ n[p.falls ? "holes" : "ground"]++; if (drawn === p.falls) wrong.push(`seed ${seed} stretch ${k} at ${s.toFixed(1)} lane ${l}: ${p.falls ? "falls on drawn ground" : "stands on nothing"}`); }
+          for (const s of blocks) if (s >= a && s < a + 24) for (const l of [-1, 0, 1]) { const p = t.spot!(s, l) as Spot, there = hit(things, p.x - p.dx * 2.5, 0.9, p.z - p.dz * 2.5, p.dx, 0, p.dz, 5); n[p.hits ? "blocked" : "free"]++; if (there !== p.hits) wrong.push(`seed ${seed} stretch ${k} at ${s.toFixed(1)} lane ${l}: ${p.hits ? "hits nothing you can see" : "runs through something"}`); }
+        }
+        t.corner!();
+      }
+    }
+    return { wrong: wrong.slice(0, 12), all: wrong.length, n };
+  });
+  expect(r.wrong, JSON.stringify(r)).toEqual([]);
+  expect(Math.min(r.n.holes, r.n.blocked, r.n.free)).toBeGreaterThan(8);
+});

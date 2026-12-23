@@ -21,7 +21,7 @@ export const TIERS: Record<Tier, TierCfg> = {
 /** Uniforms shared by every material, updated once per frame. */
 export const U = {
   time: { value: 0 }, curve: { value: new THREE.Vector2() }, wind: { value: 0.12 }, snow: { value: 0 }, emit: { value: 1.6 }, night: { value: 0 }, detail: { value: 0 },
-  rim: { value: new THREE.Color(0, 0, 0) }, noise: { value: null as THREE.Texture | null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, fogSun: { value: new THREE.Color(0, 0, 0) },
+  rim: { value: new THREE.Color(0, 0, 0) }, noise: { value: null as THREE.Texture | null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, fogSun: { value: new THREE.Color(0, 0, 0) }, /** Sunlight as it comes through a leaf. */ sunC: { value: new THREE.Color(0, 0, 0) },
   /** Ground mist: density, how fast it thins with height, height it starts at. */ mist: { value: new THREE.Vector3(0, 1, 0) }, mistC: { value: new THREE.Color(0, 0, 0) },
 };
 
@@ -52,21 +52,34 @@ vWNor=vec3(0.,1.,0.);
 #endif
 float cz=mvPosition.z*mvPosition.z; mvPosition.xy+=uCurve*cz; gl_Position=projectionMatrix*mvPosition; }`;
 const F_HEAD = /* glsl */ `
-uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun, uMist, uMistC; uniform sampler2D uNoise; varying vec3 vWPos, vWNor;
+uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun, uSunC, uMist, uMistC; uniform sampler2D uNoise; varying vec3 vWPos, vWNor;
 #ifdef KIT
 varying vec4 vKit;
 #endif`;
 const F_COLOR = /* glsl */ `
 float bvRough=-1.;
+#ifdef LEAFY
+{ vec2 tx=vMapUv*1024., dx=dFdx(tx), dy=dFdy(tx); diffuseColor.a*=1.+max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))))*.3; if(vMapUv.x+vMapUv.y<1.96) diffuseColor.rgb*=1.5; }
+#endif
 #ifdef DETAIL
 { vec3 an=abs(vWNor); vec2 nuv=an.y>.6?vWPos.xz:(an.x>an.z?vWPos.zy:vWPos.xy); vec4 nz=texture2D(uNoise,nuv*DETAIL); float v=(nz.r*.6+nz.g*.4-.5); diffuseColor.rgb*=1.+v*.34*uDetail; bvRough=nz.g; }
 #endif
 #ifdef SNOWY
 { vec4 nz=texture2D(uNoise,vWPos.xz*.11); float sn=smoothstep(.42,.72,vWNor.y+(nz.r-.5)*.5)*uSnow; float sp=texture2D(uNoise,vWPos.xz*.9).b; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.93,1.),sn); diffuseColor.rgb+=sp*sn*.5*uDetail; }
 #endif`;
+/* Bump mapping from the shared noise: three samples give the slope, the screen derivatives turn it into a normal. */
+const F_BUMP = /* glsl */ `
+#ifdef BUMP
+{ vec3 an=abs(vWNor); vec2 bp=(an.y>.6?vWPos.xz:(an.x>an.z?vWPos.zy:vWPos.xy))*BUMPS, bx=dFdx(bp), by=dFdy(bp);
+#define BH(q) (texture2D(uNoise,q).a*.6+texture2D(uNoise,(q)*2.7+.3).g*.4)
+float b0=BH(bp); vec2 dh=vec2(BH(bp+bx)-b0,BH(bp+by)-b0)*BUMP; vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)); }
+#endif`;
 const F_EMIT = /* glsl */ `
 #ifdef KIT
 if(vKit.z>.51) totalEmissiveRadiance+=diffuseColor.rgb*(vKit.z-.5)*2.*uEmit; else if(vKit.z>.02) totalEmissiveRadiance+=mix(diffuseColor.rgb,vec3(1.,.68,.3),.8)*vKit.z*2.*uNight*uEmit*.75;
+#endif
+#if defined(LEAFY) && !defined(LITE)
+{ float th=1.-smoothstep(-.35,.75,dot(normalize(vWNor),uSunDir)), bk=pow(max(dot(normalize(vWPos-cameraPosition),uSunDir),0.),3.); totalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(th*.34+bk*.5)*step(vMapUv.x+vMapUv.y,1.96); }
 #endif
 #if defined(RIM) && !defined(LITE)
 { float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=uRim*fr*(.35+.65*clamp(vWNor.y*.5+.5,0.,1.)); }
@@ -88,19 +101,19 @@ export interface UberOpts {
   color?: THREE.ColorRepresentation; vertexColors?: boolean; rough?: number; metal?: number; map?: THREE.Texture | null; normalMap?: THREE.Texture | null; normalScale?: number; roughnessMap?: THREE.Texture | null;
   emissive?: THREE.ColorRepresentation; emissiveIntensity?: number; emissiveMap?: THREE.Texture | null; alphaMap?: THREE.Texture | null; alphaTest?: number;
   flat?: boolean; side?: THREE.Side; transparent?: boolean; opacity?: number; depthWrite?: boolean; polygonOffset?: number;
-  /** Snow settles on upward faces. */ snowy?: boolean; /** World-space surface grain; value is its scale. */ detail?: number; fog?: boolean; env?: number; /** Soft edge light; on by default for props and characters, off for ground. */ rim?: boolean;
+  /** Snow settles on upward faces. */ snowy?: boolean; /** Leaf cards: shaded as the round shape they stand for, light shines through them, and they keep their mass far away. */ leafy?: boolean; /** World-space surface grain; value is its scale. */ detail?: number; /** Real relief from the same grain: stone, bark, earth. About 0.3 to 1.5. */ bump?: number; fog?: boolean; env?: number; /** Soft edge light; on by default for props and characters, off for ground. */ rim?: boolean;
   /** MeshPhysicalMaterial extras (clearcoat, transmission, iridescence…). */ physical?: THREE.MeshPhysicalMaterialParameters;
 }
 type Mat = THREE.MeshStandardMaterial;
 
 function patch(m: THREE.Material, o: UberOpts, lite: boolean) {
-  const d: Record<string, string> = {}; if (o.kit) d.KIT = ""; if (o.snowy) d.SNOWY = ""; if (o.detail && !lite) d.DETAIL = o.detail.toFixed(4); if (o.rim ?? o.kit) d.RIM = ""; if (lite) d.LITE = "";
+  const d: Record<string, string> = {}; if (o.kit) d.KIT = ""; if (o.snowy) d.SNOWY = ""; if (o.detail && !lite) d.DETAIL = o.detail.toFixed(4); if (o.bump && !lite) { d.BUMP = (o.bump * 0.05).toFixed(4); d.BUMPS = (o.detail || 0.6).toFixed(4); } if (o.leafy) d.LEAFY = ""; if (o.rim ?? o.kit) d.RIM = ""; if (lite) d.LITE = "";
   m.defines = { ...(m.defines ?? {}), ...d };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSunDir: U.sunDir, uFogSun: U.fogSun, uMist: U.mist, uMistC: U.mistC });
+    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSunDir: U.sunDir, uFogSun: U.fogSun, uSunC: U.sunC, uMist: U.mist, uMistC: U.mistC });
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>" + V_HEAD).replace("#include <begin_vertex>", "#include <begin_vertex>" + V_SWAY).replace("#include <project_vertex>", "#include <project_vertex>" + V_TAIL);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>" + F_HEAD).replace("#include <color_fragment>", "#include <color_fragment>" + F_COLOR).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>" + F_EMIT).replace("#include <fog_fragment>", F_FOG);
-    if (!lite) s.fragmentShader = s.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n#ifdef KIT\nroughnessFactor=vKit.x*roughness; metalnessFactor=vKit.y;\n#endif\n#ifdef DETAIL\nroughnessFactor=clamp(roughnessFactor*(1.+(bvRough-.5)*.7*uDetail),.04,1.);\n#endif`).replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#if defined(KIT) && defined(USE_CLEARCOAT)\nmaterial.clearcoat*=step(vKit.x,.4);\n#endif");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>" + F_HEAD).replace("#include <color_fragment>", "#include <color_fragment>" + F_COLOR).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>" + F_EMIT).replace("#include <fog_fragment>", F_FOG); if (o.leafy) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal=normalize(vNormal);");
+    if (!lite) s.fragmentShader = s.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n#ifdef KIT\nroughnessFactor=vKit.x*roughness; metalnessFactor=vKit.y;\n#endif\n#ifdef DETAIL\nroughnessFactor=clamp(roughnessFactor*(1.+(bvRough-.5)*.7*uDetail),.04,1.);\n#endif`).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>" + F_BUMP).replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#if defined(KIT) && defined(USE_CLEARCOAT)\nmaterial.clearcoat*=step(vKit.x,.4);\n#endif");
   };
   m.customProgramCacheKey = () => Object.keys(d).map((k) => k + d[k]).join("|");
 }
@@ -207,7 +220,7 @@ export class Gfx {
     u.cTop.value.set(w.top); u.cMid.value.set(w.mid); u.cBot.value.set(w.bot ?? w.mid); u.cSun.value.set(sun.color ?? "#fff3dc"); u.cCloud.value.set(w.cloudColor ?? "#ffffff"); U.sunDir.value.set(...sun.dir).normalize();
     u.sunSize.value = sun.size ?? 0.0012; u.sunGlow.value = sun.glow ?? 1; u.clouds.value = this.tier === "low" ? 0 : (w.clouds ?? 0); u.hillY.value = w.hills?.[0] ?? 0; u.hillH.value = w.hills?.[1] ?? 0; u.cHill.value.set(w.hills?.[2] ?? "#8899bb"); u.stars.value = w.stars ?? 0; u.aurora.value = this.tier === "low" ? (w.aurora ?? 0) * 0.6 : (w.aurora ?? 0);
     this.sun.color.set(sun.color ?? "#fff3dc"); const h = w.hemi ?? {}; this.hemi.color.set(h.sky ?? w.top); this.hemi.groundColor.set(h.ground ?? w.bot ?? "#555555");
-    const pbr = this.cfg.pbr; this.sun.intensity = (sun.power ?? 3) * (pbr ? 1 : 0.92); this.hemi.intensity = (h.power ?? 1) * (pbr ? 0.55 : 1.75);
+    const pbr = this.cfg.pbr; U.sunC.value.copy(this.sun.color).multiplyScalar((sun.power ?? 3) * 0.3); this.sun.intensity = (sun.power ?? 3) * (pbr ? 1 : 0.92); this.hemi.intensity = (h.power ?? 1) * (pbr ? 0.55 : 1.75);
     if (w.fog) { const k = w.fog.far > 105 ? this.cfg.far : 1; this.scene.fog = new THREE.Fog(c(w.fog.color ?? w.mid), w.fog.near * k, w.fog.far * k); U.fogSun.value.set(sun.color ?? "#fff3dc").multiplyScalar(w.fog.sun ?? 0.25); this.camera.far = Math.max(60, w.fog.far * k * 1.25); this.camera.updateProjectionMatrix(); } else this.scene.fog = null;
     U.curve.value.set(...(w.curve ?? [0, 0])); U.snow.value = w.snow ?? 0; U.wind.value = w.wind ?? 0.12; U.emit.value = w.emit ?? 1.6; U.night.value = w.night ?? 0; U.rim.value.set(w.rim ?? "#000000").multiplyScalar(w.rimPower ?? 0.5);
     this.renderer.toneMappingExposure = w.exposure ?? 1; if (this.cfg.env) { this.scene.environment = this.bakeEnv(w); (this.scene as any).environmentIntensity = w.env ?? 0.75; } else this.scene.environment = null;
@@ -217,7 +230,7 @@ export class Gfx {
   blend(a: World, b: World, k: number) {
     const u = this.skyMat.uniforms as any, m = (x: string | undefined, y: string | undefined, d = "#ffffff") => new THREE.Color(x ?? d).lerp(new THREE.Color(y ?? d), k), n = (x: number | undefined, y: number | undefined, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * k, sa: NonNullable<World["sun"]> = a.sun ?? { dir: [0, 1, 0] }, sb: NonNullable<World["sun"]> = b.sun ?? sa, pbr = this.cfg.pbr;
     u.cTop.value.copy(m(a.top, b.top)); u.cMid.value.copy(m(a.mid, b.mid)); u.cBot.value.copy(m(a.bot ?? a.mid, b.bot ?? b.mid)); const sc = m(sa.color, sb.color, "#fff3dc"); u.cSun.value.copy(sc); u.cCloud.value.copy(m(a.cloudColor, b.cloudColor)); U.sunDir.value.set(...(sa.dir as [number, number, number])).lerp(new THREE.Vector3(...(sb.dir as [number, number, number])), k).normalize(); u.sunSize.value = n(sa.size, sb.size, 0.0012); u.sunGlow.value = n(sa.glow, sb.glow, 1); if (this.tier !== "low") u.clouds.value = n(a.clouds, b.clouds); u.stars.value = n(a.stars, b.stars); u.aurora.value = n(a.aurora, b.aurora) * (this.tier === "low" ? 0.6 : 1); if (a.hills && b.hills) u.cHill.value.copy(m(a.hills[2], b.hills[2]));
-    this.sun.color.copy(sc); this.sun.intensity = n(sa.power, sb.power, 3) * (pbr ? 1 : 0.92); this.hemi.color.copy(m(a.hemi?.sky ?? a.top, b.hemi?.sky ?? b.top)); this.hemi.groundColor.copy(m(a.hemi?.ground ?? a.bot, b.hemi?.ground ?? b.bot, "#555555")); this.hemi.intensity = n(a.hemi?.power, b.hemi?.power, 1) * (pbr ? 0.55 : 1.75);
+    this.sun.color.copy(sc); this.sun.intensity = n(sa.power, sb.power, 3) * (pbr ? 1 : 0.92); U.sunC.value.copy(sc).multiplyScalar(n(sa.power, sb.power, 3) * 0.3); this.hemi.color.copy(m(a.hemi?.sky ?? a.top, b.hemi?.sky ?? b.top)); this.hemi.groundColor.copy(m(a.hemi?.ground ?? a.bot, b.hemi?.ground ?? b.bot, "#555555")); this.hemi.intensity = n(a.hemi?.power, b.hemi?.power, 1) * (pbr ? 0.55 : 1.75);
     const f = this.scene.fog as THREE.Fog | null; if (f) f.color.copy(m(a.fog?.color ?? a.mid, b.fog?.color ?? b.mid)); U.fogSun.value.copy(sc).multiplyScalar(n(a.fog?.sun, b.fog?.sun, 0.25)); U.emit.value = n(a.emit, b.emit, 1.6); U.night.value = n(a.night, b.night); U.rim.value.copy(m(a.rim, b.rim, "#000000")).multiplyScalar(n(a.rimPower, b.rimPower, 0.5));
     if (a.mist || b.mist) { U.mist.value.x = n(a.mist?.density, b.mist?.density); U.mistC.value.copy(m(a.mist?.color ?? b.mist?.color, b.mist?.color ?? a.mist?.color)); }
     if (this.cfg.env) { const t = this.bakeEnv(k < 0.5 ? a : b); if (this.scene.environment !== t) this.scene.environment = t; (this.scene as any).environmentIntensity = n(a.env, b.env, 0.75); }

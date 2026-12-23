@@ -1,4 +1,4 @@
-import { THREE, G, LK, fuse, uber, glow, instanced, canvasTex, noiseField, normalFrom, Rng, U, TAU, clamp, lerp, damp, type Game, type Kit, type Placement, type Tier } from "@engine";
+import { THREE, G, LK, fuse, uber, glow, instanced, canvasTex, makeFlames, noiseField, normalFrom, Rng, U, TAU, clamp, lerp, damp, type Game, type Kit, type Placement, type Tier } from "@engine";
 /* The graveyard: a walled round field with a burning beacon in the middle, four paved paths and a chapel under the moon.
    Built to be seen from above and from behind the hero's shoulder. */
 export const RAD = 25;
@@ -34,7 +34,7 @@ function makePaving(r: Rng) {
   for (const [a, b, n] of [[2.02, 2.86, 13], [2.94, 3.78, 17], [3.86, 4.66, 21], [4.74, 5.4, 25]] as const) for (let i = 0; i < n; i++) { if (r.chance(0.05)) continue; const s = new THREE.Shape(), w = TAU / n, a0 = i * w + 0.02, a1 = (i + 1) * w - 0.02, q = r.range(-0.03, 0.03); for (let k = 0; k <= 4; k++) { const t = lerp(a0, a1, k / 4); k ? s.lineTo(Math.cos(t) * (b + q), Math.sin(t) * (b + q)) : s.moveTo(Math.cos(t) * (b + q), Math.sin(t) * (b + q)); } for (let k = 4; k >= 0; k--) { const t = lerp(a0, a1, k / 4); s.lineTo(Math.cos(t) * a, Math.sin(t) * a); } out.push({ geo: flat(s, r.pick(tone)), at: [0, 0.012 + r.range(-0.012, 0.014), 0], rot: [r.range(-0.004, 0.004), 0, r.range(-0.004, 0.004)] }); }
   const kinds = Array.from({ length: 5 }, () => { const s = new THREE.Shape(), n = r.int(5, 7); for (let k = 0; k < n; k++) { const a = (k / n) * TAU + r.range(-0.16, 0.16), q = r.range(0.4, 0.5); k ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q * 0.82) : s.moveTo(Math.cos(a) * q, Math.sin(a) * q * 0.82); } s.closePath(); return s; });
   for (let d = 0; d < 4; d++) for (let q = 5.85; q < RAD + 7; q += 0.8) for (const l of [-0.92, 0, 0.92]) { if (r.chance(0.14 + Math.abs(l) * 0.1) || (d !== 1 && q > RAD + 2)) continue; const x = l + r.range(-0.1, 0.1), z = q + r.range(-0.1, 0.1), a = (d * Math.PI) / 2, X = Math.cos(a) * x - Math.sin(a) * z, Z = Math.sin(a) * x + Math.cos(a) * z; out.push({ geo: flat(r.pick(kinds), r.pick(tone)), at: [X, -0.002 + r.range(-0.012, 0.014), Z], rot: [r.range(-0.018, 0.018), r.next() * TAU, r.range(-0.018, 0.018)], scale: [r.range(0.92, 1.12), 1, r.range(0.92, 1.12)] }); }
-  const m = new THREE.Mesh(fuse(out), uber({ kit: true, rim: false, detail: 1.3 })); m.receiveShadow = true; return m;
+  const m = new THREE.Mesh(fuse(out), uber({ kit: true, rim: false, detail: 1.3, bump: 0.9 })); m.receiveShadow = true; return m;
 }
 
 /** One tuft: seven bent blades, dark at the root. */
@@ -45,23 +45,6 @@ function tuftGeo(seed: number) {
     for (const [t, s] of [[0, -1], [0, 1], [0.55, 1], [0, -1], [0.55, 1], [0.55, -1], [0.55, -1], [0.55, 1], [1, 0]] as const) { pos.push(...at(t, s)); nor.push(ux * 0.35, 0.93, uz * 0.35); c.copy(lo).lerp(hi, t * r.range(0.85, 1)); col.push(c.r, c.g, c.b); mat.push(210, 0, 0, t * 120); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setAttribute("_mat", new THREE.BufferAttribute(new Uint8Array(mat), 4, true)); return g;
-}
-
-/** Flames that lick and flicker, always turned to the camera. One draw call for all fires. */
-function makeFlames(n: number) {
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, defines: { LITE: "" }, uniforms: { t: U.time, n: U.noise },
-    vertexShader: "uniform float t; varying vec2 v; varying float s; void main(){ v=uv; vec3 o=instanceMatrix[3].xyz; s=fract(o.x*.37+o.z*.71); vec4 p=modelViewMatrix*vec4(o,1.); vec2 k=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz)); p.xy+=vec2(position.x,position.y+.5)*k; gl_Position=projectionMatrix*p; }",
-    fragmentShader: `varying vec2 v; varying float s; uniform float t; uniform sampler2D n;
-void main(){ vec2 p=vec2((v.x-.5)*2.,v.y); float a=texture2D(n,vec2(p.x*.16+s*7.,p.y*.3-t*.55)).r-.5, b=texture2D(n,vec2(p.x*.42-s*3.,p.y*.62-t*1.05)).g-.5; p.x+=(a*1.5+b*.7)*p.y; float w=.66*pow(max(1.-p.y,0.),.72)*smoothstep(-.05,.2,p.y)+.001, d=abs(p.x)/w;
-float body=smoothstep(1.,.45,d)*smoothstep(1.,.7,p.y+b*.3), core=smoothstep(.8,.05,d)*smoothstep(.72,.05,p.y);
-vec3 c=mix(vec3(1.,.2,.03),vec3(1.,.55,.1),body); c=mix(c,vec3(1.,.9,.55),core); float halo=exp(-dot(vec2((v.x-.5)*2.6,(v.y-.34)*2.2),vec2((v.x-.5)*2.6,(v.y-.34)*2.2))*2.6)*.16;
-gl_FragColor=vec4(c*body*(1.1+core*1.5)+vec3(1.,.45,.12)*halo,body*.7);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
-  });
-  const f = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, n); f.frustumCulled = false; f.renderOrder = 60; f.count = 0; return f;
 }
 
 export function buildYard(g: Game, kit: Kit): Yard {
@@ -96,7 +79,7 @@ export function buildYard(g: Game, kit: Kit): Yard {
   for (let i = 0; i < 74; i++) { const a = r.next() * TAU, d = RAD + 4 + Math.pow(r.next(), 0.8) * 17, x = Math.cos(a) * d, z = Math.sin(a) * d; if (z < 0 && Math.abs(x) < 8.5) continue; const m = r.pick(["pine", "pine", "pineCrooked", "tree_dead_large"]); far.push({ geo: kit.geo(m), at: [x, -0.2, z], rot: [0, r.next() * 6, 0], scale: r.range(6, 10.5) / kit.get(m).size.y, tint: "#8f9ac0" }); }
   const wall = "#4d5470", roof = "#2b3150", CH = -42, lit: Placement[] = [], arch = (wd: number, hg: number) => { const s = new THREE.Shape(); s.moveTo(-wd / 2, 0); s.lineTo(wd / 2, 0); s.lineTo(wd / 2, hg * 0.62); s.quadraticCurveTo(wd / 2, hg * 0.86, 0, hg); s.quadraticCurveTo(-wd / 2, hg * 0.86, -wd / 2, hg * 0.62); return s; }, win = (wd: number, hg: number, x: number, y: number, z: number, a = 0) => { far.push({ geo: G.extrude(arch(wd + 0.34, hg + 0.3), 0.16, "#6a708e", LK.matte, 0.03), at: [x, y - 0.12, z], rot: [0, a, 0] }); lit.push({ geo: G.extrude(arch(wd, hg), 0.2, "#ffc070", LK.lamp, 0), at: [x + Math.sin(a) * 0.05, y, z + Math.cos(a) * 0.05], rot: [0, a, 0] }); };
   const gable = new THREE.Shape(); gable.moveTo(-5.4, 0); gable.lineTo(0, 5); gable.lineTo(5.4, 0); far.push({ geo: G.box(9.6, 7, 15, wall, LK.matte), at: [0, 3.5, CH - 6] }, { geo: G.extrude(gable, 15.6, roof, LK.matte, 0), at: [0, 7, CH - 6] }, { geo: G.box(4.6, 13, 4.6, "#555c7a", LK.matte), at: [0, 6.5, CH + 2.6] }, { geo: G.box(5.2, 0.5, 5.2, "#6a708e", LK.matte), at: [0, 13.2, CH + 2.6] }, { geo: G.cone(3.5, 8, 4, roof, LK.matte), at: [0, 17.4, CH + 2.6], rot: [0, Math.PI / 4, 0] }, { geo: G.box(0.14, 1.9, 0.14, "#8f95b0", LK.metal), at: [0, 22, CH + 2.6] }, { geo: G.box(1, 0.14, 0.14, "#8f95b0", LK.metal), at: [0, 22.3, CH + 2.6] }, { geo: G.extrude(arch(2.2, 3.4), 0.3, "#3a2a26", LK.matte, 0), at: [0, 0, CH + 4.95] }); win(1.1, 2.6, 0, 5.2, CH + 4.95); win(0.8, 2, 0, 9.6, CH + 4.95); for (const s of [-1, 1]) { win(1, 2.7, s * 3.7, 2.4, CH + 1.55); win(0.8, 2, s * 2.36, 9.6, CH + 2.6, (s * Math.PI) / 2); for (let i = 0; i < 4; i++) win(1.1, 3.4, s * 4.86, 2, CH - 1 - i * 3.3, (s * Math.PI) / 2); }
-  const yard = new THREE.Mesh(fuse(stat), kit.variant({ detail: 0.6 })); yard.castShadow = yard.receiveShadow = true; const wood = new THREE.Mesh(fuse(far), kit.variant({ rim: false })), windows = new THREE.Mesh(fuse(lit), glow("#ffffff", 1.5, { vertexColors: true, fog: false })); scene.add(yard, wood, windows);
+  const yard = new THREE.Mesh(fuse(stat), kit.variant({ detail: 0.6, bump: 1 })); yard.castShadow = yard.receiveShadow = true; const wood = new THREE.Mesh(fuse(far), kit.variant({ rim: false })), windows = new THREE.Mesh(fuse(lit), glow("#ffffff", 1.5, { vertexColors: true, fog: false })); scene.add(yard, wood, windows);
   const ringT = canvasTex(2048, 256, (c, W, H) => { c.clearRect(0, 0, W, H); const q = new Rng(8); c.fillStyle = "#fff"; c.fillRect(0, H - 60, W, 60); for (let i = 0; i < 210; i++) { const x = q.next() * W, h = q.range(80, 210), b = h * q.range(0.16, 0.24); for (const o of [-W, 0, W]) { c.beginPath(); c.moveTo(x + o, H - h); for (let k = 1; k <= 5; k++) { c.lineTo(x + o + (b * k) / 5, H - h + (h * k) / 5); if (k < 5) c.lineTo(x + o + (b * k) / 5 - b * 0.1, H - h + (h * k) / 5 - 3); } for (let k = 5; k >= 1; k--) { if (k < 5) c.lineTo(x + o - (b * k) / 5 + b * 0.1, H - h + (h * k) / 5 - 3); c.lineTo(x + o - (b * k) / 5, H - h + (h * k) / 5); } c.closePath(); c.fill(); } } });
   const back = [[50, 13, "#0b1436"], [62, 19, "#121f4c"]].map(([R, h, c], i) => { const t = ringT.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(i ? 2 : 2.6, 1); t.offset.x = i * 0.37; t.needsUpdate = true; const m = new THREE.Mesh(new THREE.CylinderGeometry(R as number, R as number, h as number, 48, 1, true), new THREE.MeshBasicMaterial({ color: c as string, map: t, alphaTest: 0.5, side: THREE.BackSide, fog: false })); void c; m.position.y = (h as number) / 2 - 0.6; m.renderOrder = -5 + (1 - i); scene.add(m); return m; });
 
