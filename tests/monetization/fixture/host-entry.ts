@@ -15,7 +15,7 @@ interface FixtureWindow {
 }
 
 const q = new URLSearchParams(location.search);
-const slug = q.get("game") ?? "frostline-defense";
+const slug = q.get("game") ?? "snow-tap";
 const { config } = parseMonetizationEnv(
   {
     NEXT_PUBLIC_ADSENSE_PUBLISHER_ID: q.get("pub") ?? "",

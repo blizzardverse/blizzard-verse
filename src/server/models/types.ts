@@ -206,7 +206,8 @@ export interface PasswordResetTokenDoc {
 /* ------------------------------- Games ------------------------------- */
 
 export type GameStatus = "draft" | "published" | "unpublished" | "scheduled" | "archived";
-export type GameSourceType = "package" | "embed" | "hosted";
+/** `built-in` games ship with the site (public/play); the others are added in the admin. */
+export type GameSourceType = "package" | "embed" | "hosted" | "built-in";
 export type Device = "desktop" | "mobile" | "tablet";
 export type Orientation = "any" | "portrait" | "landscape";
 

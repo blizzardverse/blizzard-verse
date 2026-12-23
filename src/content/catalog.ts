@@ -11,6 +11,9 @@ export function gameBySlug(slug: string): Game | null {
   return BY_SLUG.get(slug) ?? null;
 }
 
+/** Where a built-in game is served from. */
+export const playUrl = (slug: string): string => `/play/${slug}/index.html`;
+
 export function gamesBySlugs(slugs: readonly string[]): Game[] {
   return slugs.flatMap((s) => BY_SLUG.get(s) ?? []);
 }

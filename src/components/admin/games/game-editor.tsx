@@ -8,7 +8,7 @@ import { Checkbox, Switch } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import type { Device, GameStatus } from "@/server/models/types";
+import type { Device, GameSourceType, GameStatus } from "@/server/models/types";
 import { deleteConfirmPhrase } from "@/server/services/admin/constants";
 import type { AuditLogDTO, GameEditDTO, OptionDTO, PackageDTO, SeoInputDTO } from "@/server/services/admin/dto";
 import { AdminIcon } from "../admin-icons";
@@ -37,7 +37,7 @@ interface FormState {
   capabilities: { restart: boolean; mute: boolean; save: boolean };
   scoring: GameEditDTO["scoring"];
   achievements: { id: string; name: string; description: string }[];
-  source: { type: "package" | "embed" | "hosted"; url: string | null };
+  source: { type: GameSourceType; url: string | null };
   images: { thumbnail: string | null; banner: string | null; icon: string | null };
   flags: { featured: boolean; trending: boolean; popular: boolean; editorsPick: boolean };
   editorialPriority: number;
@@ -282,23 +282,31 @@ export function GameEditor({ game, categories, tags, packages: initialPackages, 
           </Section>
 
           <Section id="source" title="Source" description="Packages are uploaded ZIPs served from the isolated game origin. Embeds load an allowlisted https URL.">
-            <fieldset>
-              <legend className="mb-2 text-sm font-medium text-fg">Source type</legend>
-              <div className="flex flex-wrap gap-5">
-                {(["package", "embed", "hosted"] as const).map((t) => (
-                  <label key={t} className="flex cursor-pointer items-center gap-2 text-sm text-fg">
-                    <input type="radio" name={`${uid}-src`} value={t} checked={form.source.type === t} onChange={() => set("source", { ...form.source, type: t })} className="accent-[var(--color-frost)]" />
-                    {t === "package" ? "Uploaded package" : t === "embed" ? "Third-party embed" : "Hosted elsewhere"}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            {form.source.type !== "package" ? (
-              <UrlChecker gameId={game?.id ?? "new"} value={form.source.url ?? ""} onChange={(v) => set("source", { ...form.source, url: v || null })} error={m.err("source.url")} allowlist={embedAllowlist} />
-            ) : game ? (
-              <p className="text-sm text-muted">Upload and manage package versions in the <a href="#packages" className="text-frost underline-offset-4 hover:underline">Packages</a> panel.</p>
+            {form.source.type === "built-in" ? (
+              <p className="max-w-prose text-sm text-muted">
+                This game ships with the site. Its name, texts and pictures come from the code. Here you can take it offline, and set how its scores are checked.
+              </p>
             ) : (
-              <p className="text-sm text-muted">Save the game first, then upload its ZIP package.</p>
+              <>
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium text-fg">Source type</legend>
+                  <div className="flex flex-wrap gap-5">
+                    {(["package", "embed", "hosted"] as const).map((t) => (
+                      <label key={t} className="flex cursor-pointer items-center gap-2 text-sm text-fg">
+                        <input type="radio" name={`${uid}-src`} value={t} checked={form.source.type === t} onChange={() => set("source", { ...form.source, type: t })} className="accent-[var(--color-frost)]" />
+                        {t === "package" ? "Uploaded package" : t === "embed" ? "Third-party embed" : "Hosted elsewhere"}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                {form.source.type !== "package" ? (
+                  <UrlChecker gameId={game?.id ?? "new"} value={form.source.url ?? ""} onChange={(v) => set("source", { ...form.source, url: v || null })} error={m.err("source.url")} allowlist={embedAllowlist} />
+                ) : game ? (
+                  <p className="text-sm text-muted">Upload and manage package versions in the <a href="#packages" className="text-frost underline-offset-4 hover:underline">Packages</a> panel.</p>
+                ) : (
+                  <p className="text-sm text-muted">Save the game first, then upload its ZIP package.</p>
+                )}
+              </>
             )}
           </Section>
 
@@ -342,7 +350,7 @@ export function GameEditor({ game, categories, tags, packages: initialPackages, 
       {game ? (
         <aside className="flex flex-col gap-5" aria-label="Game status and history">
           <StatusPanel game={game} dirty={dirty} />
-          <PackagesPanel game={game} initial={initialPackages} maxZipBytes={maxZipBytes} />
+          {game.source.type === "built-in" ? null : <PackagesPanel game={game} initial={initialPackages} maxZipBytes={maxZipBytes} />}
           {audit ? <AuditPanel items={audit} gameId={game.id} /> : null}
           {can("games.delete") ? <DangerPanel game={game} onDeleted={() => setSaved(JSON.stringify(payload(form)))} /> : null}
         </aside>

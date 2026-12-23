@@ -17,8 +17,10 @@
 <div id="bar"><button id="mute">mute</button><button id="restart">restart</button><button id="pause">pause</button><button id="resume">resume</button></div>
 <div id="log"></div>
 <script>
-  // Mirrors the platform host: sandbox without allow-same-origin, strict message checks.
-  var slug = new URLSearchParams(location.search).get("game") || "";
+  // Mirrors the platform host. ?game=<slug> opens a package (games/<slug>) in the strict sandbox;
+  // ?play=<slug> opens a built-in game (public/play/<slug>), which the site frames without one.
+  var query = new URLSearchParams(location.search), own = query.has("play");
+  var slug = query.get("play") || query.get("game") || "";
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error("bad slug");
   var frame = document.getElementById("frame");
   var log = document.getElementById("log");
@@ -26,7 +28,8 @@
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem("bvh:" + slug) || "null"); } catch (e) {}
   window.__messages = [];
-  frame.src = "../" + slug + "/index.html";
+  if (own) frame.removeAttribute("sandbox");
+  frame.src = own ? "/play/" + slug + "/index.html" : "../" + slug + "/index.html";
 
   // ---- Fake host ad simulator (LOCAL TESTING ONLY; never part of the platform) ----
   // ?ads=interstitial,reward:extra-life  -> capabilities sent in "init" (SDK v2)
@@ -76,7 +79,13 @@
     if (!m || m.bv !== 1) return;
     window.__messages.push(m);
     log.textContent = JSON.stringify(m) + "\n" + log.textContent.slice(0, 5000);
-    if (m.type === "ready") send("init", adsCaps ? { muted: muted, saved: saved, ads: adsCaps } : { muted: muted, saved: saved });
+    if (m.type === "ready") {
+      var init = { muted: muted, saved: saved };
+      if (own) init.quality = query.get("q") || "low";
+      if (query.has("autostart")) init.autostart = true;
+      if (adsCaps) init.ads = adsCaps;
+      send("init", init);
+    }
     if (adsCaps && (m.type === "ad_break_request" || m.type === "ad_reward_request")) simulate(m);
     if (m.type === "save") { saved = m.payload.data; localStorage.setItem("bvh:" + slug, JSON.stringify(saved)); }
   });

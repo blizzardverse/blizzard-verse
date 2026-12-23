@@ -1,0 +1,20 @@
+{
+  "slug": "snow-tap",
+  "title": "Snow Tap",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "shortDescription": "Tap the snowflakes before they melt. A small sample package for the upload pipeline.",
+  "description": "Snow Tap is the sample game package of BlizzardVerse. Snowflakes appear and melt, and you tap them in time. It is short on purpose: its code shows every call of the game SDK in the order a real game would use it.",
+  "instructions": "Tap or click ten snowflakes to finish a round.\nThree melted snowflakes end the run.",
+  "controls": [{ "input": "Tap / Click", "action": "Catch a snowflake" }],
+  "devices": ["desktop", "mobile", "tablet"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "category": "arcade",
+  "tags": ["sample", "arcade", "touch"],
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "ads": { "interstitial": true, "rewarded": [{ "name": "extra-life", "label": "Get one extra life (once per run)" }] },
+  "scoring": { "enabled": true, "maxScore": 100000, "maxScorePerSecond": 200, "minDurationMs": 500, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [{ "id": "round-1", "name": "First Flurry", "description": "Finish a round." }]
+}

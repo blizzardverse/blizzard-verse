@@ -38,7 +38,8 @@ export interface GameCardDTO {
 export type LaunchDTO =
   | { kind: "package"; url: string } // GAME_ORIGIN/<prefix>/<entry>
   | { kind: "embed"; url: string }
-  | { kind: "hosted"; url: string };
+  | { kind: "hosted"; url: string }
+  | { kind: "built-in"; url: string }; // /play/<slug>/index.html on this site
 
 export interface GameDetailDTO extends GameCardDTO {
   description: string; // markdown

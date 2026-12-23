@@ -1,4 +1,5 @@
 import "server-only";
+import { gameBySlug } from "@/content/catalog";
 import { ObjectId, type Filter, type Sort } from "mongodb";
 import { cols } from "@/server/db/collections";
 import { queryTimeout } from "@/server/db/client";
@@ -157,7 +158,7 @@ async function resolveInput(i: GameEditInput): Promise<{ categoryId: ObjectId | 
   const tags = tagIds.length ? await (await cols.tags()).find({ _id: { $in: tagIds } }, { projection: { name: 1 }, maxTimeMS: queryTimeout() }).limit(50).toArray() : [];
   if (tags.length !== tagIds.length) fields.tagIds = "Some selected tags no longer exist.";
   let url: string | null = null;
-  if (i.source.type !== "package" && i.source.url) {
+  if ((i.source.type === "embed" || i.source.type === "hosted") && i.source.url) {
     const s = await getSiteSettings();
     try {
       url = assertAllowedEmbedUrl(i.source.url, s.embedAllowlist).toString();
@@ -205,6 +206,7 @@ async function assertSlugFree(slug: string, excludeId?: ObjectId): Promise<void>
 export async function createGame(ctx: AdminActor, raw: unknown): Promise<GameEditDTO> {
   assertCanAny(ctx, WRITE_ANY);
   const i = gameEditSchema.parse(raw);
+  if (i.source.type === "built-in") throw new ApiError("validation_failed", "Some fields are invalid.", { "source.type": "Built-in games are added in the code, not here." });
   await assertSlugFree(i.slug);
   const r = await resolveInput(i);
   const now = new Date();
@@ -239,9 +241,13 @@ export async function updateGame(ctx: AdminActor, id: string, raw: unknown): Pro
   const before = await c.findOne({ _id }, { maxTimeMS: queryTimeout() });
   if (!before) throw notFound("Game");
   assertCanEditGame(ctx, before);
+  // A built-in game keeps its address and its source: both belong to the code.
+  const own = before.source.type === "built-in";
+  if (own !== (i.source.type === "built-in")) throw new ApiError("validation_failed", "Some fields are invalid.", { "source.type": own ? "This game ships with the site, so its source can't be changed." : "Only games that ship with the site can be built-in." });
+  if (own && i.slug !== before.slug) throw new ApiError("validation_failed", "Some fields are invalid.", { slug: "This game ships with the site, so its address can't be changed." });
   await assertSlugFree(i.slug, _id);
   const r = await resolveInput(i);
-  const source = i.source.type === "package" ? { type: "package" as const, packageId: before.source.packageId ?? null, url: null } : { type: i.source.type, packageId: before.source.packageId ?? null, url: r.url };
+  const source = own ? before.source : i.source.type === "package" ? { type: "package" as const, packageId: before.source.packageId ?? null, url: null } : { type: i.source.type, packageId: before.source.packageId ?? null, url: r.url };
   let after: GameDoc | null;
   try {
     after = await c.findOneAndUpdate(
@@ -271,6 +277,7 @@ async function isLaunchable(g: GameDoc): Promise<string | null> {
     if (!pkg || pkg.status !== "ready") return "The active package isn't ready.";
     return null;
   }
+  if (g.source.type === "built-in") return gameBySlug(g.slug) ? null : "This game is no longer part of the site.";
   if (!g.source.url) return "Add an embed URL first.";
   try {
     assertAllowedEmbedUrl(g.source.url, (await getSiteSettings()).embedAllowlist);
@@ -336,7 +343,7 @@ export async function duplicateGame(ctx: AdminActor, id: string): Promise<GameEd
     slug,
     title: `${g.title} (copy)`.slice(0, 80),
     // The package belongs to the original game; the copy starts without one.
-    source: { type: g.source.type, packageId: null, url: g.source.url ?? null },
+    source: { type: g.source.type === "built-in" ? "package" : g.source.type, packageId: null, url: g.source.url ?? null },
     flags: { featured: false, trending: false, popular: false, editorsPick: false },
     status: "draft",
     publishAt: null,

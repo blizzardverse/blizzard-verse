@@ -67,7 +67,8 @@ export async function getMonetizationAdmin(ctx: AdminActor): Promise<Monetizatio
     getSiteSettings(),
     (await cols.adPlacements()).find({}, { maxTimeMS: queryTimeout() }).limit(20).toArray(),
     (await cols.games())
-      .find({ status: { $ne: "archived" } }, { projection: { slug: 1, title: 1, status: 1, source: 1 }, maxTimeMS: queryTimeout() })
+      // Games that ship with the site declare their own breaks and follow the H5 setting alone.
+      .find({ status: { $ne: "archived" }, "source.type": { $ne: "built-in" } }, { projection: { slug: 1, title: 1, status: 1, source: 1 }, maxTimeMS: queryTimeout() })
       .sort({ title: 1 })
       .limit(200)
       .toArray(),

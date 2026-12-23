@@ -1,0 +1,10 @@
+html, body { height: 100%; margin: 0; background: #16245c; color: #fff; font: 600 16px/1.4 system-ui, sans-serif; overflow: hidden; touch-action: none; user-select: none; }
+#hud { position: fixed; inset: 14px 16px auto; margin: 0; z-index: 2; pointer-events: none; }
+#score { font-size: 34px; margin-right: 10px; }
+#field { position: fixed; inset: 0; }
+#field button { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 0; background: none; color: #dff1ff; font: 64px/84px system-ui; cursor: pointer; animation: melt linear both; }
+@keyframes melt { from { transform: scale(1.1); opacity: 1; } to { transform: scale(0.2); opacity: 0.25; } }
+#panel { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: rgb(10 18 52 / 0.72); }
+#panel[hidden] { display: none; }
+#panel h1 { margin: 0; font-size: 44px; }
+#go { min-height: 60px; padding: 0 34px; border: 0; border-radius: 18px; background: #ffc531; color: #1b2147; font: 700 22px system-ui; cursor: pointer; }

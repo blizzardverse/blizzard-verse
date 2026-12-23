@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { CATEGORIES, COLLECTIONS, GAMES, SEARCH_INDEX, gameBySlug, isNew, newestGames, relatedGames, shelfOrder } from "@/content/catalog";
+import { CATEGORIES, COLLECTIONS, GAMES, SEARCH_INDEX, gameBySlug, isNew, newestGames, playUrl, relatedGames, shelfOrder } from "@/content/catalog";
 import { lockup, theme } from "@/content/lockup";
 import { pageTexts } from "@/content/pages";
 import { norm } from "@/content/search";
@@ -19,7 +19,7 @@ export { absoluteUrl, siteUrl } from "./url";
 export interface PublicGame extends Game {
   /** Uploaded games have one picture instead of rendered art. */
   cover: string | null;
-  launch: LaunchDTO | { kind: "built-in"; url: string } | null;
+  launch: LaunchDTO | null;
   capabilities: { restart: boolean; mute: boolean; save: boolean };
   aspectRatio: string;
   seo: SeoDTO | null;
@@ -55,7 +55,7 @@ export const getSite = cache(async (): Promise<SiteInfo> => {
 });
 
 function builtIn(g: Game): PublicGame {
-  return { ...g, cover: null, launch: { kind: "built-in", url: `/play/${g.slug}/index.html` }, capabilities: { restart: true, mute: true, save: true }, aspectRatio: "16:9", seo: null, updatedAt: g.released };
+  return { ...g, cover: null, launch: { kind: "built-in", url: playUrl(g.slug) }, capabilities: { restart: true, mute: true, save: true }, aspectRatio: "16:9", seo: null, updatedAt: g.released };
 }
 
 const PLAIN = { bg: "#1b2a6b", accent: "#ffc531", from: "#5a86f0", to: "#ff8a5c" };

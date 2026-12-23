@@ -55,7 +55,7 @@ export const gameInputSchema = z
       .max(50)
       .refine((list) => new Set(list.map((a) => a.id)).size === list.length, "Achievement ids must be unique"),
     source: z.strictObject({
-      type: z.enum(["package", "embed", "hosted"]),
+      type: z.enum(["package", "embed", "hosted", "built-in"]),
       packageId: objectIdSchema.nullable().optional(),
       url: z.string().trim().max(2048).nullable().optional(),
     }),
@@ -65,7 +65,7 @@ export const gameInputSchema = z
     seo: seoInputSchema,
   })
   .superRefine((g, ctx) => {
-    if (g.source.type !== "package") {
+    if (g.source.type !== "package" && g.source.type !== "built-in") {
       const url = g.source.url ?? "";
       let ok = false;
       try {

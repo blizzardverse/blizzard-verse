@@ -1,4 +1,5 @@
 import "server-only";
+import { gameBySlug, playUrl } from "@/content/catalog";
 import type { CategoryDoc, GameDoc, GamePackageDoc, TagDoc } from "@/server/models/types";
 import { assertAllowedEmbedUrl } from "@/server/security/url-safety";
 import { gameAssetUrl } from "@/server/storage";
@@ -61,6 +62,7 @@ export function launchFor(game: GameDoc, pkg: GamePackageDoc | null, embedAllowl
     if (!pkg || pkg.status !== "ready") return null;
     return { kind: "package", url: gameAssetUrl(pkg.storagePrefix, pkg.entry) };
   }
+  if (game.source.type === "built-in") return gameBySlug(game.slug) ? { kind: "built-in", url: playUrl(game.slug) } : null;
   const url = game.source.url;
   if (!url) return null;
   try {

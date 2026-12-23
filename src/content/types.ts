@@ -41,7 +41,7 @@ export interface Game {
   tags: string[];
   devices: ("desktop" | "mobile" | "tablet")[];
   orientation: "any" | "portrait" | "landscape";
-  scoring: { enabled: boolean; maxScore: number; maxScorePerSecond: number; minDurationMs: number; lowerIsBetter: boolean; replay: string };
+  scoring: { enabled: boolean; maxScore: number; maxScorePerSecond: number; minDurationMs: number; lowerIsBetter: boolean; replay: "none" | "2048-v1" };
   achievements: { id: string; name: string; description: string }[];
   rewards: { name: string; label: string }[];
   breaks: boolean;

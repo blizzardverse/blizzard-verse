@@ -498,7 +498,7 @@ export const gameEditSchema = z
       .default([])
       .refine((a) => new Set(a.map((x) => x.id)).size === a.length, "Achievement ids must be unique"),
     source: z.strictObject({
-      type: z.enum(["package", "embed", "hosted"]),
+      type: z.enum(["package", "embed", "hosted", "built-in"]),
       url: z.string().trim().max(2000).nullable().default(null).transform((v) => (v ? v : null)),
     }),
     images: z.strictObject({ thumbnail: optImageUrl, banner: optImageUrl, icon: optImageUrl }),
@@ -507,6 +507,6 @@ export const gameEditSchema = z
     seo: seoSchema.default(emptySeo),
   })
   .superRefine((g, ctx) => {
-    if (g.source.type !== "package" && !g.source.url) ctx.addIssue({ code: "custom", path: ["source", "url"], message: "Embed and hosted games need a URL" });
+    if ((g.source.type === "embed" || g.source.type === "hosted") && !g.source.url) ctx.addIssue({ code: "custom", path: ["source", "url"], message: "Embed and hosted games need a URL" });
   });
 export type GameEditInput = z.infer<typeof gameEditSchema>;
