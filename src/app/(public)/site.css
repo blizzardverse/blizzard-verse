@@ -218,6 +218,7 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 .lock { container-type: inline-size; margin: 0; color: inherit; font-family: var(--display); font-weight: 820; letter-spacing: -0.03em; line-height: 0.83; font-kerning: none; }
 .site .lock { line-height: 0.83; letter-spacing: -0.03em; }
 .lock > span { display: block; white-space: nowrap; font-size: calc(99cqi / var(--em)); font-stretch: var(--w); }
+.lock > [data-gap] { margin-top: 0.22em; }
 .lock b { display: inline-block; font-weight: inherit; }
 
 /* -------------------------------------------------------------- front stage */

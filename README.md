@@ -3,7 +3,7 @@
 A free browser game portal: play instantly with no account, and manage everything from a secure admin CMS.
 It is built with Next.js 16 (App Router) and React 19, written in strict TypeScript and styled with Tailwind v4. Data lives in MongoDB, rate limiting runs on Redis, and game files and images are kept in S3‑compatible storage served from a CDN.
 
-It ships with **33 original HTML5 games** (`games/src`), all built on one shared 3D engine (`games/engine`) with real Low, Medium and High graphics. The site build bundles them into `public/play`, so they are served by the site itself and work without a database. Games uploaded in the CMS run next to them, sandboxed on their own origin.
+It ships with **35 original HTML5 games** (`games/src`), all built on one shared 3D engine (`games/engine`) with real Low, Medium and High graphics. The site build bundles them into `public/play`, so they are served by the site itself and work without a database. Games uploaded in the CMS run next to them, sandboxed on their own origin.
 
 **The public site needs no services.** Without a database (or with values left over from `.env.example`) it shows the built-in catalogue, every game can be played, and progress is kept in the player's browser. Leaderboards, ratings, uploaded games and the admin area switch on once MongoDB, Redis and the secrets are set.
 

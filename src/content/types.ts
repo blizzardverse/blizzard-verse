@@ -13,7 +13,8 @@ export interface GameTheme {
 /** A title set as a block: each line has its own letter width (%), so all lines are equally long. */
 export interface Lockup {
   em: number;
-  lines: { t: string; w: number }[];
+  /** `gap` keeps a line clear of the letters with tails above it. */
+  lines: { t: string; w: number; gap?: boolean }[];
 }
 
 export interface GameArt {

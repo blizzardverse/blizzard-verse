@@ -707,7 +707,8 @@
     },
     {
      "t": "Drill",
-     "w": 150
+     "w": 150,
+     "gap": true
     }
    ]
   },
@@ -1661,7 +1662,8 @@
     },
     {
      "t": "Heat",
-     "w": 150
+     "w": 150,
+     "gap": true
     }
    ]
   },
@@ -1759,7 +1761,8 @@
     },
     {
      "t": "Crossing",
-     "w": 65.1
+     "w": 65.1,
+     "gap": true
     }
    ]
   },
@@ -3207,7 +3210,8 @@
     },
     {
      "t": "Stack",
-     "w": 93.3
+     "w": 93.3,
+     "gap": true
     }
    ]
   },
@@ -3216,6 +3220,116 @@
    "hero": false,
    "live": false,
    "focus": 0.66
+  }
+ },
+ {
+  "slug": "stage-fright",
+  "title": "Stage Fright",
+  "line": "Walk to the stage door in 24 short acts. The scenery has other plans.",
+  "about": "Stage Fright is a platformer in a toy theatre where the stage itself is the villain. Floorboards let go, sandbags drop, doors sneak away, a sad mask swaps left and right, and a star on a string turns the whole scene upside down. Every act takes a few seconds once you know its trick, and finding out is half the fun. Four plays, six acts each, and an audience with limited patience.",
+  "how": "Get from the left side of the stage to the green door.\n\n- Walk with the arrow keys, or the two buttons on a phone. Hold jump for a higher jump.\n- Every fall costs some of the audience's patience. An act without a fall wins a little back.\n- The blue mask swaps left and right, the golden one puts it right again.\n- A star on a string turns the scene upside down.\n- You start again at the play you reached. Pick another one from the start screen.",
+  "controls": [
+   {
+    "input": "Arrow keys / Buttons",
+    "action": "Walk"
+   },
+   {
+    "input": "Space / Up arrow",
+    "action": "Jump, hold for higher"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Stop just before a suspicious board. Most tricks start when you come close.",
+   "With the sad mask on, say it out loud: right is left.",
+   "Your shadow does what you did a second ago. Never wait where you want to walk next."
+  ],
+  "category": "arcade",
+  "tags": [
+   "platformer",
+   "traps",
+   "levels",
+   "jump",
+   "3d",
+   "theatre",
+   "penguin"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 20000,
+   "maxScorePerSecond": 2000,
+   "minDurationMs": 3000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "act-1",
+    "name": "Opening Night",
+    "description": "Finish the first act."
+   },
+   {
+    "id": "play-1",
+    "name": "Second Season",
+    "description": "Finish The Ice Castle."
+   },
+   {
+    "id": "clean-10",
+    "name": "Born for the Stage",
+    "description": "Finish ten acts without a fall in one run."
+   },
+   {
+    "id": "bow",
+    "name": "Standing Ovation",
+    "description": "Finish all 24 acts."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Win the audience back (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#6d1430",
+   "mid": "#901834",
+   "from": "#d0203a",
+   "to": "#ff9a5a",
+   "accent": "#ffca3a",
+   "onAccent": "#141b45",
+   "soft": "#f8e0e3"
+  },
+  "lockup": {
+   "em": 5.01,
+   "lines": [
+    {
+     "t": "Stage",
+     "w": 150
+    },
+    {
+     "t": "Fright",
+     "w": 144.8,
+     "gap": true
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.68
   }
  },
  {

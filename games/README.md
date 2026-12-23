@@ -2,7 +2,7 @@
 
 There are two kinds of games on the site:
 
-- **Built-in games** (`games/src`): the 33 games made for BlizzardVerse. They share one engine, are bundled
+- **Built-in games** (`games/src`): the 35 games made for BlizzardVerse. They share one engine, are bundled
   by the site build and are served by the site itself. They work without a database.
 - **Packages**: ZIP files uploaded in **Admin → Games**. They run sandboxed on their own origin. `games/snow-tap`
   is a small sample that shows the format; the browser tests upload it too.

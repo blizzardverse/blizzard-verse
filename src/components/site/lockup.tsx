@@ -6,7 +6,7 @@ export function Lockup({ data, as: Tag = "h2", className = "", id }: { data: Dat
   return (
     <Tag id={id} className={`lock ${className}`} style={{ "--em": data.em } as CSSProperties}>
       {data.lines.map((l, i) => (
-        <span key={i} style={{ "--w": `${l.w}%`, "--n": i } as CSSProperties}>
+        <span key={i} data-gap={l.gap} style={{ "--w": `${l.w}%`, "--n": i } as CSSProperties}>
           <b>{l.t}</b>{" "}
         </span>
       ))}

@@ -34,8 +34,8 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 
 ## Round 3 — new site, new games (Dec 2026)
 - [x] Public site redesigned from scratch ("Worlds in glass"): `src/app/(public)`, `src/components/site`. Prerendered, works without a database, installs on phones.
-- [x] Shared 3D engine with real Low / Medium / High graphics; the 10 first games rebuilt on it, 23 new ones added (33 in all). They ship with the site under `/play`.
-- [x] Tests: unit (454), integration (27), games (58), journeys (80) and all static checks run and pass on a real MongoDB and Redis.
+- [x] Shared 3D engine with real Low / Medium / High graphics; the 10 first games rebuilt on it, 25 new ones added (35 in all). They ship with the site under `/play`.
+- [x] Tests: unit (454), integration (27), games (60), journeys (81) and all static checks run and pass on a real MongoDB and Redis.
 - [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).
 
 ## Contract issues
