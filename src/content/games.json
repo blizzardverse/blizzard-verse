@@ -86,7 +86,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -182,7 +182,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -273,7 +273,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -385,7 +385,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -488,7 +488,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -592,7 +592,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -691,7 +691,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -802,7 +802,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -933,7 +933,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1035,7 +1035,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1102,7 +1102,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#0e5671",
@@ -1127,7 +1127,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1223,7 +1223,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1295,7 +1295,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#335376",
@@ -1320,9 +1320,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  },
  {
@@ -1418,7 +1418,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1499,7 +1499,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#15402f",
@@ -1524,7 +1524,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": true,
    "live": true
   }
@@ -1641,9 +1641,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  },
  {
@@ -1722,7 +1722,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#1b3a6b",
@@ -1747,7 +1747,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": true,
    "live": true
   }
@@ -1809,7 +1809,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#170b3b",
@@ -1834,7 +1834,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -1906,7 +1906,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#120a35",
@@ -1931,9 +1931,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  },
  {
@@ -2040,7 +2040,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -2136,7 +2136,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -2212,7 +2212,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#234e85",
@@ -2237,9 +2237,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  },
  {
@@ -2333,9 +2333,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  },
  {
@@ -2400,7 +2400,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#5139bd",
@@ -2425,7 +2425,7 @@
    ]
   },
   "art": {
-   "clip": false,
+   "clip": true,
    "hero": false,
    "live": false
   }
@@ -2501,7 +2501,7 @@
    }
   ],
   "breaks": true,
-  "released": "2026-12-22",
+  "released": "2026-12-20",
   "version": "1.0.0",
   "theme": {
    "deep": "#3a1f5c",
@@ -2526,9 +2526,9 @@
    ]
   },
   "art": {
-   "clip": false,
-   "hero": false,
-   "live": false
+   "clip": true,
+   "hero": true,
+   "live": true
   }
  }
 ]

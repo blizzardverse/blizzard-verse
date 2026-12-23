@@ -29,7 +29,7 @@ export function Footer({ brand, games, categories, collections, social }: Footer
         </nav>
         <p className="foot-end"><Mark width={26} height={29} /> {brand}. Free games in your browser. No download, no account.</p>
       </div>
-      <div className="foot-ground" aria-hidden="true"><Drift shape={2} color="#1d2a6b" /></div>
+      <div className="foot-ground" aria-hidden="true"><Drift shape={1} color="#dfe8ff" crest="#ffffff" /></div>
     </footer>
   );
 }

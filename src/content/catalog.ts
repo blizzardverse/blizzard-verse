@@ -88,8 +88,10 @@ export function newestGames(): Game[] {
 }
 
 export const NEW_GAME_DAYS = 45;
+const LATEST = GAMES.reduce((d, g) => (g.released > d ? g.released : d), "");
+/** Only the most recent batch counts as new, and only for a while. */
 export function isNew(game: Pick<Game, "released">, now: number): boolean {
-  return now - Date.parse(game.released) < NEW_GAME_DAYS * 86_400_000;
+  return game.released >= LATEST && now - Date.parse(game.released) < NEW_GAME_DAYS * 86_400_000;
 }
 
 /** Similar games: shared tags count most, then the same category. */

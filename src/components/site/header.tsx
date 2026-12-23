@@ -77,7 +77,7 @@ export function Shake({ games, className = "icon shake", label }: { games: { slu
         window.setTimeout(() => { startTransition(() => router.push(`/games/${pick.slug}`)); window.setTimeout(() => setBusy(false), 900); }, motionAllowed() ? 620 : 0);
       }}
     >
-      <span className="shake-mark"><Mark /></span>
+      <span className="shake-mark">{label ? <Mark /> : <Ico name="shake" />}</span>
       {label}
     </button>
   );

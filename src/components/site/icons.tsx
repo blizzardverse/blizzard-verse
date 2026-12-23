@@ -15,6 +15,7 @@ const PATHS = {
   pause: <><rect x="6" y="5" width="4.200" height="14" rx="1.400" fill="currentColor" stroke="none" /><rect x="13.800" y="5" width="4.200" height="14" rx="1.400" fill="currentColor" stroke="none" /></>,
   shelf: <><path d="M3 19.500h18" /><circle cx="8" cy="12.500" r="4" /><circle cx="17" cy="13.500" r="3" /><path d="M5.500 19.500l.7-2.300h3.600l.7 2.300M15 19.500l.5-2h3l.500 2" /></>,
   globe: <><circle cx="12" cy="10" r="7" /><path d="M7 20.500l1.200-4h7.600l1.200 4z" /></>,
+  shake: <><circle cx="12" cy="10" r="5.200" /><path d="M8.300 18.500l1-3.300h5.400l1 3.300zM3.800 6.200a8.500 8.500 0 0 0 0 7.600M20.200 6.200a8.500 8.500 0 0 1 0 7.600" /></>,
   back: <path d="M15 5l-7 7 7 7" />,
   check: <path d="M5 12.500l4.500 4.500L19 7.500" />,
   cup: <path d="M7 3.500h10v5a5 5 0 0 1-10 0zM7 5H4c0 3.500 1.500 5 4 5.500M17 5h3c0 3.500-1.500 5-4 5.500M12 13.500V17M8.500 20.500h7" />,

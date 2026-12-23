@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Game } from "@/content/types";
+import { Drift } from "./drift";
 import { GlobeBody, globeVars } from "./globe";
 import { Ico } from "./icons";
 import { motionAllowed, powerful } from "./power";
@@ -127,6 +128,7 @@ export function Stage({ games }: { games: StageGame[] }) {
           <SaveButton slug={game.slug} title={game.title} className="btn snow big square" />
         </div>
       </div>
+      <Drift shape={0} />
       <div className="stage-dock">
         <div ref={dock} className="dock" role="group" aria-label="Choose a world">
           {games.map((g, i) => (

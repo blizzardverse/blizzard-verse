@@ -4,7 +4,7 @@ import { ViewTransition } from "react";
 import { STAGE_SLUGS } from "@/content/catalog";
 import { AdBand } from "@/components/site/ad-band";
 import { AgainRow } from "@/components/site/again-row";
-import { Drift } from "@/components/site/drift";
+import { Cap, Drift } from "@/components/site/drift";
 import { JsonLd } from "@/components/site/json-ld";
 import { Levels } from "@/components/site/levels";
 import { Posters } from "@/components/site/posters";
@@ -37,7 +37,6 @@ export default async function HomePage() {
         <Stage games={stage} />
 
         <section className="band field" aria-labelledby="shelf-h">
-          <Drift shape={0} />
           <div className="wrap">
             <AgainRow games={games.map(slim)} />
             <div className="field-head">
@@ -51,7 +50,7 @@ export default async function HomePage() {
         <AdBand place="home" />
 
         <section className="band run on-dark" aria-labelledby="run-h">
-          <Drift shape={1} color="var(--cobalt)" />
+          <Cap shape={0} />
           <div className="wrap">
             <div className="field-head"><h2 id="run-h">Keep running</h2><p>Trains, temples, avalanches, traffic. One slip and it’s over, and you’ll be running again before you’ve finished groaning.</p></div>
           </div>
@@ -60,15 +59,15 @@ export default async function HomePage() {
         </section>
 
         <section className="band tune" aria-labelledby="tune-h">
-          <Drift shape={2} />
+          <Drift shape={1} />
           <div className="wrap">
             <div className="field-head"><h2 id="tune-h">Your phone sets the pace</h2><p>Every game has the same four settings: Low, Medium, High and Auto. On Auto it watches its own speed and steps down before you notice a stutter.</p></div>
-            <Levels slug="metro-dash" title="Metro Dash" />
+            <Levels slug="hoop-heat" title="Hoop Heat" />
           </div>
         </section>
 
         <section className="band think" aria-labelledby="think-h">
-          <Drift shape={0} color="var(--ice)" flip />
+          <Cap shape={1} />
           <div className="wrap">
             <h2 id="think-h" className="think-h">Something for a slow afternoon</h2>
             <Wordwall games={puzzles.map(slim)} />
@@ -78,7 +77,7 @@ export default async function HomePage() {
         <AdBand place="home-low" tone="ice" />
 
         <section className="band dark on-dark" aria-labelledby="dark-h">
-          <Drift shape={1} color="var(--deep-night)" />
+          <Cap shape={2} color="var(--ice)" shade="#8fb0e6" />
           <div className="wrap">
             <div className="field-head"><h2 id="dark-h">After dark</h2><p>Turn the lights down first. These worlds glow.</p></div>
             <Reel games={night} />
