@@ -1983,25 +1983,29 @@
   "slug": "last-light",
   "title": "Last Light",
   "line": "One torch, one graveyard, endless skeletons. Hold out until dawn.",
-  "about": "Last Light is a top-down survival shooter in a moonlit graveyard. Sweep your torch across the dark, keep moving and hold off waves of the risen dead. Pick up shotguns, repeaters, medkits and grenades, dash out of trouble, and see how many waves you can last.",
-  "how": "Survive as many waves as you can.\n\n- Move with one thumb and aim with the other. You fire while aiming.\n- Skeletons outside your torchlight are harder to see and hit harder.\n- Grab crates for better guns, medkits and grenades.\n- Reload when it is quiet.",
+  "about": "Last Light is a survival shooter in a moonlit graveyard. Play it over the hero's shoulder or from above, and change the view at any moment. Sweep your torch across the dark, keep moving round the burning beacon and hold off waves of the risen dead. Pick up shotguns, repeaters, medkits and grenades, dash out of trouble, and see how many waves you can last.",
+  "how": "Survive as many waves as you can.\n\n- In the view from behind, the mouse turns the camera and the crosshair is where you shoot. W walks forwards.\n- In the view from above, the hero looks at the mouse.\n- V or the camera button changes the view. Red arrows point at skeletons behind you.\n- On a touch screen, move with the left thumb. The right one turns the camera or aims, and you fire by yourself.\n- Skeletons outside your torchlight hit harder. Grab crates for better guns, medkits and grenades.",
   "controls": [
    {
     "input": "WASD and mouse",
     "action": "Move, aim and shoot"
    },
    {
-    "input": "Two thumbs on touch",
-    "action": "Left moves, right aims and fires"
+    "input": "V",
+    "action": "Behind the hero, or from above"
    },
    {
     "input": "R / G / Space",
     "action": "Reload, grenade, dash"
+   },
+   {
+    "input": "Two thumbs on touch",
+    "action": "Left moves, right aims"
    }
   ],
   "tips": [
    "Keep your torch on the pack. Skeletons you cannot see hit harder.",
-   "Walk in circles around the plaza. Corners between gravestones are where runs end.",
+   "Walk in circles round the beacon. Corners between gravestones are where runs end.",
    "Reload between groups, not during them, and dash through a gap before it closes."
   ],
   "category": "action",

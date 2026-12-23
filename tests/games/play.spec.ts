@@ -122,3 +122,21 @@ test("Sixer Smash: a won chase leads to the next one, whatever the server says b
   });
   expect(chase).toBe(3);
 });
+
+test("Last Light: V changes the view, and W walks the way each view looks", async ({ page }) => {
+  await open(page, "last-light");
+  const r = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, at = () => [t.state.x as number, t.state.z as number] as const, keys = (t.game.input as unknown as { keys: Set<string> }).keys;
+    const walk = () => { const [x, z] = at(); keys.add("KeyW"); t.step(30, 1 / 60, false); keys.delete("KeyW"); const [X, Z] = at(); return [Math.round((X - x) * 10) / 10, Math.round((Z - z) * 10) / 10] as const; };
+    t.seed(2); t.start(); t.step(2, 1 / 60, false); const first = t.state.view;
+    t.put!(9, 5); t.look!(Math.PI / 2); const east = walk(); // from behind, looking towards +x
+    t.game.input.emit("key", "KeyV"); const second = t.state.view; t.put!(9, 5); const north = walk(); // from above, W is up the screen
+    t.game.input.emit("key", "KeyV");
+    return { first, second, third: t.state.view, east, north };
+  });
+  expect(r).toMatchObject({ first: "back", second: "top", third: "back" });
+  expect(r.east[0]).toBeGreaterThan(1.5);
+  expect(Math.abs(r.east[1])).toBeLessThan(0.5);
+  expect(r.north[1]).toBeLessThan(-1.5);
+  expect(Math.abs(r.north[0])).toBeLessThan(0.5);
+});

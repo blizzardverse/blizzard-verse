@@ -14,7 +14,7 @@ export interface GameDef {
   touch: [IconName | string, string][]; keys: [IconName | string, string][]; particles?: number; /** Rewarded continue, offered once per run. */ revive?: { name: string; label: string; button?: string }; overTitle?: string;
   /** 3-2-1 when returning from pause (action games). */ countdown?: boolean; build(g: Game): Promise<Impl> | Impl;
 }
-export interface Impl { /** New run. */ reset(): void; update(dt: number): void; /** Behind the menu and game-over panels. */ idle?(dt: number): void; /** Autopilot, used by the attract mode, previews and tests. */ auto?(dt: number): void; revive?(): void; start?(): void; state?(): Record<string, unknown>; resize?(): void; tier?(t: Tier): void; hooks?: Record<string, (...a: any[]) => unknown> }
+export interface Impl { /** New run. */ reset(): void; update(dt: number): void; /** Behind the menu and game-over panels. */ idle?(dt: number): void; /** Autopilot, used by the attract mode, previews and tests. */ auto?(dt: number): void; revive?(): void; start?(): void; /** Back from a pause. */ resume?(): void; state?(): Record<string, unknown>; resize?(): void; tier?(t: Tier): void; hooks?: Record<string, (...a: any[]) => unknown> }
 interface Save { best: number; coins: number; runs: number; music: boolean; data: Record<string, any> }
 type Phase = "load" | "menu" | "play" | "pause" | "break" | "over";
 const Q = new URLSearchParams(location.search);
@@ -77,8 +77,8 @@ export class Game {
   /** The page has already asked "Play?", so go straight in. Action games count down over the attract mode first, and the first two runs show the controls. */
   private async launch() { const fresh = this.save.runs < 2; this.ui.phase("go"); if (fresh) this.ui.coach(true); if (this.def.countdown && !this.manual) await this.ui.countdown(); if (this.phase === "menu") this.start(); if (fresh) setTimeout(() => this.ui.coach(false), 4200); }
   menu() { this.runs++; this.phase = "menu"; this.input.enabled = false; this.audio.stopLoops(); this.impl.reset(); this.audio.intensity(0.3); this.ui.phase("menu"); }
-  pause() { if (this.phase !== "play" || this.ended) return; this.phase = "pause"; this.input.enabled = false; this.audio.stopLoops(); this.ui.pauseTitle("Paused", "Resume"); this.panel(); this.ui.phase("pause"); }
-  async resume() { if (this.phase !== "pause" || this.resuming) return; this.resuming = true; this.ui.phase("play"); if (this.def.countdown && !this.manual) await this.ui.countdown(); this.resuming = false; if (this.phase !== "pause") return; if (document.hidden) { this.panel(); this.ui.phase("pause"); return; } this.phase = "play"; this.input.enabled = true; this.last = performance.now(); }
+  pause() { if (this.phase !== "play" || this.ended) return; this.phase = "pause"; this.input.enabled = false; if (document.pointerLockElement) document.exitPointerLock(); this.audio.stopLoops(); this.ui.pauseTitle("Paused", "Resume"); this.panel(); this.ui.phase("pause"); }
+  async resume() { if (this.phase !== "pause" || this.resuming) return; this.resuming = true; this.ui.phase("play"); if (this.def.countdown && !this.manual) await this.ui.countdown(); this.resuming = false; if (this.phase !== "pause") return; if (document.hidden) { this.panel(); this.ui.phase("pause"); return; } this.phase = "play"; this.input.enabled = true; this.last = performance.now(); this.impl.resume?.(); }
   /** A real transition inside a run: level cleared, chase won. The page may show an ad here, then `go` carries on. Never leaves the run waiting. */
   async breather(name: string, go: () => void) {
     if (this.phase !== "play" || this.ended) return; const run = this.runs; this.phase = "break"; this.input.enabled = false;
@@ -88,7 +88,7 @@ export class Game {
   private async again() { if (this.phase !== "over") return; this.phase = "load"; await BV.requestBreak("replay"); this.start(); }
   /** Ends the run. `delay` lets a crash or win animation play before the panel. */
   end(o: { title?: string; stats?: [string, string][]; delay?: number; replay?: unknown; win?: boolean; extra?: Record<string, number>; noRevive?: boolean } = {}) {
-    if (this.ended || this.phase !== "play") return; this.ended = true; this.input.enabled = false; this.audio.stopLoops(); this.audio.intensity(0.15);
+    if (this.ended || this.phase !== "play") return; this.ended = true; this.input.enabled = false; if (document.pointerLockElement) document.exitPointerLock(); this.audio.stopLoops(); this.audio.intensity(0.15);
     this.after(o.delay ?? 0.9, () => {
       this.slow = 1; const s = Math.floor(this.score), isBest = s > this.save.best, r = this.def.revive; this.save.best = Math.max(this.save.best, s); this.save.coins += this.coins; this.save.runs++; this.store(); this.phase = "over";
       this.ui.over({ title: o.title ?? this.def.overTitle ?? "Run over", score: s, best: this.save.best, isBest: isBest && s > 0, stats: o.stats ?? [], canContinue: r && !o.noRevive && !this.revived && this.impl.revive && BV.canReward(r.name) ? (r.button ?? "Continue run") : null, unit: this.def.unit });

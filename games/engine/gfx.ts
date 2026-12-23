@@ -22,6 +22,7 @@ export const TIERS: Record<Tier, TierCfg> = {
 export const U = {
   time: { value: 0 }, curve: { value: new THREE.Vector2() }, wind: { value: 0.12 }, snow: { value: 0 }, emit: { value: 1.6 }, night: { value: 0 }, detail: { value: 0 },
   rim: { value: new THREE.Color(0, 0, 0) }, noise: { value: null as THREE.Texture | null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, fogSun: { value: new THREE.Color(0, 0, 0) },
+  /** Ground mist: density, how fast it thins with height, height it starts at. */ mist: { value: new THREE.Vector3(0, 1, 0) }, mistC: { value: new THREE.Color(0, 0, 0) },
 };
 
 const V_HEAD = /* glsl */ `
@@ -51,7 +52,7 @@ vWNor=vec3(0.,1.,0.);
 #endif
 float cz=mvPosition.z*mvPosition.z; mvPosition.xy+=uCurve*cz; gl_Position=projectionMatrix*mvPosition; }`;
 const F_HEAD = /* glsl */ `
-uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun; uniform sampler2D uNoise; varying vec3 vWPos, vWNor;
+uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun, uMist, uMistC; uniform sampler2D uNoise; varying vec3 vWPos, vWNor;
 #ifdef KIT
 varying vec4 vKit;
 #endif`;
@@ -77,6 +78,9 @@ float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); vec3 fc=fogColor;
 { float sd=max(dot(normalize(vWPos-cameraPosition),uSunDir),0.); fc+=uFogSun*pow(sd,6.); }
 #endif
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fogFactor);
+#ifndef LITE
+if(uMist.x>0.){ float md=uMist.x*exp(-max(vWPos.y-uMist.z,0.)*uMist.y)*(1.-exp(-vFogDepth*.05)); float mn=texture2D(uNoise,vWPos.xz*.019+vec2(uTime*.0052,uTime*.0031)).a*.6+texture2D(uNoise,vWPos.xz*.047-vec2(uTime*.0083,uTime*.002)).r*.4; gl_FragColor.rgb=mix(gl_FragColor.rgb,uMistC,clamp(md*(.25+1.35*mn),0.,.94)); }
+#endif
 #endif`;
 
 export interface UberOpts {
@@ -93,7 +97,7 @@ function patch(m: THREE.Material, o: UberOpts, lite: boolean) {
   const d: Record<string, string> = {}; if (o.kit) d.KIT = ""; if (o.snowy) d.SNOWY = ""; if (o.detail && !lite) d.DETAIL = o.detail.toFixed(4); if (o.rim ?? o.kit) d.RIM = ""; if (lite) d.LITE = "";
   m.defines = { ...(m.defines ?? {}), ...d };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSunDir: U.sunDir, uFogSun: U.fogSun });
+    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSunDir: U.sunDir, uFogSun: U.fogSun, uMist: U.mist, uMistC: U.mistC });
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>" + V_HEAD).replace("#include <begin_vertex>", "#include <begin_vertex>" + V_SWAY).replace("#include <project_vertex>", "#include <project_vertex>" + V_TAIL);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>" + F_HEAD).replace("#include <color_fragment>", "#include <color_fragment>" + F_COLOR).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>" + F_EMIT).replace("#include <fog_fragment>", F_FOG);
     if (!lite) s.fragmentShader = s.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n#ifdef KIT\nroughnessFactor=vKit.x*roughness; metalnessFactor=vKit.y;\n#endif\n#ifdef DETAIL\nroughnessFactor=clamp(roughnessFactor*(1.+(bvRough-.5)*.7*uDetail),.04,1.);\n#endif`).replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#if defined(KIT) && defined(USE_CLEARCOAT)\nmaterial.clearcoat*=step(vKit.x,.4);\n#endif");
@@ -125,10 +129,25 @@ export function bend(m: THREE.Material) {
   m.customProgramCacheKey = () => "bend"; return m;
 }
 
+/**
+ * Without the effects of High, materials do the game's contrast and colour themselves as their last step.
+ * The numbers are written into the shader text, so this costs no uniforms; a game sets its grade before anything compiles.
+ */
+const toneFor = (g: Grade) => {
+  const s = (g.saturation ?? 1.1).toFixed(3), c = (g.contrast ?? 1.06).toFixed(3);
+  THREE.ShaderChunk.tonemapping_fragment = `#if defined( TONE_MAPPING )
+	gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+#ifndef LITE
+	{ vec3 q = pow( clamp( gl_FragColor.rgb, 0., 1. ), vec3( .4545 ) ); q = mix( vec3( dot( q, vec3( .299, .587, .114 ) ) ), q, ${s} ); gl_FragColor.rgb = pow( max( ( q - .5 ) * ${c} + .5, 0. ), vec3( 2.2 ) ); }
+#endif
+#endif`;
+};
+
 export interface World {
   top: string; mid: string; bot?: string; sun?: { dir: [number, number, number]; color?: string; power?: number; size?: number; glow?: number };
   hemi?: { sky?: string; ground?: string; power?: number }; fog?: { color?: string; near: number; far: number; sun?: number }; env?: number;
   clouds?: number; cloudColor?: string; /** Snow-capped ranges drawn into the sky: [base elevation, height, colour]. */ hills?: [number, number, string]; stars?: number; aurora?: number; curve?: [number, number]; snow?: number; wind?: number; rim?: string; rimPower?: number; exposure?: number; emit?: number; /** 0..1, brings windows and street lamps up. */ night?: number; grade?: Grade;
+  /** Mist drifting over the ground: colour, density (about 0.5 to 1.2), how fast it thins with height, height it starts at. */ mist?: { color: string; density: number; thin?: number; base?: number };
 }
 const SKY_V = /* glsl */ `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
 const SKY_F = /* glsl */ `
@@ -165,7 +184,7 @@ export class Gfx {
     const mem = (navigator as any).deviceMemory ?? 4, cores = navigator.hardwareConcurrency ?? 4, touch = matchMedia("(pointer: coarse)").matches;
     if (/swiftshader|llvmpipe|software|basic render/.test(g)) return "low";
     if (/mali-(4|t|g3|g5[0-2])|adreno \(tm\) [2-5]\d\d|adreno [2-5]\d\d|powervr|videocore|tegra|sgx/.test(g) || mem <= 2 || cores <= 2) return "low";
-    if (/rtx|gtx (9|1[0-9])|radeon (rx|pro)|apple m\d|arc\b/.test(g)) return "high";
+    if (/rtx|gtx (9|1[0-9])|radeon(\(tm\))? (rx|pro|6[68]0m|7[68]0m|8[0-9]{1,2}0[ms]|890m)|apple m\d|arc\b/.test(g)) return "high";
     if (/apple gpu/.test(g)) return cores >= 6 ? "high" : "medium";
     if (/adreno \(tm\) (7[3-9]|8)|mali-g7(1[0-9]|8)|mali-g6[1-9]\d|immortalis|xclipse/.test(g)) return touch && mem < 6 ? "medium" : "high";
     return "medium";
@@ -192,7 +211,7 @@ export class Gfx {
     if (w.fog) { const k = w.fog.far > 105 ? this.cfg.far : 1; this.scene.fog = new THREE.Fog(c(w.fog.color ?? w.mid), w.fog.near * k, w.fog.far * k); U.fogSun.value.set(sun.color ?? "#fff3dc").multiplyScalar(w.fog.sun ?? 0.25); this.camera.far = Math.max(60, w.fog.far * k * 1.25); this.camera.updateProjectionMatrix(); } else this.scene.fog = null;
     U.curve.value.set(...(w.curve ?? [0, 0])); U.snow.value = w.snow ?? 0; U.wind.value = w.wind ?? 0.12; U.emit.value = w.emit ?? 1.6; U.night.value = w.night ?? 0; U.rim.value.set(w.rim ?? "#000000").multiplyScalar(w.rimPower ?? 0.5);
     this.renderer.toneMappingExposure = w.exposure ?? 1; if (this.cfg.env) { this.scene.environment = this.bakeEnv(w); (this.scene as any).environmentIntensity = w.env ?? 0.75; } else this.scene.environment = null;
-    this.post?.set(w.grade ?? {});
+    const m = w.mist; U.mist.value.set(m?.density ?? 0, m?.thin ?? 1.1, m?.base ?? 0); U.mistC.value.set(m?.color ?? "#000000"); this.post?.set(w.grade ?? {}); toneFor(w.grade ?? {});
   }
   /** Smooth change between two moods (day into dusk into night). Reflections swap at the halfway point. */
   blend(a: World, b: World, k: number) {
@@ -200,6 +219,7 @@ export class Gfx {
     u.cTop.value.copy(m(a.top, b.top)); u.cMid.value.copy(m(a.mid, b.mid)); u.cBot.value.copy(m(a.bot ?? a.mid, b.bot ?? b.mid)); const sc = m(sa.color, sb.color, "#fff3dc"); u.cSun.value.copy(sc); u.cCloud.value.copy(m(a.cloudColor, b.cloudColor)); U.sunDir.value.set(...(sa.dir as [number, number, number])).lerp(new THREE.Vector3(...(sb.dir as [number, number, number])), k).normalize(); u.sunSize.value = n(sa.size, sb.size, 0.0012); u.sunGlow.value = n(sa.glow, sb.glow, 1); if (this.tier !== "low") u.clouds.value = n(a.clouds, b.clouds); u.stars.value = n(a.stars, b.stars); u.aurora.value = n(a.aurora, b.aurora) * (this.tier === "low" ? 0.6 : 1); if (a.hills && b.hills) u.cHill.value.copy(m(a.hills[2], b.hills[2]));
     this.sun.color.copy(sc); this.sun.intensity = n(sa.power, sb.power, 3) * (pbr ? 1 : 0.92); this.hemi.color.copy(m(a.hemi?.sky ?? a.top, b.hemi?.sky ?? b.top)); this.hemi.groundColor.copy(m(a.hemi?.ground ?? a.bot, b.hemi?.ground ?? b.bot, "#555555")); this.hemi.intensity = n(a.hemi?.power, b.hemi?.power, 1) * (pbr ? 0.55 : 1.75);
     const f = this.scene.fog as THREE.Fog | null; if (f) f.color.copy(m(a.fog?.color ?? a.mid, b.fog?.color ?? b.mid)); U.fogSun.value.copy(sc).multiplyScalar(n(a.fog?.sun, b.fog?.sun, 0.25)); U.emit.value = n(a.emit, b.emit, 1.6); U.night.value = n(a.night, b.night); U.rim.value.copy(m(a.rim, b.rim, "#000000")).multiplyScalar(n(a.rimPower, b.rimPower, 0.5));
+    if (a.mist || b.mist) { U.mist.value.x = n(a.mist?.density, b.mist?.density); U.mistC.value.copy(m(a.mist?.color ?? b.mist?.color, b.mist?.color ?? a.mist?.color)); }
     if (this.cfg.env) { const t = this.bakeEnv(k < 0.5 ? a : b); if (this.scene.environment !== t) this.scene.environment = t; (this.scene as any).environmentIntensity = n(a.env, b.env, 0.75); }
   }
   /** Reflections come from the game's own sky, so metal, glass and ice always match the scene. */
