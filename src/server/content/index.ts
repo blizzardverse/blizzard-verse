@@ -68,7 +68,7 @@ function uploaded(c: GameCardDTO, d?: GameDetailDTO): PublicGame {
   return {
     slug: c.slug, title: c.title, line: c.shortDescription, about: d?.description ?? "", how: d?.instructions ?? "", controls: d?.controls ?? [], tips: [], category: shelfOf(c.category?.slug), tags: d?.tags.map((t) => t.slug) ?? [],
     devices: c.devices, orientation: d?.orientation ?? "any", scoring: { enabled: d?.scoring.enabled ?? false, maxScore: 0, maxScorePerSecond: 0, minDurationMs: 0, lowerIsBetter: d?.scoring.lowerIsBetter ?? false, replay: "none" },
-    achievements: d?.achievements ?? [], rewards: [], breaks: false, released: d?.publishedAt?.slice(0, 10) ?? (c.isNew ? new Date().toISOString().slice(0, 10) : "2020-01-01"), version: "1", theme: theme(PLAIN), lockup: lockup(c.title), art: { clip: false, hero: false, live: false },
+    achievements: d?.achievements ?? [], rewards: [], breaks: false, released: d?.publishedAt?.slice(0, 10) ?? (c.isNew ? new Date().toISOString().slice(0, 10) : "2020-01-01"), version: "1", theme: theme(PLAIN), lockup: lockup(c.title), art: { clip: false, hero: false, live: false, focus: 0.5 },
     cover: c.thumbnail, launch: d?.launch ?? null, capabilities: d?.capabilities ?? { restart: false, mute: false, save: false }, aspectRatio: d?.aspectRatio ?? "16:9", seo: d?.seo ?? null, updatedAt: d?.updatedAt ?? new Date(0).toISOString(),
   };
 }

@@ -88,7 +88,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -184,7 +185,116 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "bumper-floe",
+  "title": "Bumper Floe",
+  "line": "Six penguins, six rubber rings, one sheet of ice that keeps shrinking. Be the last one afloat.",
+  "about": "Bumper Floe is a pushing match on ice. Steer Pip's rubber ring, ram the other penguins and send them sliding into the sea before the floe breaks up under you. The edge crumbles all the time, hard hits crack the ice, and gifts drop from the sky: turbo, a giant ring or a shockwave. Every round brings more rivals and less patience.",
+  "how": "Push every rival off the ice and stay on it yourself.\n\n- Drag to steer. Tap, or press Space, to ram. The white ring around Pip is bright when a ram is ready.\n- A ram that connects pushes much harder than a normal bump.\n- Blue, cracked tiles fall within two seconds. Get off them.\n- 100 points for every rival you knock off, more for winning the round.",
+  "controls": [
+   {
+    "input": "Drag / Arrow keys",
+    "action": "Steer"
+   },
+   {
+    "input": "Tap / Space",
+    "action": "Ram"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Stay near the middle and let rivals come to you. One step aside and they slide past.",
+   "Save the ram until someone stands between you and the water.",
+   "The giant ring makes you heavy. Nobody can move you while it lasts, so take the edge."
+  ],
+  "category": "action",
+  "tags": [
+   "arena",
+   "3d",
+   "physics",
+   "penguin",
+   "winter",
+   "party"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 100000,
+   "maxScorePerSecond": 180,
+   "minDurationMs": 2000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "ko-1",
+    "name": "Splash",
+    "description": "Knock a rival into the water."
+   },
+   {
+    "id": "ko-15",
+    "name": "Wrecking Ring",
+    "description": "Knock off 15 rivals in one run."
+   },
+   {
+    "id": "round-1",
+    "name": "Last One Afloat",
+    "description": "Win a round."
+   },
+   {
+    "id": "round-5",
+    "name": "King of the Floe",
+    "description": "Win five rounds in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Climb back onto the ice (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#17407c",
+   "mid": "#3b72aa",
+   "from": "#7fd0ff",
+   "to": "#ff9a8a",
+   "accent": "#ff5f6e",
+   "onAccent": "#141b45",
+   "soft": "#edf8ff"
+  },
+  "lockup": {
+   "em": 3.37,
+   "lines": [
+    {
+     "t": "Bumper",
+     "w": 78
+    },
+    {
+     "t": "Floe",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -275,7 +385,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.6
   }
  },
  {
@@ -387,7 +498,116 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "deep-drill",
+  "title": "Deep Drill",
+  "line": "Dig for the warm core of the planet while the frost creeps down the tunnel behind you.",
+  "about": "In Deep Drill you steer a small drill machine through earth, clay, slate, jade and amethyst while the frost follows you down. Every gem to the side is worth points and costs time. Embers melt the frost back, boulders fall when you dig out the ground below them, and every 32 metres a warm station lets you choose one of three upgrades. How deep can you get before the ice catches you?",
+  "how": "Dig as deep as you can before the frost reaches you.\n\n- Swipe to steer, or use the arrow keys. The drill keeps going in that direction.\n- Collect gems. Rarer gems wait further down.\n- Embers push the frost back up the tunnel.\n- Rock is slow to break, so look for the gap. Boulders can't be drilled, and they fall.\n- At a warm station, choose one upgrade for the rest of the run.",
+  "controls": [
+   {
+    "input": "Swipe / Arrow keys",
+    "action": "Steer the drill"
+   },
+   {
+    "input": "Tap / 1, 2, 3",
+    "action": "Choose an upgrade"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Rock takes four times as long as earth. A detour of two blocks is almost always faster.",
+   "Never stop right under a boulder. Dig past it and let it fall behind you.",
+   "Take the sharper drill first. Speed makes every other upgrade worth more."
+  ],
+  "category": "action",
+  "tags": [
+   "digging",
+   "one-hand",
+   "endless",
+   "3d",
+   "upgrades",
+   "gems"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 500000,
+   "maxScorePerSecond": 1500,
+   "minDurationMs": 3000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "depth-100",
+    "name": "Under the Hill",
+    "description": "Dig 100 metres down."
+   },
+   {
+    "id": "depth-250",
+    "name": "Warm Core",
+    "description": "Dig 250 metres down."
+   },
+   {
+    "id": "fossil-3",
+    "name": "Fossil Hunter",
+    "description": "Find three fossils."
+   },
+   {
+    "id": "rich-2000",
+    "name": "Pockets Full",
+    "description": "Collect gems worth 2,000 in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Thaw out and keep digging (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#3a2440",
+   "mid": "#694548",
+   "from": "#c08358",
+   "to": "#6a93d2",
+   "accent": "#ff8a3d",
+   "onAccent": "#141b45",
+   "soft": "#f6eee8"
+  },
+  "lockup": {
+   "em": 3.368,
+   "lines": [
+    {
+     "t": "Deep",
+     "w": 122.3
+    },
+    {
+     "t": "Drill",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -490,7 +710,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -594,7 +815,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.56
   }
  },
  {
@@ -693,7 +915,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -804,7 +1027,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.6
   }
  },
  {
@@ -935,7 +1159,116 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.6
+  }
+ },
+ {
+  "slug": "gale-climb",
+  "title": "Gale Climb",
+  "line": "Run around a tower in the clouds, jump, and open your umbrella to ride the wind higher.",
+  "about": "Gale Climb is a one-button platformer wrapped around an endless tower. Pip runs by himself; you decide when he jumps and when his umbrella opens. A tailwind carries you over wide gaps, a headwind holds you back, and an updraft lifts you a whole floor. Climb through morning, storm, northern lights and golden hour, collect coins for new umbrellas, and see how high the wind will take you.",
+  "how": "Climb as high as you can.\n\n- Tap to jump. Hold to open the umbrella and glide. On a keyboard, use Space.\n- Watch the streaks in the air. They show which way the wind blows.\n- Over a spinning fan the wind blows up. Keep the umbrella open and you rise.\n- Cracked slabs fall soon after you land. Storm clouds flip the umbrella inside out.",
+  "controls": [
+   {
+    "input": "Tap / Space",
+    "action": "Jump"
+   },
+   {
+    "input": "Hold / Hold Space",
+    "action": "Open the umbrella"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Let go of the button just before the next island. The umbrella makes you float past it.",
+   "In a headwind, jump late and keep the umbrella shut until you are over the gap.",
+   "On an updraft, a small jump is enough. Open up as soon as you stop rising."
+  ],
+  "category": "arcade",
+  "tags": [
+   "one-button",
+   "platformer",
+   "endless",
+   "3d",
+   "penguin",
+   "skill"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 20000,
+   "maxScorePerSecond": 12,
+   "minDurationMs": 2000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "height-100",
+    "name": "Above the Clouds",
+    "description": "Climb 100 metres."
+   },
+   {
+    "id": "height-250",
+    "name": "Once Around the Sky",
+    "description": "Climb 250 metres."
+   },
+   {
+    "id": "glide-6",
+    "name": "Long Way Down",
+    "description": "Glide for six seconds without landing."
+   },
+   {
+    "id": "bounce-25",
+    "name": "Mushroom Season",
+    "description": "Bounce 25 times in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Float back up (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#174b78",
+   "mid": "#2e759c",
+   "from": "#58c4e0",
+   "to": "#ffc98a",
+   "accent": "#ff6a4d",
+   "onAccent": "#141b45",
+   "soft": "#e8f7fb"
+  },
+  "lockup": {
+   "em": 3.608,
+   "lines": [
+    {
+     "t": "Gale",
+     "w": 150
+    },
+    {
+     "t": "Climb",
+     "w": 121.7
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.76
   }
  },
  {
@@ -1037,7 +1370,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -1129,7 +1463,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -1225,7 +1560,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -1322,7 +1658,8 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
   }
  },
  {
@@ -1420,7 +1757,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.62
   }
  },
  {
@@ -1526,7 +1864,8 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
   }
  },
  {
@@ -1643,7 +1982,8 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
   }
  },
  {
@@ -1749,7 +2089,8 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
   }
  },
  {
@@ -1836,7 +2177,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.6
   }
  },
  {
@@ -1933,7 +2275,125 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "orbit-golf",
+  "title": "Orbit Golf",
+  "line": "Mini golf across tiny planets. Each one pulls the ball, so the straight line is never the way in.",
+  "about": "Orbit Golf puts every hole in space. Pull back, let go, and let the gravity of small round worlds bend your putt around the back. Icy planets keep the ball rolling, sandy ones stop it dead, suns melt it and wormholes spit it out somewhere better. The course never ends, and every hole is checked by the computer before you see it, so there is always a way in.",
+  "how": "Sink the ball in as few shots as you can.\n\n- Pull back anywhere on the screen, then let go. The dots show the first part of the flight.\n- Every shot over par costs a spare ball. A birdie or a hole in one gives one back.\n- Leaving the course or touching a sun also costs a ball.\n- Pick up gold crystals on the way for extra points.",
+  "controls": [
+   {
+    "input": "Drag / Mouse",
+    "action": "Pull back to aim, let go to putt"
+   },
+   {
+    "input": "Arrow keys",
+    "action": "Aim and power"
+   },
+   {
+    "input": "Space",
+    "action": "Putt"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Big planets pull harder. A gentle putt past one swings right around to the far side.",
+   "Aim a little beyond the cup. A slow ball near the ring rolls in by itself.",
+   "On ice the ball keeps rolling, so use half the power you think you need."
+  ],
+  "category": "sports",
+  "tags": [
+   "golf",
+   "3d",
+   "physics",
+   "space",
+   "aim",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 200000,
+   "maxScorePerSecond": 260,
+   "minDurationMs": 3000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "ace",
+    "name": "Hole in One",
+    "description": "Sink a ball with a single shot."
+   },
+   {
+    "id": "ace-5",
+    "name": "Star Player",
+    "description": "Make five holes in one in one run."
+   },
+   {
+    "id": "nine",
+    "name": "Front Nine",
+    "description": "Finish nine holes in one run."
+   },
+   {
+    "id": "eighteen",
+    "name": "Full Round",
+    "description": "Finish 18 holes in one run."
+   },
+   {
+    "id": "warp",
+    "name": "Shortcut",
+    "description": "Putt through a wormhole."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Get two more balls (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#141a52",
+   "mid": "#2d3a89",
+   "from": "#5c74f0",
+   "to": "#ff8ac0",
+   "accent": "#6dffb8",
+   "onAccent": "#141b45",
+   "soft": "#e8ecfd"
+  },
+  "lockup": {
+   "em": 3.349,
+   "lines": [
+    {
+     "t": "Orbit",
+     "w": 115.3
+    },
+    {
+     "t": "Golf",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -2042,7 +2502,111 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "penguin-parade",
+  "title": "Penguin Parade",
+  "line": "Lead a growing crowd of penguins home. Spread out to find more, huddle when the wind bites.",
+  "about": "Penguin Parade is a crowd runner with a twist: your penguins have two shapes. Spread out, they pick up every stray on the way and run fast, but the wind freezes the ones on the outside. Huddled together they are slow, warm and narrow enough for a bridge. Pick the better gate, dodge ice and rolling snowballs, and bring as many as you can to the igloo at the end of each stage.",
+  "how": "Bring the biggest crowd you can to the igloo.\n\n- Drag left and right to lead. Let go to huddle. On a keyboard, use the arrow keys and hold Space.\n- Run through the gate with the better number.\n- Huddle in the wind and on narrow bridges, or the outer penguins are lost.\n- Every penguin that gets home is worth 10 points, and each stage adds a bonus.",
+  "controls": [
+   {
+    "input": "Drag / Arrow keys",
+    "action": "Lead the crowd"
+   },
+   {
+    "input": "Let go / Hold Space",
+    "action": "Huddle"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Do the sum before the gate. Plus 20 beats times 2 until you have more than 20 penguins.",
+   "Huddle a moment before the wind starts. The crowd needs half a second to close up.",
+   "A big crowd is wide. On a bridge, steer for the middle first and huddle second."
+  ],
+  "category": "runners",
+  "tags": [
+   "crowd",
+   "endless-runner",
+   "3d",
+   "penguin",
+   "winter",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 500000,
+   "maxScorePerSecond": 1200,
+   "minDurationMs": 4000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "home-1",
+    "name": "Home for Dinner",
+    "description": "Bring a crowd to the igloo."
+   },
+   {
+    "id": "home-100",
+    "name": "Full House",
+    "description": "Bring 100 penguins home in one stage."
+   },
+   {
+    "id": "stage-5",
+    "name": "Long Winter",
+    "description": "Finish five stages in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Call 20 penguins back (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#1c4c8c",
+   "mid": "#3e77b4",
+   "from": "#7cc8ff",
+   "to": "#ffb8a0",
+   "accent": "#ff8f3f",
+   "onAccent": "#141b45",
+   "soft": "#edf7ff"
+  },
+  "lockup": {
+   "em": 6.155,
+   "lines": [
+    {
+     "t": "Penguin",
+     "w": 141
+    },
+    {
+     "t": "Parade",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -2138,7 +2702,8 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.63
   }
  },
  {
@@ -2239,7 +2804,120 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "shunt-yard",
+  "title": "Shunt Yard",
+  "line": "A sorting puzzle on rails. Shunt wagons between sidings until every train carries one kind of load.",
+  "about": "Shunt Yard turns a sorting puzzle into a small railway. Tap a siding to pick up its front wagons and tap another to push them in. Four wagons with the same load make a train, and it leaves the yard at once, which frees the siding. Later yards add more loads and wagons buried in snow, whose load you only see when they reach the front.",
+  "how": "Send every wagon away in a train of four with the same load.\n\n- Tap a siding to pick its front wagons, then tap where they should go.\n- Wagons can go to an empty siding, or behind wagons with the same load.\n- Every yard gives you a limited number of moves. Moves you have left over score points.\n- You can undo three times in each yard, but not after a train has left.",
+  "controls": [
+   {
+    "input": "Tap / Click",
+    "action": "Pick a siding, then a target"
+   },
+   {
+    "input": "1 to 8",
+    "action": "The same with numbers"
+   },
+   {
+    "input": "Z",
+    "action": "Undo"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Empty a siding as early as you can. An empty track is worth more than one tidy pair.",
+   "Trains that leave one after another score more each time, up to five times as much.",
+   "Dig towards snow-covered wagons while you still have a free siding for the surprise."
+  ],
+  "category": "puzzle",
+  "tags": [
+   "sorting",
+   "trains",
+   "3d",
+   "logic",
+   "relaxing",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 200000,
+   "maxScorePerSecond": 220,
+   "minDurationMs": 4000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "train-1",
+    "name": "All Aboard",
+    "description": "Send off your first full train."
+   },
+   {
+    "id": "yard-5",
+    "name": "Yard Master",
+    "description": "Clear five yards in one run."
+   },
+   {
+    "id": "yard-12",
+    "name": "Night Shift",
+    "description": "Clear 12 yards in one run."
+   },
+   {
+    "id": "train-40",
+    "name": "Timetable",
+    "description": "Send off 40 trains in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Get eight more moves (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#2c2560",
+   "mid": "#4d4792",
+   "from": "#8a86f0",
+   "to": "#ff9f8a",
+   "accent": "#ffc531",
+   "onAccent": "#141b45",
+   "soft": "#efeefd"
+  },
+  "lockup": {
+   "em": 4.207,
+   "lines": [
+    {
+     "t": "Shunt",
+     "w": 128.5
+    },
+    {
+     "t": "Yard",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  },
  {
@@ -2335,7 +3013,8 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
   }
  },
  {
@@ -2427,7 +3106,116 @@
   "art": {
    "clip": true,
    "hero": false,
-   "live": false
+   "live": false,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "star-swing",
+  "title": "Star Swing",
+  "line": "Hang from a star, let go, and catch the next one. Every star you touch draws a constellation.",
+  "about": "Star Swing is a one-button flight across the night sky. Hold to throw a rope of light around the nearest star, swing, and let go at the right moment to sail on to the next. Seven stars in a row draw a constellation behind you. Watch out for blue stars that burn away in your hands and for thunder clouds.",
+  "how": "Cross as much of the sky as you can without falling into the clouds.\n\n- Hold to hang from the star with the ring around it.\n- Let go while you swing forwards and upwards. A clean release scores extra and starts a chain.\n- Blue stars burn out after a moment. Pink stars drift. Violet stars throw you forwards.\n- Seven new stars complete a constellation for 150 points.",
+  "controls": [
+   {
+    "input": "Hold / Space",
+    "action": "Hang from the nearest star"
+   },
+   {
+    "input": "Let go",
+    "action": "Fly"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Let go when Pip is level with your eyes on the way up. Too early and you fly flat, too late and you go straight up.",
+   "Falling is speed. Wait a moment before you grab, and the next swing carries you further.",
+   "On a blue star, take one swing and leave. It will not hold a second one."
+  ],
+  "category": "arcade",
+  "tags": [
+   "one-button",
+   "3d",
+   "swinging",
+   "space",
+   "relaxing",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 200000,
+   "maxScorePerSecond": 220,
+   "minDurationMs": 2000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "sky-1",
+    "name": "First Constellation",
+    "description": "Hang from seven new stars in one run."
+   },
+   {
+    "id": "sky-5",
+    "name": "Map Maker",
+    "description": "Complete five constellations in one run."
+   },
+   {
+    "id": "perfect-25",
+    "name": "Clean Hands",
+    "description": "Make 25 perfect releases in one run."
+   },
+   {
+    "id": "far-1k",
+    "name": "Across the Sky",
+    "description": "Fly 1,000 metres in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Catch one more star (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#101a4e",
+   "mid": "#2c3b87",
+   "from": "#5f78f0",
+   "to": "#ffb0c8",
+   "accent": "#ffd04a",
+   "onAccent": "#141b45",
+   "soft": "#e9ecfd"
+  },
+  "lockup": {
+   "em": 3.94,
+   "lines": [
+    {
+     "t": "Star",
+     "w": 150
+    },
+    {
+     "t": "Swing",
+     "w": 118.6
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.73
   }
  },
  {
@@ -2528,7 +3316,121 @@
   "art": {
    "clip": true,
    "hero": true,
-   "live": true
+   "live": true,
+   "focus": 0.66
+  }
+ },
+ {
+  "slug": "wobble-haul",
+  "title": "Wobble Haul",
+  "line": "Drive a tower of cakes, cheese and parcels over the hills without losing the top one. Or all of them.",
+  "about": "Wobble Haul is a delivery run with a load that has other plans. The parcels stand in one tall, springy tower on the back of Pip's truck, and every bump, brake and hilltop makes it sway. Reach the next village before the clock runs out, get paid for each parcel that is still on board, and pick up a taller tower for the next road. Meadow, autumn hills, snow and night, in that order.",
+  "how": "Bring as many parcels as you can to the next village.\n\n- Hold right to drive, hold left to brake. On a phone, use the two buttons.\n- The tower leans back when you speed up and forward when you brake.\n- Every village pays more per parcel than the last one, adds time and loads a taller tower.\n- The run ends when the tower is gone, the clock is at zero or the truck is on its roof.",
+  "controls": [
+   {
+    "input": "Right / D",
+    "action": "Drive"
+   },
+   {
+    "input": "Left / A",
+    "action": "Brake, then reverse"
+   },
+   {
+    "input": "Esc",
+    "action": "Pause"
+   }
+  ],
+  "tips": [
+   "Lift off before a hilltop, not on it. The tower settles while the truck rolls over.",
+   "If the tower sways, wait. Hitting the pedal in the same rhythm makes it worse.",
+   "Speed is fine on a smooth climb. Save the brakes for bumps you can see coming."
+  ],
+  "category": "racing",
+  "tags": [
+   "driving",
+   "physics",
+   "3d",
+   "balance",
+   "truck",
+   "one-hand"
+  ],
+  "devices": [
+   "desktop",
+   "tablet",
+   "mobile"
+  ],
+  "orientation": "any",
+  "scoring": {
+   "enabled": true,
+   "maxScore": 200000,
+   "maxScorePerSecond": 260,
+   "minDurationMs": 3000,
+   "lowerIsBetter": false,
+   "replay": "none"
+  },
+  "achievements": [
+   {
+    "id": "deliver-1",
+    "name": "Signed For",
+    "description": "Reach the first village with parcels on board."
+   },
+   {
+    "id": "deliver-9",
+    "name": "Steady Hands",
+    "description": "Deliver nine parcels at one village."
+   },
+   {
+    "id": "legs-6",
+    "name": "Long Round",
+    "description": "Reach six villages in one run."
+   },
+   {
+    "id": "air",
+    "name": "Air Mail",
+    "description": "Land a long jump with four parcels still on board."
+   },
+   {
+    "id": "far-1k",
+    "name": "Rural Route",
+    "description": "Drive 1,000 metres in one run."
+   }
+  ],
+  "rewards": [
+   {
+    "name": "continue",
+    "label": "Load five new parcels (once per run)"
+   }
+  ],
+  "breaks": true,
+  "released": "2026-12-23",
+  "version": "1.0.0",
+  "theme": {
+   "deep": "#1d4a86",
+   "mid": "#3e75ad",
+   "from": "#7cc4f5",
+   "to": "#ffd08a",
+   "accent": "#ff6b4a",
+   "onAccent": "#141b45",
+   "soft": "#edf7fe"
+  },
+  "lockup": {
+   "em": 3.576,
+   "lines": [
+    {
+     "t": "Wobble",
+     "w": 88.5
+    },
+    {
+     "t": "Haul",
+     "w": 150
+    }
+   ]
+  },
+  "art": {
+   "clip": true,
+   "hero": false,
+   "live": false,
+   "focus": 0.66
   }
  }
 ]

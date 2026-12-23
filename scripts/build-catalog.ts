@@ -10,6 +10,8 @@ import { lockup, theme } from "../src/content/lockup";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "games/src");
 const art = path.join(root, "public/art");
+/** Where the character stands in the wide picture (0 = left edge, 1 = right edge). Narrow screens crop around it. */
+const FOCUS: Record<string, number> = { "gale-climb": 0.76, "star-swing": 0.73, "planet-merge": 0.63, "neon-descent": 0.6, "frost-2048": 0.56, "frostbite-sweeper": 0.6, "ice-serpent": 0.62, "frostline-defense": 0.6, "carrom-king": 0.6 };
 const has = (slug: string, file: string) => existsSync(path.join(art, slug, file));
 
 export function catalog(): unknown[] {
@@ -21,7 +23,7 @@ export function catalog(): unknown[] {
       return {
         slug: m.slug, title: m.title, line: m.shortDescription, about: m.description, how: m.instructions, controls: m.controls, tips: m.tips ?? [], category: m.category, tags: m.tags,
         devices: m.devices, orientation: m.orientation, scoring: m.scoring, achievements: m.achievements, rewards: m.ads?.rewarded ?? [], breaks: m.ads?.interstitial === true,
-        released: m.released, version: m.version, theme: theme(m.palette), lockup: lockup(m.title), art: { clip: has(d, "clip.mp4"), hero: has(d, "hero.avif") && has(d, "hero-cut.avif"), live: has(d, "hero.mp4") },
+        released: m.released, version: m.version, theme: theme(m.palette), lockup: lockup(m.title), art: { clip: has(d, "clip.mp4"), hero: has(d, "hero.avif") && has(d, "hero-cut.avif"), live: has(d, "hero.mp4"), focus: FOCUS[d] ?? 0.66 },
       };
     });
 }

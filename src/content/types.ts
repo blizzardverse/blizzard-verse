@@ -23,6 +23,8 @@ export interface GameArt {
   hero: boolean;
   /** Moving hero (colour and cut-out packed in one video). */
   live: boolean;
+  /** Where the character stands across the wide picture, 0 to 1. Narrow screens crop around it. */
+  focus: number;
 }
 
 export type CategorySlug = "runners" | "puzzle" | "arcade" | "racing" | "sports" | "action";

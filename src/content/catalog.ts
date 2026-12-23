@@ -28,7 +28,7 @@ export const CATEGORIES: readonly Category[] = [
     name: "Puzzles",
     title: "Puzzles",
     intro: "No timer breathing down your neck. Just a board and your next move.",
-    more: "Merge numbers, fit blocks, crack ice, cut gems and stack planets. Your best score is saved in this browser, so you can put a puzzle down and come back to beat it.",
+    more: "Merge numbers, fit blocks, sort trains, crack ice, cut gems and stack planets. Your best score is saved in this browser, so you can put a puzzle down and come back to beat it.",
   },
   {
     slug: "arcade",
@@ -42,13 +42,13 @@ export const CATEGORIES: readonly Category[] = [
     name: "Racing",
     title: "Racing games",
     intro: "Fast cars, tight gaps, no licence needed.",
-    more: "Slide a rally car down a frozen pass or thread a supercar through evening traffic. Near misses score higher than playing it safe.",
+    more: "Slide a rally car down a frozen pass, thread a supercar through evening traffic, or bring a wobbling tower of parcels home in one piece. Near misses score higher than playing it safe.",
   },
   {
     slug: "sports",
     name: "Sports",
     title: "Sports and table games",
-    intro: "Cricket, basketball and carrom, each boiled down to its best moment.",
+    intro: "Cricket, basketball, carrom and golf in orbit, each boiled down to its best moment.",
     more: "Time the shot, flick the ball, line up the striker. Real physics decide the rest.",
   },
   {
@@ -56,7 +56,7 @@ export const CATEGORIES: readonly Category[] = [
     name: "Action",
     title: "Action games",
     intro: "Something is coming. Be ready before it arrives.",
-    more: "Hold a graveyard with one torch, fly a ship through a wall of bullets, or defend a snowy pass with towers. These are the games with waves, bosses and upgrades.",
+    more: "Hold a graveyard with one torch, fly a ship through a wall of bullets, defend a snowy pass with towers, or outdig the frost. These are the games with waves, bosses and upgrades.",
   },
 ];
 
@@ -69,10 +69,11 @@ export function gamesInCategory(slug: CategorySlug): Game[] {
 }
 
 export const COLLECTIONS: readonly Collection[] = [
-  { slug: "one-thumb", name: "One thumb is enough", intro: "Games you can play standing on a bus with one hand on the rail.", games: ["sky-stack", "helix-plunge", "blade-spin", "hop-crossing", "hoop-heat", "glacier-dash", "metro-dash", "neon-descent"] },
-  { slug: "five-minutes", name: "Five minutes to spare", intro: "Short runs that end on their own, so you can too.", games: ["blade-spin", "hoop-heat", "sixer-smash", "crystal-cascade", "orchard-slash", "helix-plunge", "frostbite-sweeper"] },
-  { slug: "deep-winter", name: "Deep winter", intro: "Snow, ice and one very determined penguin.", games: ["powder-rush", "glacier-dash", "frost-2048", "frost-blocks", "frostbite-sweeper", "ice-serpent", "frostline-defense", "drift-rally", "hop-crossing"] },
-  { slug: "after-dark", name: "After dark", intro: "Turn the lights down first. These worlds glow.", games: ["last-light", "neon-descent", "nova-strike", "planet-merge", "crystal-cascade", "turbo-traffic"] },
+  { slug: "only-here", name: "Only here", intro: "Ideas we made up ourselves. You will not find these anywhere else.", games: ["gale-climb", "deep-drill", "penguin-parade", "orbit-golf", "wobble-haul", "star-swing", "bumper-floe", "shunt-yard"] },
+  { slug: "one-thumb", name: "One thumb is enough", intro: "Games you can play standing on a bus with one hand on the rail.", games: ["gale-climb", "star-swing", "sky-stack", "helix-plunge", "blade-spin", "hop-crossing", "hoop-heat", "penguin-parade", "glacier-dash", "metro-dash", "neon-descent"] },
+  { slug: "five-minutes", name: "Five minutes to spare", intro: "Short runs that end on their own, so you can too.", games: ["bumper-floe", "blade-spin", "hoop-heat", "deep-drill", "sixer-smash", "crystal-cascade", "orchard-slash", "helix-plunge", "frostbite-sweeper"] },
+  { slug: "deep-winter", name: "Deep winter", intro: "Snow, ice and one very determined penguin.", games: ["penguin-parade", "powder-rush", "bumper-floe", "glacier-dash", "frost-2048", "frost-blocks", "frostbite-sweeper", "ice-serpent", "frostline-defense", "drift-rally", "hop-crossing"] },
+  { slug: "after-dark", name: "After dark", intro: "Turn the lights down first. These worlds glow.", games: ["last-light", "star-swing", "neon-descent", "nova-strike", "orbit-golf", "planet-merge", "crystal-cascade", "turbo-traffic"] },
 ];
 
 export function collectionBySlug(slug: string): Collection | null {
@@ -106,7 +107,7 @@ export function relatedGames(game: Game, limit = 6): Game[] {
 
 /** Games that suit the front page shelf first: a mix of categories instead of the alphabet. */
 export function shelfOrder(): Game[] {
-  const lead = ["metro-dash", "frost-2048", "last-light", "sky-stack", "carrom-king", "idol-escape", "planet-merge", "turbo-traffic", "hop-crossing", "crystal-cascade", "sixer-smash", "powder-rush", "orchard-slash", "nova-strike", "bubble-frenzy", "glacier-dash", "drift-rally", "blade-spin"];
+  const lead = ["gale-climb", "metro-dash", "frost-2048", "last-light", "penguin-parade", "wobble-haul", "sky-stack", "carrom-king", "idol-escape", "deep-drill", "planet-merge", "turbo-traffic", "orbit-golf", "hop-crossing", "crystal-cascade", "bumper-floe", "sixer-smash", "shunt-yard", "powder-rush", "star-swing", "orchard-slash", "nova-strike", "bubble-frenzy", "glacier-dash", "drift-rally", "blade-spin"];
   const first = gamesBySlugs(lead);
   const used = new Set(first.map((g) => g.slug));
   return [...first, ...newestGames().filter((g) => !used.has(g.slug))];
@@ -117,6 +118,7 @@ const ALIASES: Record<string, string> = {
   "metro-dash": "subway train runner", "idol-escape": "temple ruins run", "frost-2048": "numbers twos", "ice-serpent": "snake worm", "frost-blocks": "wood block falling blocks", "crystal-cascade": "candy jewels gems",
   "frostbite-sweeper": "mines bombs", "hop-crossing": "road chicken frog traffic", "orchard-slash": "fruit cut slice", "planet-merge": "watermelon drop", "bubble-frenzy": "bubble shooter pop", "helix-plunge": "helix jump bounce",
   "neon-descent": "slope ball", "sixer-smash": "cricket bat", "carrom-king": "board striker", "blade-spin": "knife throw", "hoop-heat": "basketball dunk", "turbo-traffic": "car driving highway", "drift-rally": "car driving snow", "last-light": "zombie shooting gun", "nova-strike": "space shooter ship", "frostline-defense": "td tower", "sky-stack": "tower building",
+  "star-swing": "rope swing hook space", "orbit-golf": "mini golf planets gravity space", "bumper-floe": "sumo knockout battle push ice", "shunt-yard": "train sorting railway wagons sort", "wobble-haul": "truck cargo delivery balance hill driving", "penguin-parade": "crowd count master runner gates", "gale-climb": "platformer jump obby umbrella tower climb", "deep-drill": "digging mining miner dig",
 };
 
 export const SEARCH_INDEX: readonly SearchEntry[] = GAMES.map((g) => ({

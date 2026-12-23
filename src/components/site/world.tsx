@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Game } from "@/content/types";
 import { drawCut } from "./live-cut";
 import { Lockup } from "./lockup";
@@ -40,7 +40,7 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
     </picture>
   );
   return (
-    <div className="world" data-live={live} data-flat={!hero}>
+    <div className="world" data-live={live} data-flat={!hero} style={hero ? undefined : ({ "--fx": game.cover ? 0.5 : game.art.focus } as CSSProperties)}>
       <div className="world-far"><div className="cover" data-morph={morph ? "" : undefined}>{layer("")}{hero ? <video ref={video} muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" /> : null}</div></div>
       <div className="world-shade" />
       <div className="wrap world-title"><Lockup data={game.lockup} as={heading} /></div>
