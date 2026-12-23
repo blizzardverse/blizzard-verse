@@ -81,6 +81,9 @@ const phase = (f: Frame) => f.evaluate(() => (window as unknown as GameWindow)._
 const finish = (f: Frame, score = 40) => f.evaluate((v) => { const t = (window as unknown as { __BV_TEST__: { game: { score: number; end(o: object): void } } }).__BV_TEST__; t.game.score = v; t.game.end({ delay: 0.01 }); }, score);
 
 test.describe("player page messages", () => {
+  // These are about messages, not pictures: a small frame keeps machines that draw in software quick.
+  test.use({ viewport: { width: 640, height: 400 } });
+
   test("autostart, pause, resume and restart", async ({ page }) => {
     const errors = watch(page), f = await embed(page, "gale-climb", "&autostart=1");
     await expect.poll(() => phase(f)).toBe("play");
@@ -131,6 +134,7 @@ test.describe("player page messages", () => {
     const f = await embed(page, "last-light", "&autostart=1&ads=reward:continue,reward:extra-life&adsim=dismissed");
     await expect.poll(() => phase(f)).toBe("play");
     await finish(f);
+    await expect.poll(() => phase(f)).toBe("over");
     const offer = f.locator(".over .btn.ad");
     if (await offer.count()) { await offer.click(); await page.waitForTimeout(900); }
     expect(await phase(f)).toBe("over");

@@ -15,7 +15,7 @@
 # No HEALTHCHECK (distroless has no shell/curl): use the K8s probes on /api/health.
 
 # ---------------------------------------------------------------------------- deps
-FROM node:22-bookworm-slim AS deps
+FROM node:22-trixie-slim AS deps
 ENV PNPM_HOME=/pnpm CI=true NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /app
@@ -24,7 +24,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && pnpm install --frozen-lockfile
 
 # ---------------------------------------------------------------------------- build
-FROM node:22-bookworm-slim AS build
+FROM node:22-trixie-slim AS build
 ENV PNPM_HOME=/pnpm CI=true NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 RUN corepack enable
 WORKDIR /app
@@ -49,7 +49,8 @@ ENTRYPOINT ["pnpm"]
 CMD ["db:init"]
 
 # ---------------------------------------------------------------------------- runtime
-FROM gcr.io/distroless/nodejs22-debian12:nonroot AS runtime
+# Debian 13: Google no longer updates the Debian 12 images, so their OpenSSL and glibc stay unpatched.
+FROM gcr.io/distroless/nodejs22-debian13:nonroot AS runtime
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="blizzardverse" \
       org.opencontainers.image.description="BlizzardVerse browser game portal (Next.js standalone)" \

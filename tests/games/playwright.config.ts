@@ -23,8 +23,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 3 : 2,
-  timeout: 120_000,
-  expect: { timeout: 15_000 },
+  // GitHub's machines have no graphics card and draw a few frames a second.
+  timeout: process.env.CI ? 240_000 : 120_000,
+  expect: { timeout: process.env.CI ? 45_000 : 15_000 },
   reporter: [["list"]],
   use: {
     ...devices["Desktop Chrome"],

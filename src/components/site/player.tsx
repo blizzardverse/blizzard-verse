@@ -18,7 +18,7 @@ import { SCORED } from "./board";
 import { World } from "./world";
 
 export type PlayerGame = Pick<PublicGame, "slug" | "title" | "theme" | "lockup" | "art" | "cover" | "launch" | "capabilities" | "achievements" | "aspectRatio" | "category"> & { scored: boolean; lowerIsBetter: boolean };
-type Phase = "poster" | "loading" | "playing" | "failed";
+type Phase = "poster" | "loading" | "playing" | "failed" | "no3d";
 
 const LOAD_TIMEOUT_MS = 30_000;
 /** Uploaded games run in an opaque sandbox: no access to this page, its cookies or its storage. */
@@ -39,6 +39,15 @@ export function sandboxFor(kind: "built-in" | "package" | "embed" | "hosted", ur
   if (kind === "package") return SANDBOX_PACKAGE;
   try { if (new URL(url).origin !== page) return `${SANDBOX_PACKAGE} allow-same-origin`; } catch { /* keep the strict sandbox */ }
   return SANDBOX_PACKAGE;
+}
+
+/** Built-in games draw with WebGL 2. Asking first gives a useful answer at once, not a time-out. */
+function draws3D(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
+  } catch { return false; }
 }
 
 const small = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
@@ -79,6 +88,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
 
   const start = useCallback(() => {
     if (!launch) return;
+    if (launch.kind === "built-in" && !draws3D()) { setPhase("no3d"); return; }
     setPhase("loading");
     recordRecent({ id: game.slug, slug: game.slug }, keepDays);
     if (small()) {
@@ -231,6 +241,12 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
           <div className="player-fail" role="alert">
             <p>{game.title} is taking too long to load. Check your connection, then try again.</p>
             <button type="button" className="btn" onClick={() => { setAttempt((a) => a + 1); setPhase("loading"); }}><Ico name="again" /> Try again</button>
+          </div>
+        ) : null}
+        {phase === "no3d" ? (
+          <div className="player-fail" role="alert">
+            <p>{game.title} needs 3D graphics, and this browser has them switched off. Turn on graphics acceleration in the browser’s settings, or open this page in another browser.</p>
+            <button type="button" className="btn" onClick={start}><Ico name="again" /> Try again</button>
           </div>
         ) : null}
         {ads.prompt ? <RewardAsk prompt={ads.prompt} /> : null}

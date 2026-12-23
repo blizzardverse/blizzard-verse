@@ -20,6 +20,19 @@ test.describe("games through the player", () => {
     });
   }
 
+  test("a browser without 3D graphics is told so at once", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+      } as typeof real;
+    });
+    await page.goto("/games/metro-dash");
+    await page.getByRole("button", { name: /^Play/ }).first().click();
+    await expect(page.locator(".player").getByRole("alert")).toContainText("this browser has them switched off");
+    await expect(page.locator(".player iframe")).toHaveCount(0);
+  });
+
   test("Frost 2048: a finished game comes back verified and is on the board", async ({ page }) => {
     test.setTimeout(300_000);
     const session = page.waitForResponse((r) => r.url().includes("/api/v1/games/frost-2048/score-session") && r.request().method() === "POST", { timeout: 60_000 });
