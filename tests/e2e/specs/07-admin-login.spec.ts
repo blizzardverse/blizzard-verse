@@ -12,7 +12,7 @@ async function signIn(page: Page, email: string, password: string): Promise<void
 
 test.describe("journey 7: admin sign-in", () => {
   test("wrong password and unknown email show the same generic error", async ({ page }) => {
-    const { probe } = readCreds();
+    const probe = readCreds().probes[0]!;
     await page.goto("/admin/login");
     await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
 
@@ -26,7 +26,7 @@ test.describe("journey 7: admin sign-in", () => {
   });
 
   test("API: unknown email and wrong password are indistinguishable", async ({ api }) => {
-    const { probe } = readCreds();
+    const probe = readCreds().probes[1]!;
     const wrong = await api.post("/api/auth/login", { data: { email: probe.email, password: "Wrong-Password-123" } });
     const unknown = await api.post("/api/auth/login", { data: { email: `nobody-${uniqueSuffix()}@example.test`, password: "Wrong-Password-123" } });
     expect(wrong.status()).toBe(401);

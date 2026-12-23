@@ -53,9 +53,10 @@ Other knobs:
 4. Runs `support/create-admins.ts` through `tsx --conditions=react-server`, using the project's own services and argon2id `hashPassword`. It creates these accounts:
    - an **owner**;
    - an **editor** with the role `e2e-editor-no-publish` (no `games.publish`, `users.manage` or `audit.read`);
-   - a **probe** account, used for wrong-password tests;
+   - two **probe** accounts, used for wrong-password tests;
    - two **newcomers** for the first sign-in in journey 7.
-5. Writes the random credentials to `tests/e2e/.auth/creds.json` (gitignored).
+5. Asks the running site to build its pages again (through the cron endpoint): they were first built before this database had any games, so without ratings and leaderboards.
+6. Writes the random credentials to `tests/e2e/.auth/creds.json` (gitignored).
 
 The `setup` project (`auth.setup.ts`) then signs in the owner and the editor through `/api/auth/login`, sets up two-step verification for them (the admin area stays closed without it) and saves their session cookies to `.auth/owner.json` and `.auth/editor.json`.
 

@@ -12,7 +12,9 @@ runs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: "22"
-        cache: pnpm
+        # Without an install there is no pnpm store, and saving a store that is not there fails the job.
+        cache: ${{ inputs.install == 'true' && 'pnpm' || '' }}
+        package-manager-cache: false
     - if: inputs.install == 'true'
       shell: bash
       # --frozen-lockfile: the lockfile is the source of truth; CI fails if package.json drifted.

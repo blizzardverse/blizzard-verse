@@ -5,18 +5,20 @@
  * 2. Drops and recreates the dedicated e2e database (E2E_MONGODB_DB, default
  *    "blizzardverse_e2e"), then runs the project's own scripts against it:
  *    db:init, games:package, seed.
- * 3. Creates an owner, a limited editor (no games.publish), a "probe" account
+ * 3. Creates an owner, a limited editor (no games.publish), the "probe" accounts
  *    used for wrong-password tests and the newcomers of journey 7, via
  *    tests/e2e/support/create-admins.ts (argon2id through src/server/security/password.ts).
  * 4. Writes the generated credentials to tests/e2e/.auth/creds.json (gitignored).
  * 5. Clears rate-limit counters (bv:rl:*) in Redis when the redis driver is used.
+ * 6. Has the running site build its pages again: they were built before this database had
+ *    any games in it, so without ratings and leaderboards.
  */
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
 import Redis from "ioredis";
-import { AUTH_DIR, CREDS_FILE, REPO_ROOT, e2eDbName, e2eServerEnv, loadE2eEnv } from "./support/env";
+import { AUTH_DIR, CREDS_FILE, REPO_ROOT, appUrl, e2eDbName, e2eServerEnv, loadE2eEnv } from "./support/env";
 import type { Creds } from "./support/creds";
 
 function fail(message: string): never {
@@ -109,7 +111,7 @@ export default async function globalSetup(): Promise<void> {
   const creds: Creds = {
     owner: { email: `e2e-owner-${stamp}@example.test`, password: password(), name: "E2E Owner" },
     editor: { email: `e2e-editor-${stamp}@example.test`, password: password(), name: "E2E Editor" },
-    probe: { email: `e2e-probe-${stamp}@example.test`, password: password(), name: "E2E Probe" },
+    probes: [1, 2].map((n) => ({ email: `e2e-probe${n}-${stamp}@example.test`, password: password(), name: `E2E Probe ${n}` })),
     newcomers: [1, 2].map((n) => ({ email: `e2e-newcomer${n}-${stamp}@example.test`, password: password(), name: `E2E Newcomer ${n}` })),
     db,
   };
@@ -119,10 +121,13 @@ export default async function globalSetup(): Promise<void> {
     E2E_ADMIN_ACCOUNTS: JSON.stringify([
       { key: "owner", ...creds.owner, owner: true },
       { key: "editor", ...creds.editor, owner: false },
-      { key: "probe", ...creds.probe, owner: false },
+      ...creds.probes.map((a, i) => ({ key: `probe${i + 1}`, ...a, owner: false })),
       ...creds.newcomers.map((a, i) => ({ key: `newcomer${i + 1}`, ...a, owner: false })),
     ]),
   });
+
+  const refreshed = await fetch(`${appUrl()}/api/cron/publish-scheduled`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+  if (!refreshed.ok) fail(`The site did not refresh its pages (HTTP ${refreshed.status}).${refreshed.status === 401 ? " The server that is already running was started with another CRON_SECRET: stop it and run the tests again." : ""}`);
 
   mkdirSync(AUTH_DIR, { recursive: true });
   writeFileSync(CREDS_FILE, JSON.stringify(creds, null, 2), { mode: 0o600 });

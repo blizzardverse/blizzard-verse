@@ -35,7 +35,7 @@ test.describe("journey 13: rate limits", () => {
     }
     expect(refused).toBeGreaterThanOrEqual(5);
     expect(refused).toBeLessThanOrEqual(20);
-    const { probe } = readCreds();
+    const probe = readCreds().probes[0]!;
     const blocked = await api.post("/api/auth/login", { data: { email: probe.email, password: probe.password } });
     expect([403, 429]).toContain(blocked.status());
     expect(blocked.headers()["set-cookie"]).toBeUndefined();
