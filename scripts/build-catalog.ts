@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "games/src");
 const art = path.join(root, "public/art");
 /** Where the character stands in the wide picture (0 = left edge, 1 = right edge). Narrow screens crop around it. */
-const FOCUS: Record<string, number> = { "gale-climb": 0.76, "star-swing": 0.73, "planet-merge": 0.63, "neon-descent": 0.6, "frost-2048": 0.56, "frostbite-sweeper": 0.6, "ice-serpent": 0.62, "frostline-defense": 0.6, "carrom-king": 0.6 };
+const FOCUS: Record<string, number> = { "gale-climb": 0.76, "cocoa-corner": 0.62, "star-swing": 0.73, "planet-merge": 0.63, "neon-descent": 0.6, "frost-2048": 0.56, "frostbite-sweeper": 0.6, "ice-serpent": 0.62, "frostline-defense": 0.6, "carrom-king": 0.6 };
 const has = (slug: string, file: string) => existsSync(path.join(art, slug, file));
 
 export function catalog(): unknown[] {

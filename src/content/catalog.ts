@@ -72,10 +72,10 @@ export function gamesInCategory(slug: CategorySlug): Game[] {
 }
 
 export const COLLECTIONS: readonly Collection[] = [
-  { slug: "only-here", name: "Only here", intro: "Ideas we made up ourselves. You will not find these anywhere else.", games: ["gale-climb", "deep-drill", "penguin-parade", "orbit-golf", "wobble-haul", "star-swing", "bumper-floe", "shunt-yard"] },
+  { slug: "only-here", name: "Only here", intro: "Ideas we made up ourselves. You will not find these anywhere else.", games: ["cocoa-corner", "gale-climb", "deep-drill", "penguin-parade", "orbit-golf", "wobble-haul", "star-swing", "bumper-floe", "shunt-yard"] },
   { slug: "one-thumb", name: "One thumb is enough", intro: "Games you can play standing on a bus with one hand on the rail.", games: ["gale-climb", "star-swing", "sky-stack", "helix-plunge", "blade-spin", "hop-crossing", "hoop-heat", "penguin-parade", "glacier-dash", "metro-dash", "neon-descent"] },
-  { slug: "five-minutes", name: "Five minutes to spare", intro: "Short runs that end on their own, so you can too.", games: ["bumper-floe", "blade-spin", "hoop-heat", "deep-drill", "sixer-smash", "crystal-cascade", "orchard-slash", "helix-plunge", "frostbite-sweeper"] },
-  { slug: "deep-winter", name: "Deep winter", intro: "Snow, ice and one very determined penguin.", games: ["penguin-parade", "powder-rush", "bumper-floe", "glacier-dash", "frost-2048", "frost-blocks", "frostbite-sweeper", "ice-serpent", "frostline-defense", "drift-rally", "hop-crossing"] },
+  { slug: "five-minutes", name: "Five minutes to spare", intro: "Short runs that end on their own, so you can too.", games: ["cocoa-corner", "bumper-floe", "blade-spin", "hoop-heat", "deep-drill", "sixer-smash", "crystal-cascade", "orchard-slash", "helix-plunge", "frostbite-sweeper"] },
+  { slug: "deep-winter", name: "Deep winter", intro: "Snow, ice and one very determined penguin.", games: ["cocoa-corner", "penguin-parade", "powder-rush", "bumper-floe", "glacier-dash", "frost-2048", "frost-blocks", "frostbite-sweeper", "ice-serpent", "frostline-defense", "drift-rally", "hop-crossing"] },
   { slug: "after-dark", name: "After dark", intro: "Turn the lights down first. These worlds glow.", games: ["last-light", "star-swing", "neon-descent", "nova-strike", "orbit-golf", "planet-merge", "crystal-cascade", "turbo-traffic"] },
 ];
 
@@ -110,7 +110,7 @@ export function relatedGames(game: Game, limit = 6): Game[] {
 
 /** Games that suit the front page shelf first: a mix of categories instead of the alphabet. */
 export function shelfOrder(): Game[] {
-  const lead = ["gale-climb", "metro-dash", "frost-2048", "last-light", "penguin-parade", "wobble-haul", "sky-stack", "carrom-king", "idol-escape", "deep-drill", "planet-merge", "turbo-traffic", "orbit-golf", "hop-crossing", "crystal-cascade", "bumper-floe", "sixer-smash", "shunt-yard", "powder-rush", "star-swing", "orchard-slash", "nova-strike", "bubble-frenzy", "glacier-dash", "drift-rally", "blade-spin"];
+  const lead = ["gale-climb", "metro-dash", "cocoa-corner", "frost-2048", "last-light", "penguin-parade", "wobble-haul", "sky-stack", "carrom-king", "idol-escape", "deep-drill", "planet-merge", "turbo-traffic", "orbit-golf", "hop-crossing", "crystal-cascade", "bumper-floe", "sixer-smash", "shunt-yard", "powder-rush", "star-swing", "orchard-slash", "nova-strike", "bubble-frenzy", "glacier-dash", "drift-rally", "blade-spin"];
   const first = gamesBySlugs(lead);
   const used = new Set(first.map((g) => g.slug));
   return [...first, ...newestGames().filter((g) => !used.has(g.slug))];
@@ -121,7 +121,7 @@ const ALIASES: Record<string, string> = {
   "metro-dash": "subway train runner", "idol-escape": "temple ruins run", "frost-2048": "numbers twos", "ice-serpent": "snake worm", "frost-blocks": "wood block falling blocks", "crystal-cascade": "candy jewels gems",
   "frostbite-sweeper": "mines bombs", "hop-crossing": "road chicken frog traffic", "orchard-slash": "fruit cut slice", "planet-merge": "watermelon drop", "bubble-frenzy": "bubble shooter pop", "helix-plunge": "helix jump bounce",
   "neon-descent": "slope ball", "sixer-smash": "cricket bat", "carrom-king": "board striker", "blade-spin": "knife throw", "hoop-heat": "basketball dunk", "turbo-traffic": "car driving highway", "drift-rally": "car driving snow", "last-light": "zombie shooting gun", "nova-strike": "space shooter ship", "frostline-defense": "td tower", "sky-stack": "tower building",
-  "star-swing": "rope swing hook space", "orbit-golf": "mini golf planets gravity space", "bumper-floe": "sumo knockout battle push ice", "shunt-yard": "train sorting railway wagons sort", "wobble-haul": "truck cargo delivery balance hill driving", "penguin-parade": "crowd count master runner gates", "gale-climb": "platformer jump obby umbrella tower climb", "deep-drill": "digging mining miner dig",
+  "star-swing": "rope swing hook space", "orbit-golf": "mini golf planets gravity space", "bumper-floe": "sumo knockout battle push ice", "shunt-yard": "train sorting railway wagons sort", "wobble-haul": "truck cargo delivery balance hill driving", "penguin-parade": "crowd count master runner gates", "gale-climb": "platformer jump obby umbrella tower climb", "deep-drill": "digging mining miner dig", "cocoa-corner": "cooking restaurant cafe kitchen food serving coffee shop papa curling",
 };
 
 export const SEARCH_INDEX: readonly SearchEntry[] = GAMES.map((g) => ({

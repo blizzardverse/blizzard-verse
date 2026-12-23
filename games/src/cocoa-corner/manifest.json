@@ -1,0 +1,36 @@
+{
+  "slug": "cocoa-corner",
+  "title": "Cocoa Corner",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": ["serving", "cooking", "time-management", "physics", "3d", "winter", "penguin"],
+  "shortDescription": "Fill a cup, slide it down the ice bar and stop it in front of whoever ordered it.",
+  "description": "Cocoa Corner is a hot chocolate stand with a bar made of ice. Pick the right pot, pour to the line, then send the cup down the bar and let the little penguin with the broom carry it the last metre. Every evening the weather changes the ice: fresh snow slows cups down, a thaw makes them fly, and a crosswind pushes them aside. Knock one cup into another and it counts as a trick shot.",
+  "instructions": "Bring every customer the drink in their bubble before they lose patience.\n\n- Hold a pot to pour and let go when the ring turns green. On a keyboard, hold 1, 2, 3 or 4.\n- Pull back anywhere and let go to slide the cup. On a keyboard, hold Space for power and use the left and right arrows to aim.\n- Hold while the cup is sliding to sweep the ice. The cup keeps gliding until you let go.\n- A cup that stops within reach is taken. Three customers who leave thirsty close the stand.",
+  "controls": [
+    { "input": "Hold a pot / 1 2 3 4", "action": "Pour" },
+    { "input": "Pull back / Space", "action": "Slide the cup" },
+    { "input": "Hold / Up arrow", "action": "Sweep the ice" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 500000, "maxScorePerSecond": 600, "minDurationMs": 8000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "trick-shot", "name": "Trick Shot", "description": "Serve a customer by bumping one cup with another." },
+    { "id": "served-50", "name": "Rush Hour", "description": "Serve 50 cups in one run." },
+    { "id": "shift-5", "name": "Closing Time", "description": "Finish five shifts in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Win back two hearts (once per run)" }] },
+  "palette": { "bg": "#4a3a8c", "accent": "#ffb23e", "ink": "#3a1c08", "from": "#8f8be0", "to": "#ffb795" },
+  "released": "2026-12-23",
+  "tips": [
+    "Throw a little short and sweep the rest. It is easier to add distance than to take it away.",
+    "Pour the next cup while the last one is still sliding.",
+    "A cup left on the bar is not lost. The next customer who wants it takes it at once."
+  ]
+}
