@@ -547,6 +547,7 @@ html[data-motion="reduce"] .foot-pip { left: var(--pad, 18px); }
 .lost { display: grid; grid-template-columns: minmax(200px, 380px) minmax(0, 1fr); gap: clamp(20px, 5vw, 90px); align-items: center; }
 .lost h1 { margin: 0; font-size: clamp(2.25rem, 5.4vw, 5rem); }
 .lost p { max-width: 44ch; margin: 18px 0 26px; font-size: 1.1875rem; color: var(--ink-2); }
+.lost .ask-row { justify-content: flex-start; }
 .lost-globe .globe-world { background: linear-gradient(180deg, #a9c8fb, #e8f1ff 62%, #fff 63%); }
 .lost-globe .globe-snow { opacity: 1; animation: globe-swirl 26s linear infinite; }
 @media (max-width: 720px) { .lost { grid-template-columns: 1fr; justify-items: start; } .lost-globe { width: 230px; } }
