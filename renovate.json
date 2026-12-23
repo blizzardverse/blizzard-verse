@@ -14,7 +14,7 @@
   ],
   "timezone": "Asia/Kolkata",
   "prConcurrentLimit": 8,
-  "minimumReleaseAge": "3 days",
+  "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "rangeStrategy": "pin",
   "lockFileMaintenance": {
@@ -64,7 +64,8 @@
         "@types/react",
         "@types/react-dom"
       ],
-      "groupName": "Next.js + React"
+      "groupName": "Next.js + React",
+      "minimumReleaseAge": "7 days"
     },
     {
       "matchDepTypes": [
@@ -74,7 +75,8 @@
         "minor",
         "patch"
       ],
-      "groupName": "dev dependencies (non-major)"
+      "groupName": "dev dependencies (non-major)",
+      "minimumReleaseAge": "7 days"
     },
     {
       "matchDepTypes": [
@@ -83,7 +85,8 @@
       "matchUpdateTypes": [
         "patch"
       ],
-      "groupName": "runtime dependencies (patch)"
+      "groupName": "runtime dependencies (patch)",
+      "minimumReleaseAge": "7 days"
     },
     {
       "matchUpdateTypes": [

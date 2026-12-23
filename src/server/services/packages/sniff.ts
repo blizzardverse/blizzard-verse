@@ -28,30 +28,30 @@ export const isWoff2 = (b: Uint8Array) => ascii(b, 0, "wOF2");
 export const isTtf = (b: Uint8Array) => startsWith(b, [0x00, 0x01, 0x00, 0x00]) || ascii(b, 0, "true") || ascii(b, 0, "OTTO");
 export const isIco = (b: Uint8Array) => startsWith(b, [0x00, 0x00, 0x01, 0x00]) || isPng(b);
 
-const BINARY_CHECKS: Record<string, (b: Uint8Array) => boolean> = {
-  png: isPng,
-  jpg: isJpeg,
-  jpeg: isJpeg,
-  gif: isGif,
-  webp: isWebp,
-  wasm: isWasm,
-  mp3: isMp3,
-  ogg: isOgg,
-  wav: isWav,
-  m4a: isMp4Audio,
-  woff: isWoff,
-  woff2: isWoff2,
-  ttf: isTtf,
-  ico: isIco,
-};
+const BINARY_CHECKS: ReadonlyMap<string, (b: Uint8Array) => boolean> = new Map([
+  ["png", isPng],
+  ["jpg", isJpeg],
+  ["jpeg", isJpeg],
+  ["gif", isGif],
+  ["webp", isWebp],
+  ["wasm", isWasm],
+  ["mp3", isMp3],
+  ["ogg", isOgg],
+  ["wav", isWav],
+  ["m4a", isMp4Audio],
+  ["woff", isWoff],
+  ["woff2", isWoff2],
+  ["ttf", isTtf],
+  ["ico", isIco],
+]);
 
 export const TEXT_EXTENSIONS = new Set(["html", "js", "mjs", "css", "json", "svg", "txt", "xml", "map"]);
 
-export const PACKAGE_EXTENSIONS = new Set([...TEXT_EXTENSIONS, ...Object.keys(BINARY_CHECKS)]);
+export const PACKAGE_EXTENSIONS = new Set([...TEXT_EXTENSIONS, ...BINARY_CHECKS.keys()]);
 
 /** Returns null when OK, otherwise a short reason. */
 export function sniffMismatch(ext: string, bytes: Uint8Array): string | null {
-  const check = BINARY_CHECKS[ext];
+  const check = BINARY_CHECKS.get(ext);
   if (check) return check(bytes) ? null : `content does not look like a .${ext} file`;
   if (TEXT_EXTENSIONS.has(ext)) {
     if (bytes.includes(0)) return "text file contains binary data";

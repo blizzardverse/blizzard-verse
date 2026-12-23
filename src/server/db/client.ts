@@ -127,7 +127,11 @@ function isAwsCredentials(v: unknown): v is AWSCredentials {
 }
 
 function xmlValue(xml: string, tag: string): string | undefined {
-  return new RegExp(`<${tag}>([^<]+)</${tag}>`).exec(xml)?.[1];
+  const open = `<${tag}>`;
+  const from = xml.indexOf(open);
+  const to = from < 0 ? -1 : xml.indexOf(`</${tag}>`, from);
+  const value = to < 0 ? "" : xml.slice(from + open.length, to);
+  return value && !value.includes("<") ? value : undefined;
 }
 
 /** STS AssumeRoleWithWebIdentity is an unsigned call (the web identity token is the credential). */

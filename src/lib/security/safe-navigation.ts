@@ -142,8 +142,9 @@ export function safeNavigate(url: unknown, opts: NavigateOptions = {}): boolean 
     return true;
   }
   if (typeof window === "undefined") return false;
-  if (opts.replace) window.location.replace(c.href);
-  else window.location.assign(c.href);
+  // `c` passed the allowlist at the top of this function: same-origin paths and approved hosts only.
+  if (opts.replace) window.location.replace(c.href); // nosemgrep: js-open-redirect-from-function
+  else window.location.assign(c.href); // nosemgrep: js-open-redirect-from-function
   return true;
 }
 

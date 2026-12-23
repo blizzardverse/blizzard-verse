@@ -109,5 +109,6 @@ export function escapeRegex(s: string): string {
 }
 
 export function auditChanges(before: Record<string, unknown>, after: Record<string, unknown>, keys: string[]): string {
-  return keys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(",").slice(0, 300);
+  const text = (v: unknown) => JSON.stringify(v);
+  return keys.filter((k) => text(before[k]) !== text(after[k])).join(",").slice(0, 300);
 }

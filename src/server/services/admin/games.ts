@@ -488,7 +488,7 @@ export async function previewLaunch(ctx: AdminActor, id: string): Promise<{ game
 /** Live slug availability for editors (games, categories, tags, collections, pages). */
 export async function slugAvailable(ctx: AdminActor, rawQuery: unknown): Promise<{ available: boolean; valid: boolean }> {
   const q = slugCheckQuerySchema.parse(rawQuery);
-  const valid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(q.slug) && q.slug.length <= 80;
+  const valid = q.slug.length <= 80 && q.slug.split("-").every((part) => /^[a-z0-9]+$/.test(part));
   if (!valid) return { available: false, valid };
   const exclude = q.excludeId ? oid(q.excludeId) : null;
   const filter = exclude ? { slug: q.slug, _id: { $ne: exclude } } : { slug: q.slug };

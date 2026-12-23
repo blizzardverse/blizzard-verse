@@ -39,6 +39,11 @@ export interface RotationOptions {
   onProgress?: (s: RotationStats) => void;
 }
 
+/** A MongoDB "starts with" condition. The key id comes from our own configuration and is escaped anyway. */
+function startsWith(prefix: string): { $regex: string } {
+  return { $regex: `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}` };
+}
+
 async function rotateField<T extends { _id: ObjectId }>(opts: {
   db: Db;
   collection: string;
@@ -55,7 +60,7 @@ async function rotateField<T extends { _id: ObjectId }>(opts: {
   const c = opts.db.collection<T>(opts.collection);
   const stats: RotationStats = { target: opts.target, scanned: 0, rotated: 0, failed: 0, skippedConcurrent: 0 };
   // Anything not already "v1:<activeKid>:" needs work.
-  const current = new RegExp(`^v1:${opts.ring.active.kid}:`);
+  const current = startsWith(`v1:${opts.ring.active.kid}:`);
   let lastId: ObjectId | null = null;
   for (let batch = 0; batch < opts.maxBatches; batch++) {
     const filter: Record<string, unknown> = { [opts.field]: { $type: "string", $not: current } };
@@ -126,7 +131,7 @@ export async function rotateEncryptionKeys(options: RotationOptions = {}): Promi
 /** Count of values not yet under the active key (for the script's final check). */
 export async function countStaleCiphertexts(database?: Db, ring: Keyring = keyring()): Promise<{ mfa: number; auditIp: number }> {
   const d = database ?? (await adminDb());
-  const current = new RegExp(`^v1:${ring.active.kid}:`);
+  const current = startsWith(`v1:${ring.active.kid}:`);
   const [mfa, auditIp] = await Promise.all([
     d.collection(COLLECTION_NAMES.adminUsers).countDocuments({ "mfa.secret": { $type: "string", $not: current } }),
     d.collection(COLLECTION_NAMES.auditLogs).countDocuments({ ipEncrypted: { $type: "string", $not: current } }),

@@ -27,10 +27,13 @@ const res = await build({
   entryPoints: Object.fromEntries(slugs.map((s) => [`${s}/game`, path.join(src, s, "game.ts")])), outdir: out, bundle: true, format: "esm", splitting: true, target: ["es2021", "safari15"], minify: !dev, sourcemap: false, legalComments: "none",
   chunkNames: "_a/js/[name]-[hash]", loader: { ".glsl": "text" }, external: ["../_a/*"], alias: { "@engine": path.join(root, "games/engine/game.ts") }, define: { __ASSETS__: JSON.stringify(version) }, metafile: true, logLevel: "warning",
 });
+const page = readFileSync(path.join(root, "games/engine/page.html"), "utf8"), esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const outputs = Object.keys(res.metafile.outputs);
 for (const s of slugs) {
-  const m = JSON.parse(readFileSync(path.join(src, s, "manifest.json"), "utf8")), key = Object.keys(res.metafile.outputs).find((k) => k.endsWith(`/${s}/game.js`));
-  const pre = res.metafile.outputs[key].imports.filter((i) => i.kind === "import-statement").map((i) => `<link rel="modulepreload" crossorigin href="../${i.path.split("public/play/")[1]}">`).join("");
-  writeFileSync(path.join(out, s, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${m.title}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="game.css"><style>html{background:${m.palette?.bg ?? "#101a2c"}}</style>${pre}<script type="module" crossorigin src="game.js"></script></head><body></body></html>\n`);
+  const m = JSON.parse(readFileSync(path.join(src, s, "manifest.json"), "utf8")), bg = m.palette?.bg ?? "#101a2c"; if (!/^#[0-9a-f]{6}$/i.test(bg)) throw new Error(`${s}: palette.bg must be a #rrggbb colour`);
+  const own = outputs.find((k) => k.endsWith(`/${s}/game.js`)), chunks = res.metafile.outputs[own].imports.filter((i) => i.kind === "import-statement").map((i) => i.path.split("public/play/")[1]);
+  const preload = chunks.map((c) => ['<link rel="modulepreload" crossorigin href="../', esc(c), '">'].join("")).join("\n");
+  writeFileSync(path.join(out, s, "index.html"), page.replace("{{title}}", () => esc(m.title)).replace("{{bg}}", () => bg).replace("{{preload}}", () => preload));
 }
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`, outs = Object.entries(res.metafile.outputs), chunks = outs.filter(([k]) => k.includes("/_a/js/")).reduce((a, [, v]) => a + v.bytes, 0);
 console.log(`${slugs.length} games built, shared code ${kb(chunks)}, assets v${version}`); if (dev || args.includes("--sizes")) for (const s of slugs) console.log(`  ${s.padEnd(20)} ${kb(outs.find(([k]) => k.endsWith(`/${s}/game.js`))[1].bytes)}`);

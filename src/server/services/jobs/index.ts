@@ -30,10 +30,14 @@ export const JOBS = {
 export type JobName = keyof typeof JOBS;
 export const JOB_NAMES = Object.keys(JOBS) as JobName[];
 
+const BY_NAME: ReadonlyMap<string, () => Promise<unknown>> = new Map(Object.entries(JOBS));
+
 export function isJobName(v: string): v is JobName {
-  return Object.prototype.hasOwnProperty.call(JOBS, v);
+  return BY_NAME.has(v);
 }
 
 export async function runJob(name: JobName): Promise<unknown> {
-  return JOBS[name]();
+  const job = BY_NAME.get(name);
+  if (!job) throw new Error("Unknown job");
+  return job();
 }

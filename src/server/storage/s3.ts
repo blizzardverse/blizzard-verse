@@ -132,8 +132,10 @@ export function parseListKeys(xml: string): string[] {
 }
 
 function xmlText(xml: string, tag: string): string | undefined {
-  const m = new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(xml);
-  return m?.[1] !== undefined ? decodeXml(m[1]) : undefined;
+  const open = `<${tag}>`;
+  const from = xml.indexOf(open);
+  const to = from < 0 ? -1 : xml.indexOf(`</${tag}>`, from);
+  return to < 0 ? undefined : decodeXml(xml.slice(from + open.length, to));
 }
 
 export async function runLimited<T>(items: readonly T[], concurrency: number, fn: (item: T) => Promise<void>): Promise<void> {

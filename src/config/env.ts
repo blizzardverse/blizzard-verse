@@ -83,7 +83,11 @@ export function parseKeyring(raw: string): KeyringEntry[] {
   return out;
 }
 
-const HOST_PATTERN = /^(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i;
+/** `hostname` or `*.suffix`: dot-separated labels of 1 to 63 letters, digits and inner hyphens. */
+function isHostEntry(entry: string): boolean {
+  const host = entry.startsWith("*.") ? entry.slice(2) : entry;
+  return host.length <= 253 && host.split(".").every((label) => /^[a-z0-9-]{1,63}$/i.test(label) && !label.startsWith("-") && !label.endsWith("-"));
+}
 
 export function parseHostList(raw: string | undefined): string[] {
   if (!raw) return [];
@@ -245,7 +249,7 @@ const schema = z
     }
 
     for (const h of parseHostList(env.EGRESS_ALLOWLIST)) {
-      if (!HOST_PATTERN.test(h)) issue("EGRESS_ALLOWLIST", `invalid host entry "${h}" (hostname or *.suffix)`);
+      if (!isHostEntry(h)) issue("EGRESS_ALLOWLIST", `invalid host entry "${h}" (hostname or *.suffix)`);
     }
 
     // --- database auth ---

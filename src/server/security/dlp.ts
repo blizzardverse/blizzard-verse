@@ -19,6 +19,8 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const IPV4 = /(?<![\d.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\d.])/g;
 /** IPv6 with "::" compression, or 5+ hex groups (keeps "10:52:33" timestamps intact). */
 const H = "[0-9A-Fa-f]{1,4}";
+// Built from the constant above only; every repetition is bounded, so matching stays linear.
+// nosemgrep: detect-redos, detect-non-literal-regexp
 const IPV6 = new RegExp(
   `(?<![0-9A-Fa-f:])(?:::ffff:\\d{1,3}(?:\\.\\d{1,3}){3}|(?:${H}:){1,6}:${H}(?::${H}){0,5}|(?:${H}:){2,7}:|::(?:${H}:){0,6}${H}|(?:${H}:){4,7}${H})(?![0-9A-Fa-f:])`,
   "g",
