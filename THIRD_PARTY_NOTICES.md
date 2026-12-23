@@ -1,72 +1,88 @@
 # Third-party notices
 
-BlizzardVerse includes code adapted from the projects below. Each adapted file
-also carries a header naming its source and pointing here.
+BlizzardVerse uses the work of other people listed here. Everything else (the games, their rules,
+the site, its drawings and the pictures and films of the games) was made for BlizzardVerse.
 
-## React Bits
+## Models and sounds in the games
 
-- Source: https://github.com/DavidHDev/react-bits (snapshot `c58b18c`, 2026-12-06)
-- Used as part of the BlizzardVerse application only. The adapted components are
-  **not** sold, sublicensed or redistributed on their own, in a bundle, or as a
-  ported version (Commons Clause condition below).
-- Adapted files (all rewritten to TypeScript + our Tailwind tokens, no runtime dependencies):
+The character and scenery models in `games/assets` and most sounds in `games/engine/assets/sfx.mp3`
+were put together from these packs, recoloured and compressed. All of them are published under
+[Creative Commons Zero (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/): free for commercial use, no credit required.
 
-| BlizzardVerse file | React Bits source (`src/ts-tailwind/...`) |
+| Author | Packs |
 |---|---|
-| `src/components/motion/reveal-text.tsx`, `motion.module.css` (word reveal) | `TextAnimations/BlurText` |
-| `src/components/motion/spotlight-layer.tsx`, `spotlight-field.tsx`, `motion.module.css` (spotlight) | `Components/SpotlightCard` |
-| `src/components/motion/count-up.tsx` | `TextAnimations/CountUp` |
-| `src/components/motion/magnetic.tsx` | `Animations/Magnet` |
-| `src/components/motion/spark-burst.ts` | `Animations/ClickSpark` |
-| `src/components/motion/pixel-snow.tsx` | `Backgrounds/PixelSnow` |
-| `src/components/motion/reveal-group.tsx` | `Components/AnimatedList`, `Animations/AnimatedContent` |
-| `src/components/motion/lib.ts` (snow sprites/levels, spring step) | `Backgrounds/PixelSnow`, `Animations/Magnet` |
+| Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com) | KayKit Adventurers, Skeletons, City Builder Bits, Dungeon Remastered, Halloween Bits, Medieval Hexagon Pack, Prototype Bits, Space Base Bits (all 1.0) |
+| Kenney, [kenney.nl](https://www.kenney.nl) | Car, Castle, Fantasy Town, Food, Graveyard, Holiday, Minigolf, Modular Buildings, Nature, Pirate, Platformer, Racing, Space and Tower Defense kits; Particle Pack; Casino, Digital, Impact, Interface, RPG and UI audio; Music Jingles |
 
-License (verbatim):
+## Fonts
+
+Shortened copies of **Anybody** (`display.woff2`) and **Mona Sans** (`text.woff2`, renamed because its name is
+reserved) under the SIL Open Font License 1.1. Copyright lines and licence: [`src/fonts/OFL.txt`](src/fonts/OFL.txt).
+
+## Libraries bundled with the games
+
+`scripts/build-games.mjs` bundles these into `public/play/_a/js`.
+
+### three.js 0.187 (MIT)
+
+https://github.com/mrdoob/three.js, including `GLTFLoader` and other add-ons from `three/examples/jsm` and the
+Meshopt decoder they use (MIT, copyright (C) 2016-2025 Arseny Kapoulkine).
 
 ```
-MIT + Commons Clause License Condition v1.0
+The MIT License
 
-Copyright (c) 2026 David Haz
+Copyright © 2010-2026 three.js authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, and distribute the Software **as part of an application, website, or product**, subject to the following conditions:
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-## Commons Clause Restriction
-
-You may use this Software, including for any commercial purpose, **so long as you do not sell, sublicense, or redistribute the components themselves-whether alone, in a bundle, or as a ported version.**
-
-The same restriction covers the React Bits tools (Background Studio, Texture Lab, Shape Magic, Center Stage, Sound Lab and any tools added later) and the sounds in the sound library. **You may not sell, sublicense, or redistribute the tools or the sounds themselves, or offer the tools or a substantially similar copy of them as a hosted service-whether alone, in a bundle, or as a ported version.**
-
-What you make with the tools is yours to use. You can use exported code, images, videos, and audio files in any personal or commercial application, website, or product, including paid ones. **You may not sell or redistribute the exports on their own, either individually or as the product itself, such as a sound, texture, background, or template pack.**
-
-## No Warranty
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```
 
-## three.js
+### postprocessing 6.39 (Zlib)
 
-- Source: https://github.com/mrdoob/three.js (npm `three` 0.187.0, r187)
-- Bundled unmodified (minified into one script) as `games/last-light/three.min.js`,
-  which renders Last Light's isometric and third-person 3D views. The bundle holds the
-  core library plus these post-processing add-ons from `three/examples/jsm`:
-  EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass and GTAOPass
-  (with the shaders and helpers they import).
-- License: MIT — Copyright © 2010-2025 three.js authors. Permission is hereby granted,
-  free of charge, to any person obtaining a copy of this software and associated
-  documentation files, to deal in the Software without restriction, subject to the
-  copyright notice and this permission notice being included in all copies or
-  substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
-  WARRANTY OF ANY KIND.
+https://github.com/pmndrs/postprocessing
+
+```
+Copyright © 2015 Raoul van Rüschen
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+   that you wrote the original software. If you use this software in a product,
+   an acknowledgment in the product documentation would be appreciated but is
+   not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+```
+
+### n8ao 2.1 (CC0 1.0)
+
+https://github.com/N8python/n8ao
+
+## Libraries used by the site
+
+The npm packages in `package.json` keep their own licences, which are included with each package.
+`pnpm sbom` writes a complete list.

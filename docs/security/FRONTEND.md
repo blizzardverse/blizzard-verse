@@ -82,9 +82,9 @@ without rendering + "clear your clipboard" hint), `MaskedText`/`maskValue`. Adop
 lists: Open (Request to A).
 
 ## 8. Third-party scripts & supply chain — Done / Open (CI)
-- AdSense (`src/components/public/adsense.tsx`): rendered only when ads are enabled AND consent allows, via `next/script` with the CSP nonce,
-  `strategy="lazyOnload"`, `crossOrigin="anonymous"`, validated `ca-pub-` client id. **No SRI**: Google serves a dynamic, frequently-changing loader
-  that is not version-pinned, so a hash would break; it's contained by nonce + strict-dynamic CSP, consent gating and host allowlists (C).
+- AdSense (`src/lib/monetization/adsense.ts`): loaded only when ads are enabled AND consent allows,
+  after hydration, `crossOrigin="anonymous"`, validated `ca-pub-` client id. **No SRI**: Google serves a dynamic, frequently-changing loader
+  that is not version-pinned, so a hash would break; it's contained by consent gating and by the public policy, which opens to https hosts only while ads are on (`buildPublicCsp()`).
 - `ThirdPartyFrame` (`src/components/ui/third-party-frame.tsx`): https + host allowlist, sandbox default `allow-scripts`; allow-same-origin dropped
   unless the frame is verifiably cross-origin; `referrerPolicy=no-referrer`, `loading=lazy`, features delegated as `<feature> 'src'`, title required.
 - SRI for our scripts: Next.js 16 supports `experimental.sri` with Turbopack (since v16.2, see node_modules/next/dist/docs/app/guides/content-security-policy.md)

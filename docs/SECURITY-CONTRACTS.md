@@ -259,15 +259,7 @@ sandbox CSP with frame-ancestors) in `infra/terraform/cloudflare/main.tf` — DO
   Keep these green. CI uses no repository secrets (per-run throwaway values from `.github/scripts/ci-secrets.sh`).
 - Lead (round 2): `output: "standalone"` in next.config.ts (for D's Dockerfile); `MONGODB_ADMIN_TLS_CERT_KEY_PEM` in env.ts/.env.example; Atlas posture vars documented in .env.example; root vitest now includes tests/frontend-security; E's 4 admin lint findings fixed (charts SafeLink, homepage-builder safeOpen, pages-editor rel, preview iframe justified disable); indexes for `admin_sessions.previousTokenHash` and `elevation_grants {sessionId,status}`.
 
-### From UI/motion (docs/UI-MOTION.md)
-- **Dependencies: none requested.** All motion components in `src/components/motion/**` are dependency-free (no `motion`, gsap, three, ogl).
-- **UI-1 (motion → E / lead, optional)**: the site-level "reduce motion" preference (`Preferences.motion`) is only applied to
-  `<html data-motion>` after hydration (`SiteConfigProvider`). To honour it before first paint, mirror it into a non-sensitive,
-  `SameSite=Lax` cookie (e.g. `bv_motion=reduce`, written by the storage layer when the preference changes) and render
-  `data-motion="reduce"` on `<html>` from the server (root/public layout). No inline script needed. Until then
-  `RevealText` finishes its CSS animation at hydration.
-- **UI-2 (motion → lead, optional)**: font-swap CLS (~0.0007 on the hero) comes from the variable fonts in `src/app/layout.tsx`;
-  a metric-matched fallback `@font-face` (`size-adjust`/`ascent-override`) in `globals.css` would remove it.
-- **UI-3 (motion → E, Phase 2)**: `src/app/(dev)/**` is a new dev-only route group (`/motion-lab`), 404 in production, noindex, no DB.
-  `eslint/frontend-security.mjs` CLIENT_DIRS doesn't list `src/app/(dev)/**`; it only contains a server page, but add it if you want
-  `no-raw-json-parse` coverage there too.
+### From UI/motion
+Closed by the redesign of December 2026: the motion components were replaced by CSS animations and one small canvas
+(`src/components/site/`), "reduce motion" follows the visitor's system setting before the first paint, and the fonts
+have metric-matched fallbacks (`next/font/local`).

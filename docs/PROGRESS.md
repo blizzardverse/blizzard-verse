@@ -30,8 +30,13 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 - [x] Supply chain/infra (D): CI (tests, audit, CodeQL, Semgrep, gitleaks, OSV, Trivy, Scorecard, ZAP), SBOM + cosign + SLSA provenance, distroless Dockerfile, Terraform (Atlas, Cloudflare WAF/R2, Vercel firewall), K8s admission/NetworkPolicy/Falco, posture checks, incident runbook, control matrix (docs/security/CONTROLS.md).
 - [x] Frontend security (E): token storage guards, in-memory tokens, logout cleanup across tabs, DOMPurify SafeHtml, safe navigation, postMessage origin guard, prototype-pollution-safe JSON, masked inputs, ThirdPartyFrame, client-bundle secret scan, lint guardrails (docs/security/FRONTEND.md).
 - [x] Monetization: AdSense 7 placements + H5 Games Ad Placement API via SDK v2 (4 games), consent-gated, disabled until approval (docs/MONETIZATION_SETUP.md). Ad-continued runs are stored but never ranked.
-- [x] UI motion: 7 adapted React Bits components (docs/UI-MOTION.md, THIRD_PARTY_NOTICES.md).
-- [ ] NOT RUN: integration (26) + e2e (82) tests, Terraform plan, Docker build, GitHub Actions — need MongoDB/accounts (run in CI: ci.yml uses mongo/redis service containers).
+- [x] UI motion (replaced in round 3).
+
+## Round 3 — new site, new games (Dec 2026)
+- [x] Public site redesigned from scratch ("Worlds in glass"): `src/app/(public)`, `src/components/site`. Prerendered, works without a database, installs on phones.
+- [x] Shared 3D engine with real Low / Medium / High graphics; the 10 first games rebuilt on it, 23 new ones added (33 in all). They ship with the site under `/play`.
+- [x] Tests: unit (454), integration (27), games (58), journeys (80) and all static checks run and pass on a real MongoDB and Redis.
+- [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).
 
 ## Contract issues
 - Public UI: no service lists published game slugs with `updatedAt`, so `src/app/sitemap.ts` queries `cols.games()/categories()/collections()` directly (read-only, `publishedGameFilter()`, projection, limit, `maxTimeMS`). A `listSitemapEntries()` service would be cleaner.

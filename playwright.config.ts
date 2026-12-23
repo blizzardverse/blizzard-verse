@@ -10,7 +10,7 @@ import { appUrl, e2eServerEnv, loadE2eEnv } from "./tests/e2e/support/env";
  *   E2E_DEV=1 pnpm test:e2e       # next dev instead
  *   pnpm exec playwright test --list
  *
- * Gameplay tests for the 10 games live in tests/games (separate configs).
+ * The games have their own tests in tests/games (`pnpm test:games`).
  */
 loadE2eEnv();
 // Use a preinstalled browser cache only where one exists (CI sandboxes); otherwise Playwright's default (`pnpm exec playwright install chromium`).

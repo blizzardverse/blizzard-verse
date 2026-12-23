@@ -28,7 +28,7 @@ export const PLACEMENTS: Record<PlacementId, PlacementDefinition> = {
     kind: "display",
     slotEnv: "NEXT_PUBLIC_ADSENSE_SLOT_HOME",
     controlledIn: "site",
-    description: "Responsive display unit between homepage sections (homepage builder “Ad” sections, slots Home — top / Home — middle).",
+    description: "Responsive display units between the shelves of the homepage (at most two).",
   },
   catalogBetweenRows: {
     id: "catalogBetweenRows",

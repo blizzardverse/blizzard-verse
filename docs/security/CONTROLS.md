@@ -91,7 +91,7 @@ Operations: [`INCIDENT-RESPONSE.md`](INCIDENT-RESPONSE.md), [`SECURITY-TESTING.m
 
 | Control | Status | Where | Verified by |
 |---|---|---|---|
-| Strict CSP with nonce + `strict-dynamic`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri` | App (C) | `src/server/security/headers.ts`, `src/proxy.ts` | `posture.ts --url`, ZAP 10038/10055 |
+| Strict CSP with nonce + `strict-dynamic` in the admin area; own-origin CSP on the prerendered public pages and on `/play`; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri` everywhere | App (C) | `src/server/security/headers.ts`, `src/proxy.ts` | `posture.ts --url`, ZAP 10038/10055 |
 | Trusted Types (report-only) + CSP violation reporting | App (C) | `headers.ts`, `src/server/security/csp-report.ts` → B `csp.violation` | B alerts |
 | Subresource Integrity on chunks (`experimental.sri` sha384) | App (C) | `next.config.ts` | build |
 | No production source maps, no secrets in client bundles | App + CI | `productionBrowserSourceMaps: false`; `scripts/check-client-bundle.ts` (E) after `next build` in `ci.yml` | `pnpm check:bundle`, `posture.ts --url` (source map probe) |

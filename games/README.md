@@ -1,17 +1,68 @@
-# BlizzardVerse first-party games
+# BlizzardVerse games
 
-Each folder here is one original HTML5 game, written for BlizzardVerse.
-They contain no third-party assets: all graphics are drawn in code
-(canvas/DOM/SVG) and all sounds are synthesized with the Web Audio API.
+There are two kinds of games on the site:
 
-The build script (`pnpm games:package`) zips each folder into a game package
-(`dist-games/<slug>.zip`) that goes through the same upload validation
-pipeline that admin uploads use. The seed script uploads them.
+- **Built-in games** (`games/src`): the 33 games made for BlizzardVerse. They share one engine, are bundled
+  by the site build and are served by the site itself. They work without a database.
+- **Packages**: ZIP files uploaded in **Admin → Games**. They run sandboxed on their own origin. `games/snow-tap`
+  is a small sample that shows the format; the browser tests upload it too.
+
+## Built-in games
+
+```
+games/
+  engine/          # shared by every game: rendering, input, sound, menus, particles, SDK bridge
+  assets/          # characters and scenery (CC0, see THIRD_PARTY_NOTICES.md)
+  src/<slug>/
+    game.ts        # the game: run({ slug, title, controls…, build(g) { … } })
+    manifest.json  # title, texts, controls, scoring, achievements, colours, ads
+```
+
+`node scripts/build-games.mjs` bundles them into `public/play/<slug>/` (not in git; `pnpm dev` and `pnpm build`
+run it first). three.js and the engine land in shared files, so the second game a visitor opens starts fast.
+`--only a,b` builds just those games, `--dev` keeps the output readable.
+
+### The engine in short
+
+A game passes a `build(g)` function that sets up its scene and returns the hooks the engine calls:
+`reset()`, `update(dt)`, `idle(dt)` behind the menus, `auto(dt)` (an autopilot for tests and previews),
+and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
+
+- **Graphics** (`gfx.ts`, `post.ts`): Low, Medium and High are different pictures, not just resolutions.
+  Low has simple materials, blob shadows and fewer props. Medium adds real shadows, physically based materials and
+  reflections of the surroundings. High adds ambient occlusion, bloom, colour grading, sharper shadows, surface detail, the full
+  scenery and all particles. *Auto* starts from what the device reports, watches the frame rate and lowers first the
+  resolution and then the level when a game can't keep up.
+- **Input** (`input.ts`): keyboard, mouse, touch and gamepad through one set of events.
+- **Sound** (`audio.ts`): music is composed in code and gets busier with the action; effects come from one small file.
+- **Menus** (`shell.ts`): start, pause, settings, game over, the 3-2-1 countdown and the upgrade cards.
+- **SDK** (`sdk.ts`): the same messages as `bv-sdk.js` below.
+
+### Adding a game
+
+1. Create `games/src/<slug>/game.ts` and `manifest.json` (copy a small game such as `sky-stack`).
+2. Add it to `src/content/catalog.ts` (shelf order, collections, search words).
+3. Add its pictures in `public/art/<slug>/`: `globe.avif` and `globe-s.avif` (the character on a transparent background),
+   `wide.avif` (16:9), `clip.mp4` (short, silent) and `og.jpg` (1200×630).
+4. `pnpm games:catalog` writes `src/content/games.json` from the manifests and pictures.
+5. `pnpm test:games` plays the new game along with the others.
+
+### Test hooks
+
+`window.__BV_TEST__` offers `start()`, `auto(true)`, `seed(n)`, `step(frames, dt, draw)`, `tier(name)` and a read-only `state`.
+`/play/<slug>/?manual` stops the clock so that only `step` moves the game; `?q=low|medium|high` picks the graphics.
+The site never uses these.
+
+# Packages
+
+The rest of this guide is about uploaded games. `pnpm games:package` zips every folder in `games/` that has a
+`manifest.json` into `dist-games/<slug>.zip`, and `pnpm seed --sample` uploads the result through the same
+validation that admin uploads go through.
 
 ## Package layout (required)
 
 ```
-games/<slug>/
+games/<slug>/        # for example games/snow-tap
   manifest.json   # metadata, see below
   index.html      # entry point; must load ./bv-sdk.js before game code
   game.js         # game code (more .js/.css files allowed)
@@ -26,8 +77,8 @@ network requests (no CDNs, fonts or analytics) — the sandbox CSP blocks them.
 
 ```json
 {
-  "slug": "frost-2048",
-  "title": "Frost 2048",
+  "slug": "my-game",
+  "title": "My Game",
   "version": "1.0.0",
   "entry": "index.html",
   "shortDescription": "max 160 chars",
@@ -105,12 +156,8 @@ Messages (all `{ bv: 1, type, payload }`): game → host `ad_break_request {id, 
 `ad_reward_request {id, name, label}`; host → game `ad_pause`, `ad_resume`,
 `ad_break_done {id, outcome}`, `reward_prompt`, `reward_granted`, `reward_dismissed`, `reward_unavailable` (all `{id}`).
 
-Integrated games: **frostline-defense** (interstitial before starting the next
-wave after a cleared one), **last-light** (interstitial in the break after a
-survived wave; extra life once per run), **glacier-dash** (continue once after a
-crash), **orchard-slash** (extra life once per run when the last fruit is missed;
-never after a bomb). The other games have no levels or natural reward point
-(see docs/MONETIZATION_SETUP.md §14) and declare nothing.
+All built-in games use the same messages: a break may be shown between two runs or levels, and most of them offer one
+continue per run.
 
 ## Game requirements
 
@@ -121,25 +168,23 @@ never after a bomb). The other games have no levels or natural reward point
 - Touch controls on mobile where the manifest lists `mobile`.
 - Pause on `visibilitychange` / `BV pause`.
 - Sound via Web Audio, created lazily on first user gesture, respecting mute.
-- Visual style: dark charcoal background (#0b0d10 / #14171c surfaces),
-  restrained glacial accent `#7fe3f0`, warm secondary `#ffb86b`, crisp
-  flat shapes, no neon glow overload. Text in system-ui.
 - Expose `window.__BV_TEST__` with a small read-only state snapshot
   (e.g. `{ score, over, ... }`) and any deterministic hooks the Playwright
   gameplay tests need (e.g. `seed(n)`). Never used by the platform.
 
 ## Local testing
 
-`games/_harness/host.html?game=<slug>` embeds a game exactly like the
-platform does (sandboxed iframe, postMessage) and logs SDK messages.
-Serve the repo root with any static server, e.g.
-`python3 -m http.server 8090` then open
-`http://localhost:8090/games/_harness/host.html?game=frost-2048`.
+`games/_harness/host.html` embeds a game exactly like the platform does (sandboxed iframe, postMessage) and logs the messages:
+`?game=snow-tap` for a package, `?play=<slug>` for a built-in game (add `&autostart=1` to start right away). It needs a server
+that also serves `/play`; `tests/games/server.ts` is one:
 
-The harness also has a **fake host ad simulator (testing only)**:
-`host.html?game=last-light&ads=interstitial,reward:extra-life&adsim=viewed`
-(`adsim` = `shown|skip|unavailable` for breaks, `viewed|dismissed|unavailable|double|silent`
-for rewards). Tests: `tests/games/playwright.games-ads.config.ts`.
+```bash
+pnpm games:build && pnpm exec tsx tests/games/server.ts   # prints its address
+```
 
-`bv-sdk.js` copies inside game folders are gitignored; refresh them with
-`for g in games/*/; do case $g in games/_*) ;; *) cp games/_sdk/bv-sdk.js $g;; esac; done`.
+The harness also has a **stand-in for the ad host (testing only)**:
+`&ads=interstitial,reward:extra-life&adsim=viewed`
+(`adsim` = `shown|skip|unavailable` for breaks, `viewed|dismissed|unavailable|double|silent` for rewards).
+`pnpm test:games` runs all of this.
+
+`bv-sdk.js` copies inside game folders are gitignored; refresh one with `cp games/_sdk/bv-sdk.js games/<slug>/`.

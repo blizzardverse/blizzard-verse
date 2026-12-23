@@ -3,9 +3,11 @@
 A free browser game portal: play instantly with no account, and manage everything from a secure admin CMS.
 It is built with Next.js 16 (App Router) and React 19, written in strict TypeScript and styled with Tailwind v4. Data lives in MongoDB, rate limiting runs on Redis, and game files and images are kept in S3‑compatible storage served from a CDN.
 
-It ships with **10 original HTML5 games** written for the platform (`games/`): Frost 2048, Glacier Dash, Ice Serpent, Frost Blocks, Drift Rally, Frostbite Sweeper, Frostline Defense, Orchard Slash, Crystal Cascade and Last Light. All artwork is drawn in code and all sound is synthesized, so there are no third‑party assets to license.
+It ships with **33 original HTML5 games** (`games/src`), all built on one shared 3D engine (`games/engine`) with real Low, Medium and High graphics. The site build bundles them into `public/play`, so they are served by the site itself and work without a database. Games uploaded in the CMS run next to them, sandboxed on their own origin.
 
-Further docs: [`docs/PROGRESS.md`](docs/PROGRESS.md) (architecture and checklist), [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (module ownership and APIs), [`docs/SECURITY.md`](docs/SECURITY.md) (threat model), [`games/README.md`](games/README.md) (game package format and SDK).
+**The public site needs no services.** Without a database (or with values left over from `.env.example`) it shows the built-in catalogue, every game can be played, and progress is kept in the player's browser. Leaderboards, ratings, uploaded games and the admin area switch on once MongoDB, Redis and the secrets are set.
+
+Further docs: [`docs/PROGRESS.md`](docs/PROGRESS.md) (architecture and checklist), [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (module ownership and APIs), [`docs/SECURITY.md`](docs/SECURITY.md) (threat model), [`games/README.md`](games/README.md) (how the games are built, the package format and the SDK).
 
 ---
 
@@ -36,13 +38,15 @@ Start Redis locally (`redis-server`), or set `REDIS_URL` to a hosted instance.
 ```bash
 pnpm db:init                 # creates collections and indexes, plus default roles, settings, menus, pages and ad slots
 pnpm admin:bootstrap you@example.com --name "Your Name"   # one-time owner account (see §3)
-pnpm games:package           # zips games/* into dist-games/*.zip
+pnpm games:package           # zips the sample package (games/snow-tap) into dist-games/
 pnpm storage:serve           # dev storage server on http://127.0.0.1:3100, a separate origin for games and media
-pnpm seed                    # uploads the 10 games through the real package pipeline and creates categories, collections and the homepage
-pnpm dev                     # http://localhost:3000
+pnpm seed                    # adds a CMS record for each built-in game; --sample also uploads the sample package through the real pipeline
+pnpm dev                     # builds the games, then http://localhost:3000
 ```
 
-Keep `pnpm storage:serve` running alongside `pnpm dev`. In development, games load from `127.0.0.1:3100`, which is a different site from `localhost:3000`, so they are isolated exactly as in production.
+To look at the public site only, `pnpm install && pnpm dev` is enough.
+
+For uploaded games, keep `pnpm storage:serve` running alongside `pnpm dev`. In development they load from `127.0.0.1:3100`, which is a different site from `localhost:3000`, so they are isolated exactly as in production.
 
 ## 3. Admin bootstrap
 
@@ -55,7 +59,7 @@ pnpm admin:bootstrap owner@your-domain.com --name "Owner"
 - It refuses to run if an owner already exists.
 - In a terminal it asks for the password without echoing it. With `--generate`, or when stdin isn't a terminal, it prints a strong one-time password once.
 - Passwords need 12+ characters, mixed case and a digit. They are hashed with argon2id.
-- After signing in at `/admin/login`, enable two‑factor authentication under **Settings → Security**, then create other admins under **Admin users** with least‑privilege roles.
+- The first sign-in at `/admin/login` sets up two‑step verification with an authenticator app; nothing else in the admin area opens before that. Then create other admins under **Admin users** with least‑privilege roles.
 
 Password reset emails are sent through `EMAIL_PROVIDER`. With `console` (dev), the reset link is printed to the server log.
 
@@ -97,8 +101,10 @@ Set `TRUSTED_PROXY_HOPS=1` on Vercel so the client IP is read from `X-Forwarded-
 | `rollup-analytics` | Re-checks daily rollups |
 | `prune-history` | Applies the retention policy |
 | `cleanup-storage` | Removes orphaned package files |
+| `sync-games` | Adds and updates the CMS records of the built-in games after a deploy |
+| `daily` | All of the above, one after another |
 
-`vercel.json` schedules them. Note that Vercel Hobby only allows daily crons; the 5‑minute `publish-all` needs Pro, or an external scheduler calling the endpoint.
+`vercel.json` runs `daily` once a day, which every Vercel plan allows. To publish scheduled games to the minute, let an external scheduler call `publish-all` every few minutes.
 
 ## 8. Deploying to Vercel + Atlas + R2
 
@@ -106,7 +112,7 @@ Set `TRUSTED_PROXY_HOPS=1` on Vercel so the client IP is read from `X-Forwarded-
 2. Create the Redis database (Upstash works well with Vercel).
 3. Create the R2 bucket and its domains (§4).
 4. Import the repo into Vercel and set every variable from `.env.example`, using **different secrets per environment** (Preview/staging vs Production). Set `APP_ENV=production`, `STORAGE_DRIVER=s3`, `RATE_LIMIT_DRIVER=redis`, `TRUSTED_PROXY_HOPS=1` and `EMAIL_PROVIDER=resend`.
-5. From a trusted machine with the production env loaded, run once: `pnpm db:init`, `pnpm admin:bootstrap …`. Optionally run `pnpm games:package && pnpm seed`.
+5. From a trusted machine with the production env loaded, run once: `pnpm db:init`, `pnpm admin:bootstrap …`. Then `pnpm seed` (the daily job repeats it).
 6. Deploy. Check `GET /api/health`, which reports db and redis status without exposing secrets.
 7. **Search Console:** add the property and choose the HTML tag method. Put the `content` value in `GOOGLE_SITE_VERIFICATION` or in **Admin → SEO**, then redeploy and verify. Submit `https://your-domain/sitemap.xml`.
 
@@ -120,10 +126,9 @@ Environment validation (`src/config/env.ts`) refuses to start the app if product
 
 ```bash
 pnpm typecheck && pnpm lint
-pnpm test                                  # unit + integration (integration needs MONGODB_URI and Redis; it skips if MongoDB is unreachable)
-PLAYWRIGHT_BROWSERS_PATH=… pnpm exec playwright test -c tests/games/playwright.games.config.ts     # gameplay tests, games 1–5
-PLAYWRIGHT_BROWSERS_PATH=… pnpm exec playwright test -c tests/games/playwright.games-b.config.ts   # gameplay tests, games 6–10
-pnpm test:e2e                               # full user journeys (needs DB + Redis + storage server; see playwright.config.ts)
+pnpm test          # unit + integration (integration needs MONGODB_URI and Redis; it skips if MongoDB is unreachable)
+pnpm test:games    # every built-in game at every graphics setting, the game SDK and the ad host
+pnpm test:e2e      # full user journeys (needs MongoDB, Redis and the storage server; see tests/e2e/README.md)
 ```
 
 ## 10. Troubleshooting
@@ -133,6 +138,6 @@ pnpm test:e2e                               # full user journeys (needs DB + Red
 | `Invalid environment configuration` at startup | The message names the variable; compare with `.env.example`. |
 | `MongoServerSelectionError` | Wrong URI, or the IP isn't allowed in Atlas Network Access. |
 | Every request returns 429, or login fails closed | Redis is unreachable. Check `REDIS_URL`; auth deliberately fails closed. |
-| Game frame stays blank | Run `pnpm storage:serve` (dev) or check the `GAME_ORIGIN` mapping and CSP `frame-ancestors` on the CDN. |
+| An uploaded game stays blank | Run `pnpm storage:serve` (dev) or check the `GAME_ORIGIN` mapping and CSP `frame-ancestors` on the CDN. |
 | Images don't load | `MEDIA_PUBLIC_URL` must match the host allowed in `next.config.ts` (it is derived from the env). |
 | Can't sign in after a password change | Expected: all sessions are revoked when a password changes. Sign in again. |

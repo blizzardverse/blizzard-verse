@@ -12,8 +12,8 @@ import { monetizationConfig } from "@/config/monetization";
 import { getCategories, getCollections, getSearchItems, getSite, siteUrl } from "@/server/content";
 import "./site.css";
 
-const display = localFont({ src: "../../fonts/anybody.woff2", variable: "--f-display", weight: "820", display: "swap", declarations: [{ prop: "font-stretch", value: "50% 150%" }], adjustFontFallback: false });
-const text = localFont({ src: "../../fonts/mona-sans.woff2", variable: "--f-text", weight: "400 800", display: "swap" });
+const display = localFont({ src: "../../fonts/display.woff2", variable: "--f-display", weight: "820", display: "swap", declarations: [{ prop: "font-stretch", value: "50% 150%" }], adjustFontFallback: false });
+const text = localFont({ src: "../../fonts/text.woff2", variable: "--f-text", weight: "400 800", display: "swap" });
 
 /** Pages are prerendered. Content from the admin is picked up at once (on publish) or within the hour. */
 export const revalidate = 3600;

@@ -1,6 +1,6 @@
 # End-to-end tests (Playwright)
 
-User journeys against the real app: Next.js server, MongoDB, Redis and the local storage server. Gameplay for each game is tested separately in `tests/games/`.
+User journeys against the real app: Next.js server, MongoDB, Redis and the local storage server. The games themselves are tested in `tests/games/` (`pnpm test:games`).
 
 ## Requirements
 
@@ -49,22 +49,23 @@ Other knobs:
 
 1. Pings MongoDB. If it can't reach it, it stops with instructions.
 2. Drops `E2E_MONGODB_DB` and clears the rate-limit keys.
-3. Runs `pnpm db:init`, `pnpm games:package` and `pnpm seed` against that database.
-4. Runs `support/create-admins.ts` through `tsx --conditions=react-server`, using the project's own services and argon2id `hashPassword`. It creates three accounts:
+3. Runs `pnpm db:init`, `pnpm games:package` and `pnpm seed --sample` against that database.
+4. Runs `support/create-admins.ts` through `tsx --conditions=react-server`, using the project's own services and argon2id `hashPassword`. It creates these accounts:
    - an **owner**;
    - an **editor** with the role `e2e-editor-no-publish` (no `games.publish`, `users.manage` or `audit.read`);
-   - a **probe** account, used for wrong-password tests.
+   - a **probe** account, used for wrong-password tests;
+   - two **newcomers** for the first sign-in in journey 7.
 5. Writes the random credentials to `tests/e2e/.auth/creds.json` (gitignored).
 
-The `setup` project (`auth.setup.ts`) then signs in the owner and the editor through `/api/auth/login` and saves their session cookies to `.auth/owner.json` and `.auth/editor.json`.
+The `setup` project (`auth.setup.ts`) then signs in the owner and the editor through `/api/auth/login`, sets up two-step verification for them (the admin area stays closed without it) and saves their session cookies to `.auth/owner.json` and `.auth/editor.json`.
 
 ## Projects and layout
 
 - `desktop`: 1280×800, every spec except tests tagged `@mobile`.
-- `mobile`: Pixel 7 with touch; only tests tagged `@mobile` (touch play, mobile menu).
-- `specs/NN-*.spec.ts`: one file per journey (1–15 from the spec), plus 16 (keyboard + accessibility), 17 (responsive, 390 px) and 18 (all 10 games through the platform player, plus a verified Frost 2048 score).
+- `mobile`: Pixel 7 with touch; only tests tagged `@mobile` (touch play, the phone's back button).
+- `specs/NN-*.spec.ts`: one file per journey (1–15), plus 16 (keyboard + accessibility), 17 (responsive, 390 px) and 18 (games through the player, plus a verified Frost 2048 score).
 - `support/`:
   - `fixtures.ts`: per-test IP, consent pre-set, SDK message recorder, `api`, `adminApi(role)`, `anonPage()`.
   - Helpers for games, admin, ZIPs (including a zip-slip archive built with yazl) and a11y.
 
-Tests that change shared state create their own uniquely named games and categories. The homepage test restores the seeded layout afterwards and runs serially. Each run starts from a fresh database.
+Tests that change shared state create their own uniquely named games and categories. Each run starts from a fresh database.
