@@ -14,6 +14,14 @@ export const G = {
   tor: (r: number, t: number, a: number, b: number, c: C, look: Look = LK.soft!, arc = Math.PI * 2) => paint(new THREE.TorusGeometry(r, t, a, b, arc), c, look),
   plane: (w: number, h: number, c: C, look: Look = LK.matte!, sx = 1, sy = 1) => paint(new THREE.PlaneGeometry(w, h, sx, sy).rotateX(-Math.PI / 2), c, look),
   lathe: (pts: [number, number][], n: number, c: C, look: Look = LK.soft!) => paint(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), n), c, look),
+  dome: (r: number, w: number, h: number, c: C, look: Look = LK.soft!, to = Math.PI / 2) => paint(new THREE.SphereGeometry(r, w, h, 0, Math.PI * 2, 0, to), c, look),
+  /** A smooth-edged patch lying on an ellipsoid (belly on a body, mask on a face). `yaw` and `pitch` aim it, `ax` and `ay` are its angular radii. */
+  patch: (r: [number, number, number], yaw: number, pitch: number, ax: number, ay: number, c: C, look: Look = LK.soft!, n = 16, m = 3) => {
+    const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), u = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), v = f.clone().cross(u), pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const put = (d: THREE.Vector3, k: number) => { pos.push(d.x * r[0] * k, d.y * r[1] * k, d.z * r[2] * k); const q = new THREE.Vector3(d.x / r[0], d.y / r[1], d.z / r[2]).normalize(); nor.push(q.x, q.y, q.z); uv.push(0, 0); }; put(f, 1.03);
+    for (let j = 1; j <= m; j++) for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, X = Math.cos(a) * ax, Y = Math.sin(a) * ay, l = Math.hypot(X, Y), t = (l * j) / m; put(f.clone().multiplyScalar(Math.cos(t)).addScaledVector(u, (X / l) * Math.sin(t)).addScaledVector(v, (Y / l) * Math.sin(t)), j === m ? 1.016 : 1.03); const b = 1 + (j - 1) * n, k = (i + 1) % n; if (j === 1) idx.push(0, 1 + i, 1 + k); else idx.push(b - n + i, b + i, b + k, b - n + i, b + k, b - n + k); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return paint(g, c, look);
+  },
   extrude: (s: THREE.Shape, depth: number, c: C, look: Look = LK.soft!, bevel = 0.04) => { const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -depth / 2); return paint(g, c, look); },
 };
 /** Collectable coin with a raised star, used across the runner games. */

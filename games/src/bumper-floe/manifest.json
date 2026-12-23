@@ -1,0 +1,36 @@
+{
+  "slug": "bumper-floe",
+  "title": "Bumper Floe",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "action",
+  "tags": ["arena", "3d", "physics", "penguin", "winter", "party"],
+  "shortDescription": "Six penguins, six rubber rings, one sheet of ice that keeps shrinking. Be the last one afloat.",
+  "description": "Bumper Floe is a pushing match on ice. Steer Pip's rubber ring, ram the other penguins and send them sliding into the sea before the floe breaks up under you. The edge crumbles all the time, hard hits crack the ice, and gifts drop from the sky: turbo, a giant ring or a shockwave. Every round brings more rivals and less patience.",
+  "instructions": "Push every rival off the ice and stay on it yourself.\n\n- Drag to steer. Tap, or press Space, to ram. The white ring around Pip is bright when a ram is ready.\n- A ram that connects pushes much harder than a normal bump.\n- Blue, cracked tiles fall within two seconds. Get off them.\n- 100 points for every rival you knock off, more for winning the round.",
+  "controls": [
+    { "input": "Drag / Arrow keys", "action": "Steer" },
+    { "input": "Tap / Space", "action": "Ram" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 100000, "maxScorePerSecond": 180, "minDurationMs": 2000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "ko-1", "name": "Splash", "description": "Knock a rival into the water." },
+    { "id": "ko-15", "name": "Wrecking Ring", "description": "Knock off 15 rivals in one run." },
+    { "id": "round-1", "name": "Last One Afloat", "description": "Win a round." },
+    { "id": "round-5", "name": "King of the Floe", "description": "Win five rounds in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Climb back onto the ice (once per run)" }] },
+  "palette": { "bg": "#17407c", "accent": "#ff5f6e", "ink": "#ffffff", "from": "#7fd0ff", "to": "#ff9a8a" },
+  "released": "2026-12-23",
+  "tips": [
+    "Stay near the middle and let rivals come to you. One step aside and they slide past.",
+    "Save the ram until someone stands between you and the water.",
+    "The giant ring makes you heavy. Nobody can move you while it lasts, so take the edge."
+  ]
+}

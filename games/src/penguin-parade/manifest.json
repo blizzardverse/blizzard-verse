@@ -1,0 +1,35 @@
+{
+  "slug": "penguin-parade",
+  "title": "Penguin Parade",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "runners",
+  "tags": ["crowd", "endless-runner", "3d", "penguin", "winter", "one-hand"],
+  "shortDescription": "Lead a growing crowd of penguins home. Spread out to find more, huddle when the wind bites.",
+  "description": "Penguin Parade is a crowd runner with a twist: your penguins have two shapes. Spread out, they pick up every stray on the way and run fast, but the wind freezes the ones on the outside. Huddled together they are slow, warm and narrow enough for a bridge. Pick the better gate, dodge ice and rolling snowballs, and bring as many as you can to the igloo at the end of each stage.",
+  "instructions": "Bring the biggest crowd you can to the igloo.\n\n- Drag left and right to lead. Let go to huddle. On a keyboard, use the arrow keys and hold Space.\n- Run through the gate with the better number.\n- Huddle in the wind and on narrow bridges, or the outer penguins are lost.\n- Every penguin that gets home is worth 10 points, and each stage adds a bonus.",
+  "controls": [
+    { "input": "Drag / Arrow keys", "action": "Lead the crowd" },
+    { "input": "Let go / Hold Space", "action": "Huddle" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 500000, "maxScorePerSecond": 1200, "minDurationMs": 4000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "home-1", "name": "Home for Dinner", "description": "Bring a crowd to the igloo." },
+    { "id": "home-100", "name": "Full House", "description": "Bring 100 penguins home in one stage." },
+    { "id": "stage-5", "name": "Long Winter", "description": "Finish five stages in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Call 20 penguins back (once per run)" }] },
+  "palette": { "bg": "#1c4c8c", "accent": "#ff8f3f", "ink": "#3a1a08", "from": "#7cc8ff", "to": "#ffb8a0" },
+  "released": "2026-12-23",
+  "tips": [
+    "Do the sum before the gate. Plus 20 beats times 2 until you have more than 20 penguins.",
+    "Huddle a moment before the wind starts. The crowd needs half a second to close up.",
+    "A big crowd is wide. On a bridge, steer for the middle first and huddle second."
+  ]
+}

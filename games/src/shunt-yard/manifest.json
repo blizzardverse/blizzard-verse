@@ -1,0 +1,37 @@
+{
+  "slug": "shunt-yard",
+  "title": "Shunt Yard",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "puzzle",
+  "tags": ["sorting", "trains", "3d", "logic", "relaxing", "one-hand"],
+  "shortDescription": "A sorting puzzle on rails. Shunt wagons between sidings until every train carries one kind of load.",
+  "description": "Shunt Yard turns a sorting puzzle into a small railway. Tap a siding to pick up its front wagons and tap another to push them in. Four wagons with the same load make a train, and it leaves the yard at once, which frees the siding. Later yards add more loads and wagons buried in snow, whose load you only see when they reach the front.",
+  "instructions": "Send every wagon away in a train of four with the same load.\n\n- Tap a siding to pick its front wagons, then tap where they should go.\n- Wagons can go to an empty siding, or behind wagons with the same load.\n- Every yard gives you a limited number of moves. Moves you have left over score points.\n- You can undo three times in each yard, but not after a train has left.",
+  "controls": [
+    { "input": "Tap / Click", "action": "Pick a siding, then a target" },
+    { "input": "1 to 8", "action": "The same with numbers" },
+    { "input": "Z", "action": "Undo" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 200000, "maxScorePerSecond": 220, "minDurationMs": 4000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "train-1", "name": "All Aboard", "description": "Send off your first full train." },
+    { "id": "yard-5", "name": "Yard Master", "description": "Clear five yards in one run." },
+    { "id": "yard-12", "name": "Night Shift", "description": "Clear 12 yards in one run." },
+    { "id": "train-40", "name": "Timetable", "description": "Send off 40 trains in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Get eight more moves (once per run)" }] },
+  "palette": { "bg": "#2c2560", "accent": "#ffc531", "ink": "#2a1d3d", "from": "#8a86f0", "to": "#ff9f8a" },
+  "released": "2026-12-23",
+  "tips": [
+    "Empty a siding as early as you can. An empty track is worth more than one tidy pair.",
+    "Trains that leave one after another score more each time, up to five times as much.",
+    "Dig towards snow-covered wagons while you still have a free siding for the surprise."
+  ]
+}

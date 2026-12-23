@@ -1,0 +1,36 @@
+{
+  "slug": "star-swing",
+  "title": "Star Swing",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": ["one-button", "3d", "swinging", "space", "relaxing", "one-hand"],
+  "shortDescription": "Hang from a star, let go, and catch the next one. Every star you touch draws a constellation.",
+  "description": "Star Swing is a one-button flight across the night sky. Hold to throw a rope of light around the nearest star, swing, and let go at the right moment to sail on to the next. Seven stars in a row draw a constellation behind you. Watch out for blue stars that burn away in your hands and for thunder clouds.",
+  "instructions": "Cross as much of the sky as you can without falling into the clouds.\n\n- Hold to hang from the star with the ring around it.\n- Let go while you swing forwards and upwards. A clean release scores extra and starts a chain.\n- Blue stars burn out after a moment. Pink stars drift. Violet stars throw you forwards.\n- Seven new stars complete a constellation for 150 points.",
+  "controls": [
+    { "input": "Hold / Space", "action": "Hang from the nearest star" },
+    { "input": "Let go", "action": "Fly" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 200000, "maxScorePerSecond": 220, "minDurationMs": 2000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "sky-1", "name": "First Constellation", "description": "Hang from seven new stars in one run." },
+    { "id": "sky-5", "name": "Map Maker", "description": "Complete five constellations in one run." },
+    { "id": "perfect-25", "name": "Clean Hands", "description": "Make 25 perfect releases in one run." },
+    { "id": "far-1k", "name": "Across the Sky", "description": "Fly 1,000 metres in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Catch one more star (once per run)" }] },
+  "palette": { "bg": "#101a4e", "accent": "#ffd04a", "ink": "#241a52", "from": "#5f78f0", "to": "#ffb0c8" },
+  "released": "2026-12-23",
+  "tips": [
+    "Let go when Pip is level with your eyes on the way up. Too early and you fly flat, too late and you go straight up.",
+    "Falling is speed. Wait a moment before you grab, and the next swing carries you further.",
+    "On a blue star, take one swing and leave. It will not hold a second one."
+  ]
+}

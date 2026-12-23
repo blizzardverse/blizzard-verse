@@ -1,0 +1,37 @@
+{
+  "slug": "wobble-haul",
+  "title": "Wobble Haul",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "racing",
+  "tags": ["driving", "physics", "3d", "balance", "truck", "one-hand"],
+  "shortDescription": "Drive a tower of cakes, cheese and parcels over the hills without losing the top one. Or all of them.",
+  "description": "Wobble Haul is a delivery run with a load that has other plans. The parcels stand in one tall, springy tower on the back of Pip's truck, and every bump, brake and hilltop makes it sway. Reach the next village before the clock runs out, get paid for each parcel that is still on board, and pick up a taller tower for the next road. Meadow, autumn hills, snow and night, in that order.",
+  "instructions": "Bring as many parcels as you can to the next village.\n\n- Hold right to drive, hold left to brake. On a phone, use the two buttons.\n- The tower leans back when you speed up and forward when you brake.\n- Every village pays more per parcel than the last one, adds time and loads a taller tower.\n- The run ends when the tower is gone, the clock is at zero or the truck is on its roof.",
+  "controls": [
+    { "input": "Right / D", "action": "Drive" },
+    { "input": "Left / A", "action": "Brake, then reverse" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 200000, "maxScorePerSecond": 260, "minDurationMs": 3000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "deliver-1", "name": "Signed For", "description": "Reach the first village with parcels on board." },
+    { "id": "deliver-9", "name": "Steady Hands", "description": "Deliver nine parcels at one village." },
+    { "id": "legs-6", "name": "Long Round", "description": "Reach six villages in one run." },
+    { "id": "air", "name": "Air Mail", "description": "Land a long jump with four parcels still on board." },
+    { "id": "far-1k", "name": "Rural Route", "description": "Drive 1,000 metres in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Load five new parcels (once per run)" }] },
+  "palette": { "bg": "#1d4a86", "accent": "#ff6b4a", "ink": "#ffffff", "from": "#7cc4f5", "to": "#ffd08a" },
+  "released": "2026-12-23",
+  "tips": [
+    "Lift off before a hilltop, not on it. The tower settles while the truck rolls over.",
+    "If the tower sways, wait. Hitting the pedal in the same rhythm makes it worse.",
+    "Speed is fine on a smooth climb. Save the brakes for bumps you can see coming."
+  ]
+}

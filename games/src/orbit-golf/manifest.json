@@ -1,0 +1,38 @@
+{
+  "slug": "orbit-golf",
+  "title": "Orbit Golf",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "sports",
+  "tags": ["golf", "3d", "physics", "space", "aim", "one-hand"],
+  "shortDescription": "Mini golf across tiny planets. Each one pulls the ball, so the straight line is never the way in.",
+  "description": "Orbit Golf puts every hole in space. Pull back, let go, and let the gravity of small round worlds bend your putt around the back. Icy planets keep the ball rolling, sandy ones stop it dead, suns melt it and wormholes spit it out somewhere better. The course never ends, and every hole is checked by the computer before you see it, so there is always a way in.",
+  "instructions": "Sink the ball in as few shots as you can.\n\n- Pull back anywhere on the screen, then let go. The dots show the first part of the flight.\n- Every shot over par costs a spare ball. A birdie or a hole in one gives one back.\n- Leaving the course or touching a sun also costs a ball.\n- Pick up gold crystals on the way for extra points.",
+  "controls": [
+    { "input": "Drag / Mouse", "action": "Pull back to aim, let go to putt" },
+    { "input": "Arrow keys", "action": "Aim and power" },
+    { "input": "Space", "action": "Putt" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 200000, "maxScorePerSecond": 260, "minDurationMs": 3000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "ace", "name": "Hole in One", "description": "Sink a ball with a single shot." },
+    { "id": "ace-5", "name": "Star Player", "description": "Make five holes in one in one run." },
+    { "id": "nine", "name": "Front Nine", "description": "Finish nine holes in one run." },
+    { "id": "eighteen", "name": "Full Round", "description": "Finish 18 holes in one run." },
+    { "id": "warp", "name": "Shortcut", "description": "Putt through a wormhole." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Get two more balls (once per run)" }] },
+  "palette": { "bg": "#141a52", "accent": "#6dffb8", "ink": "#0d2b3a", "from": "#5c74f0", "to": "#ff8ac0" },
+  "released": "2026-12-23",
+  "tips": [
+    "Big planets pull harder. A gentle putt past one swings right around to the far side.",
+    "Aim a little beyond the cup. A slow ball near the ring rolls in by itself.",
+    "On ice the ball keeps rolling, so use half the power you think you need."
+  ]
+}
