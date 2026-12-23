@@ -1,0 +1,36 @@
+{
+  "slug": "deep-drill",
+  "title": "Deep Drill",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "action",
+  "tags": ["digging", "one-hand", "endless", "3d", "upgrades", "gems"],
+  "shortDescription": "Dig for the warm core of the planet while the frost creeps down the tunnel behind you.",
+  "description": "In Deep Drill you steer a small drill machine through earth, clay, slate, jade and amethyst while the frost follows you down. Every gem to the side is worth points and costs time. Embers melt the frost back, boulders fall when you dig out the ground below them, and every 32 metres a warm station lets you choose one of three upgrades. How deep can you get before the ice catches you?",
+  "instructions": "Dig as deep as you can before the frost reaches you.\n\n- Swipe to steer, or use the arrow keys. The drill keeps going in that direction.\n- Collect gems. Rarer gems wait further down.\n- Embers push the frost back up the tunnel.\n- Rock is slow to break, so look for the gap. Boulders can't be drilled, and they fall.\n- At a warm station, choose one upgrade for the rest of the run.",
+  "controls": [
+    { "input": "Swipe / Arrow keys", "action": "Steer the drill" },
+    { "input": "Tap / 1, 2, 3", "action": "Choose an upgrade" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 500000, "maxScorePerSecond": 1500, "minDurationMs": 3000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "depth-100", "name": "Under the Hill", "description": "Dig 100 metres down." },
+    { "id": "depth-250", "name": "Warm Core", "description": "Dig 250 metres down." },
+    { "id": "fossil-3", "name": "Fossil Hunter", "description": "Find three fossils." },
+    { "id": "rich-2000", "name": "Pockets Full", "description": "Collect gems worth 2,000 in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Thaw out and keep digging (once per run)" }] },
+  "palette": { "bg": "#3a2440", "accent": "#ff8a3d", "ink": "#3a1605", "from": "#c08358", "to": "#6a93d2" },
+  "released": "2026-12-23",
+  "tips": [
+    "Rock takes four times as long as earth. A detour of two blocks is almost always faster.",
+    "Never stop right under a boulder. Dig past it and let it fall behind you.",
+    "Take the sharper drill first. Speed makes every other upgrade worth more."
+  ]
+}

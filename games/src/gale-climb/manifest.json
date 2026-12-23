@@ -1,0 +1,36 @@
+{
+  "slug": "gale-climb",
+  "title": "Gale Climb",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "category": "arcade",
+  "tags": ["one-button", "platformer", "endless", "3d", "penguin", "skill"],
+  "shortDescription": "Run around a tower in the clouds, jump, and open your umbrella to ride the wind higher.",
+  "description": "Gale Climb is a one-button platformer wrapped around an endless tower. Pip runs by himself; you decide when he jumps and when his umbrella opens. A tailwind carries you over wide gaps, a headwind holds you back, and an updraft lifts you a whole floor. Climb through morning, storm, northern lights and golden hour, collect coins for new umbrellas, and see how high the wind will take you.",
+  "instructions": "Climb as high as you can.\n\n- Tap to jump. Hold to open the umbrella and glide. On a keyboard, use Space.\n- Watch the streaks in the air. They show which way the wind blows.\n- Over a spinning fan the wind blows up. Keep the umbrella open and you rise.\n- Cracked slabs fall soon after you land. Storm clouds flip the umbrella inside out.",
+  "controls": [
+    { "input": "Tap / Space", "action": "Jump" },
+    { "input": "Hold / Hold Space", "action": "Open the umbrella" },
+    { "input": "Esc", "action": "Pause" }
+  ],
+  "devices": ["desktop", "tablet", "mobile"],
+  "orientation": "any",
+  "minViewport": { "width": 320, "height": 480 },
+  "aspectRatio": "16:9",
+  "capabilities": { "restart": true, "mute": true, "save": true },
+  "scoring": { "enabled": true, "maxScore": 20000, "maxScorePerSecond": 12, "minDurationMs": 2000, "lowerIsBetter": false, "replay": "none" },
+  "achievements": [
+    { "id": "height-100", "name": "Above the Clouds", "description": "Climb 100 metres." },
+    { "id": "height-250", "name": "Once Around the Sky", "description": "Climb 250 metres." },
+    { "id": "glide-6", "name": "Long Way Down", "description": "Glide for six seconds without landing." },
+    { "id": "bounce-25", "name": "Mushroom Season", "description": "Bounce 25 times in one run." }
+  ],
+  "ads": { "interstitial": true, "rewarded": [{ "name": "continue", "label": "Float back up (once per run)" }] },
+  "palette": { "bg": "#174b78", "accent": "#ff6a4d", "ink": "#3a0f06", "from": "#58c4e0", "to": "#ffc98a" },
+  "released": "2026-12-23",
+  "tips": [
+    "Let go of the button just before the next island. The umbrella makes you float past it.",
+    "In a headwind, jump late and keep the umbrella shut until you are over the gap.",
+    "On an updraft, a small jump is enough. Open up as soon as you stop rising."
+  ]
+}
