@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // Self-contained server bundle for the distroless container path (Dockerfile). Vercel ignores it.
   output: "standalone",
+  // The deploy checks the app only. Tests and tooling are checked by `pnpm typecheck`.
+  typescript: { tsconfigPath: "tsconfig.build.json" },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: remoteImagePatterns(),

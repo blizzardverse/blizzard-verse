@@ -60,6 +60,8 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 # Copied as root:root (default) → the non-root runtime user cannot modify application code.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+# Games, key art and icons. `next start` serves them; the standalone output leaves them out.
+COPY --from=build /app/public ./public
 USER 65532:65532
 EXPOSE 3000
 # Entrypoint of the distroless image is /nodejs/bin/node.

@@ -15,6 +15,9 @@ coverage
 test-results
 playwright-report
 tests
+playwright.config.ts
+vitest.config.ts
+public/play
 *.tsbuildinfo
 *.pem
 *.key
