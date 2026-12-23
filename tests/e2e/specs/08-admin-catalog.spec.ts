@@ -1,5 +1,5 @@
-/** Journey 8: an admin creates a category and adds a game to it. */
-import { test, expect, uniqueSuffix } from "../support/fixtures";
+/** Journey 8: an admin creates a category with a game in it, and a collection for the public site. */
+import { test, expect, jsonOf, uniqueSuffix } from "../support/fixtures";
 import { storageStatePath } from "../support/creds";
 
 test.use({ storageState: storageStatePath("owner") });
@@ -40,6 +40,28 @@ test.describe("journey 8: categories and games", () => {
 
     // Drafts are invisible to the public.
     expect((await api.get(`/api/v1/games/${slug}`)).status()).toBe(404);
+  });
+
+  test("a collection made in the admin is on the site, and gone again when it is hidden", async ({ adminApi, anonPage }) => {
+    const api = await adminApi("owner");
+    const id = uniqueSuffix(), slug = `e2e-shelf-${id}`, name = `E2E Shelf ${id}`;
+    const found = await jsonOf<{ items: { id: string; slug: string }[] }>(await api.get("/api/admin/games?q=sky-stack"));
+    const gameIds = found.items.filter((g) => g.slug === "sky-stack").map((g) => g.id);
+    expect(gameIds).toHaveLength(1);
+    const visitor = await anonPage();
+    expect((await visitor.goto(`/collections/${slug}`))?.status()).toBe(404);
+
+    const body = { name, slug, description: "Made for this test.", artwork: null, visible: true, gameIds };
+    const made = await api.post("/api/admin/collections", body);
+    expect(made.status(), await made.text()).toBe(201);
+    const { collection } = await jsonOf<{ collection: { id: string } }>(made);
+    expect((await visitor.goto(`/collections/${slug}`))?.status()).toBe(200);
+    await expect(visitor.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(visitor.getByRole("main").getByRole("link", { name: /Sky Stack/ })).toBeVisible();
+
+    const hidden = await api.put(`/api/admin/collections/${collection.id}`, { ...body, visible: false });
+    expect(hidden.status(), await hidden.text()).toBe(200);
+    expect((await visitor.goto(`/collections/${slug}`))?.status()).toBe(404);
   });
 
   test("server-side validation errors are shown on the form", async ({ page }) => {

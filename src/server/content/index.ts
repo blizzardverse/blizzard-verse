@@ -4,12 +4,13 @@ import { CATEGORIES, COLLECTIONS, GAMES, SEARCH_INDEX, gameBySlug, isNew, newest
 import { lockup, theme } from "@/content/lockup";
 import { pageTexts } from "@/content/pages";
 import { norm } from "@/content/search";
-import type { CategorySlug, Game } from "@/content/types";
+import type { CategorySlug, Collection, Game } from "@/content/types";
 import { cols } from "@/server/db/collections";
 import { queryTimeout } from "@/server/db/client";
 import { DEFAULT_SETTINGS, getPublicSite } from "@/server/services/settings";
 import { getGameBySlug, listGames, publishedGameFilter } from "@/server/services/games/public";
 import { getStaticPage } from "@/server/services/pages/public";
+import { getCollectionBySlug, listCollections } from "@/server/services/taxonomy/public";
 import type { GameCardDTO, GameDetailDTO, LaunchDTO, PublicSiteDTO, SeoDTO } from "@/types/dto";
 import { fromCms, servicesConfigured } from "./cms";
 
@@ -135,9 +136,19 @@ export const getCategories = cache(async () => {
   return CATEGORIES.map((c) => ({ ...c, games: games.filter((g) => g.category === c.slug) })).filter((c) => c.games.length > 0);
 });
 
+/** Collections made in the admin come after ours; one with the same address replaces ours. */
+const getOwnCollections = cache(async (): Promise<Collection[]> => fromCms("collections", async () => {
+  const list = (await listCollections()).slice(0, 24);
+  const full = await Promise.all(list.map((c) => getCollectionBySlug(c.slug)));
+  return full.flatMap((c) => (c && c.games.length > 0 ? [{ slug: c.slug, name: c.name, intro: c.description, games: c.games.map((g) => g.slug) }] : []));
+}, []));
+
 export const getCollections = cache(async () => {
-  const by = new Map((await getGames()).map((g) => [g.slug, g]));
-  return COLLECTIONS.map((c) => ({ ...c, games: c.games.flatMap((s) => by.get(s) ?? []) })).filter((c) => c.games.length > 0);
+  const [games, own] = await Promise.all([getGames(), getOwnCollections()]);
+  const by = new Map(games.map((g) => [g.slug, g])), edited = new Map(own.map((c) => [c.slug, c]));
+  return [...COLLECTIONS.map((c) => edited.get(c.slug) ?? c), ...own.filter((c) => !COLLECTIONS.some((x) => x.slug === c.slug))]
+    .map((c) => ({ ...c, games: c.games.flatMap((s) => by.get(s) ?? []) }))
+    .filter((c) => c.games.length > 0);
 });
 
 export interface PublicPage { slug: string; title: string; description: string; body: string; updated: string; seo: SeoDTO | null }
