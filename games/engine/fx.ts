@@ -61,7 +61,7 @@ export class Weather {
 /** A ribbon that follows a moving point: slashes, drift marks, comet tails. */
 export class Ribbon {
   mesh: THREE.Mesh; private pos: Float32Array; private alpha: Float32Array; private pts: { x: number; y: number; z: number; w: number; nx: number; ny: number; nz: number; t: number }[] = [];
-  constructor(private max: number, color: THREE.ColorRepresentation, private life = 0.4, o: { additive?: boolean; opacity?: number; glow?: number } = {}) {
+  constructor(private max: number, color: THREE.ColorRepresentation, private life = 0.4, private o: { additive?: boolean; opacity?: number; glow?: number; /** Pointed at both ends, like the flash of a blade. */ taper?: boolean } = {}) {
     const g = new THREE.BufferGeometry(); this.pos = new Float32Array(max * 6); this.alpha = new Float32Array(max * 8); g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(this.alpha, 4)); const ix: number[] = []; for (let i = 0; i < max - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix); g.setDrawRange(0, 0);
     const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(o.glow ?? 1), vertexColors: true, transparent: true, opacity: o.opacity ?? 1, depthWrite: false, side: THREE.DoubleSide, blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending }); bend(m); this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 940;
   }
@@ -70,7 +70,7 @@ export class Ribbon {
   shift(dx: number, dy: number, dz: number) { for (const p of this.pts) { p.x += dx; p.y += dy; p.z += dz; } }
   update(dt: number) {
     for (const p of this.pts) p.t += dt; while (this.pts.length && this.pts[0]!.t > this.life) this.pts.shift(); const n = this.pts.length;
-    for (let i = 0; i < n; i++) { const p = this.pts[i]!, k = i * 6, a = clamp(1 - p.t / this.life), w = p.w; this.pos[k] = p.x - p.nx * w; this.pos[k + 1] = p.y - p.ny * w; this.pos[k + 2] = p.z - p.nz * w; this.pos[k + 3] = p.x + p.nx * w; this.pos[k + 4] = p.y + p.ny * w; this.pos[k + 5] = p.z + p.nz * w; for (let s = 0; s < 2; s++) { const c = i * 8 + s * 4; this.alpha[c] = this.alpha[c + 1] = this.alpha[c + 2] = 1; this.alpha[c + 3] = p.w <= 0 ? 0 : a; } }
+    for (let i = 0; i < n; i++) { const p = this.pts[i]!, k = i * 6, a = clamp(1 - p.t / this.life), w = this.o.taper ? p.w * Math.pow(a, 0.75) * Math.min(1, (n - 1 - i) / 3) : p.w; this.pos[k] = p.x - p.nx * w; this.pos[k + 1] = p.y - p.ny * w; this.pos[k + 2] = p.z - p.nz * w; this.pos[k + 3] = p.x + p.nx * w; this.pos[k + 4] = p.y + p.ny * w; this.pos[k + 5] = p.z + p.nz * w; for (let s = 0; s < 2; s++) { const c = i * 8 + s * 4; this.alpha[c] = this.alpha[c + 1] = this.alpha[c + 2] = 1; this.alpha[c + 3] = p.w <= 0 ? 0 : a; } }
     const g = this.mesh.geometry; g.setDrawRange(0, Math.max(0, n - 1) * 6); g.attributes.position!.needsUpdate = true; g.attributes.color!.needsUpdate = true;
   }
   clear() { this.pts.length = 0; this.mesh.geometry.setDrawRange(0, 0); }
