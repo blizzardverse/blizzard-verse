@@ -1,0 +1,124 @@
+/**
+ * What a player sees must be what the game does. The autopilot tests share a game's own idea of
+ * the world, so they can't notice when the picture disagrees with it. These look at the picture.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+interface Matrix { elements: number[] }
+interface Instanced { isInstancedMesh?: boolean; name: string; count: number; instanceMatrix: { array: Float32Array; count: number }; computeBoundingSphere(): void }
+interface Three { Raycaster: new () => { far: number; set(o: unknown, d: unknown): void; intersectObjects(l: unknown[], deep: boolean): unknown[] }; Vector3: new (x: number, y: number, z: number) => unknown; Matrix4: new () => Matrix }
+interface Hooks {
+  phase: string; score: number; state: Record<string, unknown> & { phase: string };
+  start(): void; menu(): void; auto(v: boolean): void; seed(n: number): void; step(n?: number, dt?: number, draw?: boolean): void;
+  game: { scene: { traverse(f: (o: Instanced) => void): void }; input: { emit(type: string, v?: unknown): void }; slow: number };
+}
+type GameWindow = Window & { __BV_TEST__: Hooks & Record<string, (...a: number[]) => unknown>; __THREE: Three };
+
+async function open(page: Page, slug: string) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`/play/${slug}/?manual&bg&q=low`);
+  await page.waitForFunction(() => "__BV_TEST__" in window, null, { timeout: 60_000 });
+  return errors;
+}
+test.use({ viewport: { width: 640, height: 400 } });
+
+test("Helix Plunge: the ball falls through every gap and only through gaps", async ({ page }) => {
+  await open(page, "helix-plunge");
+  const r = await page.evaluate(() => {
+    const { __BV_TEST__: t, __THREE: T } = window as unknown as GameWindow, floors: Instanced[] = [];
+    t.game.scene.traverse((o) => { if (o.isInstancedMesh && o.instanceMatrix.count === 14 * 18) floors.push(o); });
+    const ray = new T.Raycaster(), n = { fellThroughFloor: 0, fellThroughGap: 0, bouncedOnFloor: 0, bouncedOnGap: 0 };
+    /** Is a piece of the floor drawn under the ball? */
+    const under = (y: number) => { ray.set(new T.Vector3(0, y + 0.6, 2), new T.Vector3(0, -1, 0)); ray.far = 1.2; for (const o of floors) o.computeBoundingSphere(); return ray.intersectObjects(floors, false).length > 0; };
+    t.start(); let speed = 0;
+    for (let i = 0; i < 3000; i++) {
+      const before = t.state as unknown as { idx: number; y: number }, drawn = under(-before.idx * 2.75);
+      t.game.input.emit("drag", { dx: 3 }); t.step(1, 1 / 60, false);
+      const now = t.state as unknown as { idx: number; y: number; phase: string; done: boolean };
+      if (now.phase !== "play") { t.start(); speed = 0; continue; }
+      const next = now.y - before.y;
+      if (now.idx > before.idx) n[drawn ? "fellThroughFloor" : "fellThroughGap"]++;
+      else if (speed < 0 && next > 0 && !now.done) n[drawn ? "bouncedOnFloor" : "bouncedOnGap"]++;
+      speed = next;
+    }
+    return n;
+  });
+  expect(r).toMatchObject({ fellThroughFloor: 0, bouncedOnGap: 0 });
+  expect(r.fellThroughGap).toBeGreaterThan(5);
+  expect(r.bouncedOnFloor).toBeGreaterThan(5);
+});
+
+test("Hop Crossing: every car and train drives forwards", async ({ page }) => {
+  await open(page, "hop-crossing");
+  const r = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, seen = { left: 0, right: 0, trains: 0 }, backwards: string[] = [];
+    /** Name, place and the way the front points, for everything on wheels. Cars look towards -z and locomotives towards -x in their own space. */
+    const list = () => { const l: { k: string; x: number; z: number; front: number }[] = []; t.game.scene.traverse((o) => { const loco = /Locomotive/.test(o.name); if (!o.isInstancedMesh || !(loco || /^(sedan|suv|hatchback|taxi|police|van|truck|delivery|garbage|fire|ambulance|tractor)/i.test(o.name))) return; for (let i = 0; i < o.count; i++) { const m = o.instanceMatrix.array, a = i * 16; l.push({ k: o.name, x: m[a + 12]!, z: m[a + 14]!, front: loco ? -m[a]! : -m[a + 8]! }); } }); return l; };
+    for (const seed of [3, 7, 21]) {
+      t.seed(seed); t.start(); t.step(2, 1 / 60, false);
+      for (let i = 0; i < 900; i++) {
+        const a = list(); t.step(1, 1 / 60, false); const b = list(); if (i % 20) continue;
+        for (const q of a) { const w = b.find((v) => v.k === q.k && Math.abs(v.z - q.z) < 0.01 && Math.abs(v.x - q.x) < 1.2 && v.x !== q.x); if (!w) continue; const go = Math.sign(w.x - q.x); if (Math.sign(q.front) !== go) backwards.push(q.k); if (/Locomotive/.test(q.k)) seen.trains++; else seen[go > 0 ? "right" : "left"]++; }
+      }
+    }
+    return { seen, backwards: [...new Set(backwards)] };
+  });
+  expect(r.backwards).toEqual([]);
+  expect(Math.min(r.seen.left, r.seen.right)).toBeGreaterThan(20);
+  expect(r.seen.trains).toBeGreaterThan(0);
+});
+
+test("Ice Serpent: every edge leads to the other side", async ({ page }) => {
+  await open(page, "ice-serpent");
+  for (const dir of ["right", "down", "left", "up"]) {
+    const r = await page.evaluate((d) => {
+      const t = (window as unknown as GameWindow).__BV_TEST__, axis = d === "left" || d === "right" ? "x" : "y";
+      t.seed(9); t.start(); if (d === "left") { t.game.input.emit("dir", "down"); t.step(20, 1 / 60, false); } if (d !== "right") t.game.input.emit("dir", d);
+      let jumps = 0, was = (t.state as unknown as Record<string, number>)[axis]!;
+      for (let i = 0; i < 700 && t.phase === "play" && !t.state.dead; i++) { t.step(1, 1 / 60, false); const now = (t.state as unknown as Record<string, number>)[axis]!; if (Math.abs(now - was) > 5) jumps++; was = now; }
+      return { jumps, dead: t.state.dead };
+    }, dir);
+    expect(r.dead, dir).toBe(false);
+    expect(r.jumps, dir).toBeGreaterThan(1);
+  }
+});
+
+test("Gale Climb: every gap can be crossed, and the wide ones say how", async ({ page }) => {
+  await open(page, "gale-climb");
+  const bad = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, out: unknown[] = []; let n = 0;
+    for (let seed = 1; seed <= 25; seed++) for (const height of [0, 60, 130, 220]) {
+      t.seed(seed * 7); t.start(); t.warp!(height);
+      for (const gap of t.reach!() as { from: string; tap: number; hold: number; sign: number }[]) { n++; if (gap.from === "mush" ? gap.tap < 1 : gap.sign ? gap.hold < 0.85 : gap.tap < 0.6) out.push(gap); }
+    }
+    return { n, out: out.slice(0, 5) };
+  });
+  expect(bad.n).toBeGreaterThan(500);
+  expect(bad.out).toEqual([]);
+});
+
+test("Hoop Heat: a miss costs a ball, a basket gives it back, and none left ends the run", async ({ page }) => {
+  await open(page, "hoop-heat");
+  const r = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, balls = () => t.state.balls as number; t.seed(5); t.start(); t.step(40, 1 / 60, false);
+    const start = balls(); t.shoot!(0, 0); const thrown = balls(); t.step(80, 1 / 60, false); const scored = balls(); let shots = 0;
+    for (let i = 0; i < 3000 && t.phase === "play"; i++) { const b = balls(); if (i % 60 === 0) { t.shoot!(3, 1.9); if (balls() < b) shots++; } t.step(1, 1 / 60, false); }
+    return { start, thrown, scored, shots, left: balls(), phase: t.phase };
+  });
+  expect(r).toMatchObject({ start: 10, thrown: 9, left: 0, phase: "over" });
+  expect(r.scored).toBeGreaterThanOrEqual(10);
+  expect(r.shots).toBe(r.scored);
+});
+
+test("Sixer Smash: a won chase leads to the next one, whatever the server says by then", async ({ page }) => {
+  await open(page, "sixer-smash");
+  // Nothing a running game needs may still have to come from the server.
+  await page.route("**/play/**", (r) => r.fulfill({ status: 404, body: "" }));
+  const chase = await page.evaluate(async () => {
+    const t = (window as unknown as GameWindow).__BV_TEST__; t.seed(3); t.start(); t.auto(true);
+    for (let i = 0; i < 400 && (t.state.chase as number) < 3 && t.phase !== "over"; i++) { t.step(30, 1 / 60, false); await new Promise((r) => setTimeout(r, 0)); }
+    return t.state.chase;
+  });
+  expect(chase).toBe(3);
+});

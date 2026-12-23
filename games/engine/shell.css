@@ -1,5 +1,5 @@
-@font-face{font-family:BVD;src:url(../_a/display.woff2) format("woff2");font-weight:820;font-stretch:50% 150%;font-display:swap}
-@font-face{font-family:BVT;src:url(../_a/text.woff2) format("woff2");font-weight:500 800;font-display:swap}
+@font-face{font-family:BVD;src:url(../display.woff2) format("woff2");font-weight:820;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:BVT;src:url(../text.woff2) format("woff2");font-weight:500 800;font-display:swap}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg,#101a2c);color:#fff;font:600 15px/1.4 BVT,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
@@ -29,6 +29,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .pop small{display:block;font:750 15px/1.3 BVT,sans-serif;letter-spacing:0;color:#fff;margin-top:9px;text-shadow:var(--line),0 2.5px 0 var(--o)}
 @keyframes pop{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.06);opacity:1}30%{transform:scale(1)}72%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:0}}
 .tag{position:absolute;left:0;top:0;font:var(--d);font-size:20px;font-stretch:115%;color:var(--c,#fff);text-shadow:var(--line),0 3px 0 var(--o);animation:tag .8s ease-out both;white-space:nowrap}
+.tip{position:absolute;left:0;top:0;padding:8px 14px 9px;border-radius:14px;background:#fff;color:#141b38;font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;opacity:0;transition:opacity .15s;box-shadow:0 4px 0 rgb(8 14 28/.28)}.tip.on{opacity:1}.tip::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:0 0 4px;background:#fff;transform:rotate(45deg)}
 @keyframes tag{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-46px}}
 .veil{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column}
 .veil.show{opacity:1;visibility:visible;transition:opacity .28s}

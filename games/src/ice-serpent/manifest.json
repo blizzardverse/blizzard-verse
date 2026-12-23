@@ -12,8 +12,8 @@
     "3d"
   ],
   "shortDescription": "A smooth 3D snake on a frozen pond. Eat, grow, and never bite your own tail.",
-  "description": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The longer you get, the faster and tighter it becomes.",
-  "instructions": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Do not hit the walls, the rocks or your own body.",
+  "description": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The pond has no dead ends: dive into the snow at one edge and you come out on the far side. The longer you get, the faster and tighter it becomes.",
+  "instructions": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- The edges are open. Leave on one side and you come back on the other.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Rocks and your own body end the run.",
   "controls": [
     {
       "input": "Swipe / Arrow keys / WASD",
@@ -85,7 +85,7 @@
   "released": "2026-12-01",
   "tips": [
     "Move in long, tidy loops. Tight turns box you in once the body is long.",
-    "Gems melt fast. Go for one only if your path out of there is clear.",
+    "An edge is often the shortest way to a berry. A yellow arrow shows where you will come out.",
     "Follow your own tail when you need time. The space it leaves is always safe."
   ]
 }

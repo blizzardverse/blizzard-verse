@@ -68,7 +68,7 @@ export default async function GamePage({ params }: { params: Params }) {
               {game.controls.length ? (
                 <section aria-labelledby="ctl-h">
                   <h2 id="ctl-h">Controls</h2>
-                  <dl className="controls">{game.controls.map((c) => <div key={c.input}><dt>{c.input.split(" / ").map((k) => <kbd key={k}>{k}</kbd>)}</dt><dd>{c.action}</dd></div>)}</dl>
+                  <dl className="controls">{game.controls.map((c) => <div key={c.input}><dt>{c.input.split(" / ").map((k) => <kbd key={k}>{k}</kbd>)}</dt><dd>{c.action}</dd></div>)}{game.launch?.kind === "built-in" ? <div><dt><kbd>F</kbd></dt><dd>Full screen, and Esc to leave it</dd></div> : null}</dl>
                 </section>
               ) : null}
               {game.how ? <section aria-labelledby="how-h"><h2 id="how-h">How to play</h2><Prose>{game.how}</Prose></section> : null}

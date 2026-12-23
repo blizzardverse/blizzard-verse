@@ -65,6 +65,17 @@ describe("payload hardening", () => {
     expect(parseGameMessage(go)).toMatchObject({ stats: { moves: 3 } });
     expect(Reflect.get({}, "polluted")).toBeUndefined();
   });
+  it("takes loading news and the F key only in their exact form", () => {
+    const parse = (type: string, payload?: unknown) => parseGameMessage({ bv: 1, type, ...(payload === undefined ? {} : { payload }) });
+    expect(parse("progress", { value: 0.5 })).toEqual({ type: "progress", value: 0.5 });
+    for (const value of [-0.1, 1.1, Number.NaN, "1", null]) expect(parse("progress", { value })).toBeNull();
+    expect(parse("failed", { why: "files" })).toEqual({ type: "failed", why: "files" });
+    for (const why of ["<b>", "", undefined, 1]) expect(parse("failed", { why })).toBeNull();
+    expect(parse("fullscreen")).toEqual({ type: "fullscreen" });
+    expect(parse("fullscreen", { on: false, url: "https://x.test" })).toEqual({ type: "fullscreen", on: false });
+    expect(parse("fullscreen", { on: "yes" })).toBeNull();
+  });
+
   it("caps event names and achievement ids", () => {
     expect(parseGameMessage({ bv: 1, type: "event", payload: { name: "n".repeat(65) } })).toBeNull();
     expect(parseGameMessage({ bv: 1, type: "achievement", payload: { id: "<img>" } })).toBeNull();

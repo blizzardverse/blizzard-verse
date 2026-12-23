@@ -11,8 +11,11 @@ export function gameBySlug(slug: string): Game | null {
   return BY_SLUG.get(slug) ?? null;
 }
 
-/** Where a built-in game is served from. */
-export const playUrl = (slug: string): string => `/play/${slug}/index.html`;
+/**
+ * Where a built-in game is served from. Browsers were once told to keep this file for a week, and an
+ * old copy asks for scripts that no longer exist. The number makes it a new address.
+ */
+export const playUrl = (slug: string): string => `/play/${slug}/index.html?v=2`;
 
 export function gamesBySlugs(slugs: readonly string[]): Game[] {
   return slugs.flatMap((s) => BY_SLUG.get(s) ?? []);

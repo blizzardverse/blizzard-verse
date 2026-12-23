@@ -1044,7 +1044,7 @@
     "action": "Flag"
    },
    {
-    "input": "Arrow keys, Space, F",
+    "input": "Arrow keys, Space, X",
     "action": "Move, break, flag"
    }
   ],
@@ -1277,7 +1277,7 @@
   "title": "Gale Climb",
   "line": "Run around a tower in the clouds, jump, and open your umbrella to ride the wind higher.",
   "about": "Gale Climb is a one-button platformer wrapped around an endless tower. Pip runs by himself; you decide when he jumps and when his umbrella opens. A tailwind carries you over wide gaps, a headwind holds you back, and an updraft lifts you a whole floor. Climb through morning, storm, northern lights and golden hour, collect coins for new umbrellas, and see how high the wind will take you.",
-  "how": "Climb as high as you can.\n\n- Tap to jump. Hold to open the umbrella and glide. On a keyboard, use Space.\n- Watch the streaks in the air. They show which way the wind blows.\n- Over a spinning fan the wind blows up. Keep the umbrella open and you rise.\n- Cracked slabs fall soon after you land. Storm clouds flip the umbrella inside out.",
+  "how": "Climb as high as you can.\n\n- Tap to jump. A tap is enough for the short gaps.\n- An umbrella sign means the gap is wide: press and keep holding, and Pip glides across. On a keyboard, use Space.\n- A sign with an arrow means the wind blows up there. Keep the umbrella open and you rise.\n- If you only just miss an edge, Pip grabs it and pulls himself up.\n- Cracked slabs fall soon after you land. Storm clouds flip the umbrella inside out.",
   "controls": [
    {
     "input": "Tap / Space",
@@ -1580,8 +1580,8 @@
   "slug": "hoop-heat",
   "title": "Hoop Heat",
   "line": "Flick the ball, hear the swish, catch fire. The hoop starts moving when you do.",
-  "about": "Hoop Heat is a pure flick-shot basketball game. Swipe towards the hoop, sink shots back to back and the ball catches fire for bonus points. The hoop slides, rises and backs away as your streak grows, and the clock only refills when you score.",
-  "how": "Score as many baskets as you can before the clock runs out.\n\n- Flick up towards the hoop to shoot.\n- Clean shots with no rim are worth more.\n- Three in a row sets the ball on fire for double points.\n- Every basket adds time.",
+  "about": "Hoop Heat is a flick-shot basketball game with a rack of ten balls and a running clock. Sink a shot and the ball comes back to you. Miss, and it is gone. Swish it and you get a spare. Baskets in a row set the ball on fire for bonus points, while the hoop slides, rises and backs away from you.",
+  "how": "Score as many baskets as you can before the balls or the clock run out.\n\n- Flick up towards the hoop to shoot. You start with ten balls.\n- A miss costs a ball. A basket gives it back, and a clean swish adds one more.\n- Every basket also adds time.\n- Three in a row sets the ball on fire for double points.",
   "controls": [
    {
     "input": "Flick / Drag and release",
@@ -1593,8 +1593,8 @@
    }
   ],
   "tips": [
-   "Follow through straight. A flick that ends to one side sends the ball to that side.",
-   "A clean swish pays more than a bank shot, so aim just past the front rim.",
+   "Take your time over each shot. A rushed miss costs a ball, and there are only ten.",
+   "A clean swish pays more and gives you a spare ball, so aim just past the front rim.",
    "Once the hoop moves, shoot at where it will be, not where it is."
   ],
   "category": "sports",
@@ -1638,7 +1638,7 @@
   "rewards": [
    {
     "name": "continue",
-    "label": "15 more seconds on the clock (once per run)"
+    "label": "15 more seconds and 5 more balls (once per run)"
    }
   ],
   "breaks": true,
@@ -1777,8 +1777,8 @@
   "slug": "ice-serpent",
   "title": "Ice Serpent",
   "line": "A smooth 3D snake on a frozen pond. Eat, grow, and never bite your own tail.",
-  "about": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The longer you get, the faster and tighter it becomes.",
-  "how": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Do not hit the walls, the rocks or your own body.",
+  "about": "Ice Serpent brings the classic snake game into 3D. Glide a glossy serpent around a frozen pond, eat warm berries to grow, grab melting gems for bonus points and slip through portals. The pond has no dead ends: dive into the snow at one edge and you come out on the far side. The longer you get, the faster and tighter it becomes.",
+  "how": "Eat berries and grow as long as you can.\n\n- Turn with swipes or arrow keys.\n- The edges are open. Leave on one side and you come back on the other.\n- Berries add a segment. Gems melt away fast but pay five times more.\n- Rocks and your own body end the run.",
   "controls": [
    {
     "input": "Swipe / Arrow keys / WASD",
@@ -1787,7 +1787,7 @@
   ],
   "tips": [
    "Move in long, tidy loops. Tight turns box you in once the body is long.",
-   "Gems melt fast. Go for one only if your path out of there is clear.",
+   "An edge is often the shortest way to a berry. A yellow arrow shows where you will come out.",
    "Follow your own tail when you need time. The space it leaves is always safe."
   ],
   "category": "arcade",

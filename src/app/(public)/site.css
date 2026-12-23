@@ -567,6 +567,8 @@ html[data-motion="reduce"] .foot-pip { left: var(--pad, 18px); }
 .player-go .btn { min-height: 84px; padding-inline: 2em 2.2em; font-size: 1.625rem; border-radius: 28px; box-shadow: inset 0 -8px 0 var(--lip), 0 20px 40px -18px color-mix(in srgb, var(--lip) 80%, #000); }
 .player-wait { position: absolute; inset: 0; background: var(--deep); }
 .player-wait::after { content: ""; position: absolute; left: 50%; top: 50%; width: 92px; height: 102px; margin: -51px 0 0 -46px; background: url(/art/globe.webp) center / contain no-repeat; animation: globe-shake 0.9s infinite; }
+.player-meter { position: absolute; left: 50%; top: calc(50% + 78px); width: min(210px, 54%); height: 9px; translate: -50% 0; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / 0.18); }
+.player-meter u { display: block; height: 100%; border-radius: 9px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s var(--out); }
 .player-fail { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: var(--deep); }
 .player-fail p { max-width: 38ch; margin: 0; font-size: 1.125rem; font-weight: 650; }
 .player-bar { display: flex; align-items: center; gap: 4px; min-height: 68px; padding: 8px 12px 8px clamp(16px, 2vw, 28px); }

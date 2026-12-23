@@ -69,8 +69,8 @@ const nextConfig: NextConfig = {
         source: "/((?!admin|api|play).*)",
         headers: [{ key: "Content-Security-Policy", value: publicCsp }, { key: "X-Frame-Options", value: "DENY" }, { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }, { key: "Permissions-Policy", value: quiet }],
       },
-      { source: "/play/:path*", headers: [{ key: "Content-Security-Policy", value: PLAY_CSP }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Permissions-Policy", value: quiet }, { key: "X-Robots-Tag", value: "noindex" }, { key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=604800" }] },
-      // Shared engine code has a hash in its name, models and sounds a version in their address.
+      { source: "/play/:path*", headers: [{ key: "Content-Security-Policy", value: PLAY_CSP }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Permissions-Policy", value: quiet }, { key: "X-Robots-Tag", value: "noindex" }, { key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
+      // Only the start page keeps its name, so it is asked for every time. Everything it loads has a hash in its name or a version in its address.
       { source: "/play/_a/:path*", headers: [{ key: "Cache-Control", value: YEAR }] },
       { source: "/art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
       { source: "/(admin|api)/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, { key: "X-DNS-Prefetch-Control", value: "off" }] },

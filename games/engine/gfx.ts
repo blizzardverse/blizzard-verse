@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Grade, Post } from "./post";
 import { noiseTexture } from "./tex";
 import { clamp } from "./util";
+import { within } from "./net";
 import type { Quality } from "./sdk";
 
 export type Tier = "low" | "medium" | "high";
@@ -174,7 +175,7 @@ export class Gfx {
     this.tier = t; this.cfg = TIERS[t]; const c = this.cfg, r = this.renderer;
     r.shadowMap.enabled = c.shadow > 0; this.sun.castShadow = c.shadow > 0; if (c.shadow) { this.sun.shadow.mapSize.set(c.shadow, c.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null as any; }
     U.detail.value = c.detail ? 1 : 0; this.swap(this.scene);
-    if (c.post && !this.post && !this.postLoading) { this.postLoading = true; try { const { Post: P } = await import("./post"); this.post = new P(r, this.scene, this.camera); } catch (e) { console.warn("effects unavailable", e); } this.postLoading = false; }
+    if (c.post && !this.post && !this.postLoading) { this.postLoading = true; await within(import("./post").then(({ Post: P }) => { this.post = new P(r, this.scene, this.camera); this.post.set(this.world?.grade ?? {}); this.post.resize(this.w, this.h); }).catch((e: unknown) => console.warn("effects unavailable", e)).finally(() => { this.postLoading = false; }), 8000, undefined); }
     if (this.world) this.setWorld(this.world); this.resize(); for (const f of this.onTier) f(t);
   }
   /** Low uses the cheap twin of each material; Medium and High use the physically based one. */
@@ -225,8 +226,13 @@ export class Gfx {
   /** Moves shader time without drawing (used when a test fast-forwards). */
   advance(dt: number) { U.time.value += dt; }
   render(dt: number) { this.renderer.info.reset(); U.time.value += dt; if (this.cfg.post && this.post) { this.renderer.toneMapping = THREE.NoToneMapping; this.post.render(dt); } else { this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.render(this.scene, this.camera); } }
-  /** Compiles every shader up front so nothing stutters the first time it appears. */
-  async warm() { try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* compile lazily instead */ } }
+  /** Compiles every shader up front and in the background, so nothing stutters the first time it appears. Gives up waiting after a while; the rest then compiles as it is drawn. */
+  async warm() {
+    const r = this.renderer, into = this.cfg.post && this.post ? this.post.composer.inputBuffer : null; r.toneMapping = into ? THREE.NoToneMapping : THREE.NeutralToneMapping; r.setRenderTarget(into); let all: Promise<unknown> = Promise.resolve();
+    try { all = r.compileAsync(this.scene, this.camera).catch(() => undefined); } catch { /* compile lazily instead */ } finally { r.setRenderTarget(null); } await within(all, 6000, undefined);
+  }
+  /** The driver came back after a reset: everything drawn once, such as reflections, has to be drawn again. */
+  async revived() { this.envs.clear(); this.post?.dispose(); this.post = null; await this.setTier(this.tier); }
   /** World point → CSS pixels, for HTML labels. */
   project(v: THREE.Vector3) { const p = v.clone().project(this.camera); return { x: (p.x * 0.5 + 0.5) * this.w, y: (-p.y * 0.5 + 0.5) * this.h, on: p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 }; }
   /** Field of view that keeps `width` world units visible at `dist`, whatever the screen shape. */

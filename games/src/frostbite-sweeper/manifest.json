@@ -24,7 +24,7 @@
       "action": "Flag"
     },
     {
-      "input": "Arrow keys, Space, F",
+      "input": "Arrow keys, Space, X",
       "action": "Move, break, flag"
     }
   ],

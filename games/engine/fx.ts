@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { U, bend } from "./gfx";
 import { asset } from "./kit";
+import { within } from "./net";
 import { TAU, clamp } from "./util";
 
 /** Frames in the particle atlas (4×4). */
 export const FX = { soft: 0, disc: 1, smoke: 2, puff: 3, cloud: 4, bolt: 5, star: 6, cross: 7, flare: 8, ring: 9, debris: 10, wisp: 11, burst: 12, streak: 13, twirl: 14, square: 15 } as const;
 let atlas: THREE.Texture | null = null;
-export async function loadFx() { atlas = await new THREE.TextureLoader().loadAsync(asset("fx.webp")).catch(() => new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)); atlas.colorSpace = THREE.NoColorSpace; atlas.needsUpdate = true; return atlas; }
+export async function loadFx() { const plain = () => new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); atlas = (await within(new THREE.TextureLoader().loadAsync(asset("fx.webp")).catch(() => null), 10_000, null)) ?? plain(); atlas.colorSpace = THREE.NoColorSpace; atlas.needsUpdate = true; return atlas; }
 
 export interface Emit { x: number; y: number; z: number; vx?: number; vy?: number; vz?: number; life?: number; size?: number; end?: number; color?: THREE.ColorRepresentation; glow?: number; alpha?: number; add?: number; grav?: number; drag?: number; spin?: number; rot?: number; frame?: number; fadeIn?: number }
 const col = new THREE.Color();

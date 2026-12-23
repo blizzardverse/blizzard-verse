@@ -1,4 +1,5 @@
 import { asset } from "./kit";
+import { grab } from "./net";
 import sfx from "./sfx.json";
 import { Rng, clamp } from "./util";
 
@@ -28,7 +29,7 @@ export class Sound {
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.9; this.out.connect(comp); this.fx = c.createGain(); this.fx.gain.value = 0.85; this.fx.connect(this.out); this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(this.out);
     this.echo = c.createDelay(1); this.echo.delayTime.value = 0.28; const fb = c.createGain(); fb.gain.value = 0.32; const lp = c.createBiquadFilter(); lp.frequency.value = 2200; this.echo.connect(lp).connect(fb).connect(this.echo); const wet = c.createGain(); wet.gain.value = 0.35; lp.connect(wet).connect(this.mus);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    void fetch(asset("sfx.mp3")).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { this.buf = b; }).catch(() => undefined); if (this.playing) this.start();
+    void grab(asset("sfx.mp3")).then((b) => c.decodeAudioData(b)).then((b) => { this.buf = b; }).catch(() => undefined); if (this.playing) this.start();
   }
   mute(m: boolean) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.03); }
   suspend() { if (this.ctx?.state === "running") void this.ctx.suspend(); } resume() { if (this.ctx?.state === "suspended") void this.ctx.resume(); }

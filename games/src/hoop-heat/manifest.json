@@ -11,8 +11,8 @@
     "physics"
   ],
   "shortDescription": "Flick the ball, hear the swish, catch fire. The hoop starts moving when you do.",
-  "description": "Hoop Heat is a pure flick-shot basketball game. Swipe towards the hoop, sink shots back to back and the ball catches fire for bonus points. The hoop slides, rises and backs away as your streak grows, and the clock only refills when you score.",
-  "instructions": "Score as many baskets as you can before the clock runs out.\n\n- Flick up towards the hoop to shoot.\n- Clean shots with no rim are worth more.\n- Three in a row sets the ball on fire for double points.\n- Every basket adds time.",
+  "description": "Hoop Heat is a flick-shot basketball game with a rack of ten balls and a running clock. Sink a shot and the ball comes back to you. Miss, and it is gone. Swish it and you get a spare. Baskets in a row set the ball on fire for bonus points, while the hoop slides, rises and backs away from you.",
+  "instructions": "Score as many baskets as you can before the balls or the clock run out.\n\n- Flick up towards the hoop to shoot. You start with ten balls.\n- A miss costs a ball. A basket gives it back, and a clean swish adds one more.\n- Every basket also adds time.\n- Three in a row sets the ball on fire for double points.",
   "controls": [
     {
       "input": "Flick / Drag and release",
@@ -69,7 +69,7 @@
     "rewarded": [
       {
         "name": "continue",
-        "label": "15 more seconds on the clock (once per run)"
+        "label": "15 more seconds and 5 more balls (once per run)"
       }
     ]
   },
@@ -82,8 +82,8 @@
   },
   "released": "2026-12-22",
   "tips": [
-    "Follow through straight. A flick that ends to one side sends the ball to that side.",
-    "A clean swish pays more than a bank shot, so aim just past the front rim.",
+    "Take your time over each shot. A rushed miss costs a ball, and there are only ten.",
+    "A clean swish pays more and gives you a spare ball, so aim just past the front rim.",
     "Once the hoop moves, shoot at where it will be, not where it is."
   ]
 }

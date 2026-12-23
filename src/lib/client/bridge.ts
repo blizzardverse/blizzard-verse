@@ -34,10 +34,14 @@ export type GameMessage =
   | { type: "event"; name: string }
   /** The player changed graphics or sound inside the game. */
   | { type: "pref"; quality?: "auto" | "low" | "medium" | "high"; muted?: boolean }
+  /** Built-in games: how much has loaded (0 to 1; at 1 it can be played), that it can't go on, and the F key. */
+  | { type: "progress"; value: number }
+  | { type: "failed"; why: "files" | "start" | "lost" }
+  | { type: "fullscreen"; on?: boolean }
   // SDK v2 ad requests (strictly validated by parseAdGameMessage).
   | AdGameMessage;
 
-export type HostMessageType = "init" | "mute" | "quality" | "restart" | "pause" | "resume" | AdHostMessageType;
+export type HostMessageType = "init" | "mute" | "quality" | "restart" | "pause" | "resume" | "full" | AdHostMessageType;
 
 const MAX_SCORE = 1e12;
 const MAX_DURATION = 24 * 3600 * 1000;
@@ -117,6 +121,12 @@ export function parseGameMessage(data: unknown): GameMessage | null {
       if (quality === undefined && muted === undefined) return null;
       return { type: "pref", ...(quality ? { quality } : {}), ...(muted !== undefined ? { muted } : {}) };
     }
+    case "progress":
+      return typeof p.value === "number" && p.value >= 0 && p.value <= 1 ? { type: "progress", value: p.value } : null;
+    case "failed":
+      return p.why === "files" || p.why === "start" || p.why === "lost" ? { type: "failed", why: p.why } : null;
+    case "fullscreen":
+      return p.on === undefined ? { type: "fullscreen" } : typeof p.on === "boolean" ? { type: "fullscreen", on: p.on } : null;
     default:
       return null;
   }

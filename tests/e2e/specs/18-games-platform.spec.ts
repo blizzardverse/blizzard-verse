@@ -14,7 +14,7 @@ test.describe("games through the player", () => {
       await openGame(page, slug);
       const frame = await gameFrame(page);
       await expect.poll(async () => (await gameState<{ phase: string }>(frame)).phase, { timeout: 40_000 }).toBe("play");
-      expect((await bvMessages(page, "ready")).filter((m) => m.fromPlayer)).toHaveLength(1);
+      expect(await page.locator(".player iframe").getAttribute("src"), "started once, not again").not.toContain("a=");
       await expect.poll(() => activeElementTag(page)).toBe("IFRAME");
       expect(errors, errors.join("\n")).toEqual([]);
     });

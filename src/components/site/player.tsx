@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import type { PublicGame } from "@/server/content";
 import type { ScoreResultDTO, ScoreSessionDTO } from "@/types/dto";
 import type { H5GameEligibility } from "@/types/monetization";
@@ -19,8 +20,14 @@ import { World } from "./world";
 
 export type PlayerGame = Pick<PublicGame, "slug" | "title" | "theme" | "lockup" | "art" | "cover" | "launch" | "capabilities" | "achievements" | "aspectRatio" | "category"> & { scored: boolean; lowerIsBetter: boolean };
 type Phase = "poster" | "loading" | "playing" | "failed" | "no3d";
+type Trouble = "files" | "start" | "lost";
 
+/** Uploaded games only say when they are ready. */
 const LOAD_TIMEOUT_MS = 30_000;
+/** Built-in games report how far they have loaded. No word at all, or a bar that stands still, means something got lost on the way. */
+const FIRST_SIGN_MS = 8_000, STANDSTILL_MS = 40_000;
+/** How often a game is started again by itself before the player is asked. */
+const RETRIES = 2;
 /** Uploaded games run in an opaque sandbox: no access to this page, its cookies or its storage. */
 const SANDBOX_PACKAGE = "allow-scripts allow-pointer-lock";
 /** Handed only to the address in `src`, not to anything the frame navigates to. */
@@ -50,6 +57,23 @@ function draws3D(): boolean {
   } catch { return false; }
 }
 
+/** Fetches everything a game needs into the browser's cache while its poster still shows, so Play starts it at once. */
+function fetchAhead(url: string): () => void {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (c?.saveData || /2g|3g/.test(c?.effectiveType ?? "")) return () => {};
+  const stop = new AbortController();
+  const t = window.setTimeout(() => {
+    void fetch(url, { signal: stop.signal }).then((r) => r.text()).then((html) => {
+      for (const [, file] of html.matchAll(/(?:href|src)="(\.\.\/_a\/[\w./?=-]+)"/g)) {
+        const l = document.createElement("link");
+        l.rel = "prefetch"; l.crossOrigin = "anonymous"; l.href = new URL(file ?? "", new URL(url, window.location.href)).href;
+        document.head.append(l);
+      }
+    }).catch(() => undefined);
+  }, 1500);
+  return () => { window.clearTimeout(t); stop.abort(); };
+}
+
 const small = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
 const origin = () => window.location.origin;
 
@@ -60,6 +84,8 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   const frame = useRef<HTMLIFrameElement>(null);
   const [phase, setPhase] = useState<Phase>("poster");
   const [attempt, setAttempt] = useState(0);
+  const [trouble, setTrouble] = useState<Trouble>("files");
+  const retries = useRef(0), loaded = useRef(0), bar = useRef<HTMLElement>(null), watch = useRef<(ms: number) => void>(() => {});
   const [cover, setCover] = useState(false);
   const [full, setFull] = useState(false);
   const rewarded = useRef(false);
@@ -89,6 +115,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   const start = useCallback(() => {
     if (!launch) return;
     if (launch.kind === "built-in" && !draws3D()) { setPhase("no3d"); return; }
+    retries.current = 0;
     setPhase("loading");
     recordRecent({ id: game.slug, slug: game.slug }, keepDays);
     if (small()) {
@@ -129,11 +156,24 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     return () => { document.removeEventListener("fullscreenchange", on); document.removeEventListener("webkitfullscreenchange", on); };
   }, []);
 
-  useEffect(() => {
+  /** Builds the frame anew, which is all a refresh of the page would do. */
+  const again = useCallback((why: Trouble) => {
+    if (own && retries.current < RETRIES) { retries.current += 1; setAttempt((a) => a + 1); return; }
+    setTrouble(why);
+    setPhase("failed");
+  }, [own]);
+
+  // Watches over a game that is loading. A busy device gets a moment to deliver what it had to say before anything is started over.
+  useLayoutEffect(() => {
     if (phase !== "loading") return;
-    const t = window.setTimeout(() => setPhase("failed"), LOAD_TIMEOUT_MS);
-    return () => window.clearTimeout(t);
-  }, [phase, attempt]);
+    let t = 0, grace = 0;
+    loaded.current = 0;
+    watch.current = (ms) => { window.clearTimeout(t); window.clearTimeout(grace); t = window.setTimeout(() => { grace = window.setTimeout(() => again("files"), 2500); }, ms); };
+    watch.current(own ? FIRST_SIGN_MS : LOAD_TIMEOUT_MS);
+    return () => { window.clearTimeout(t); window.clearTimeout(grace); watch.current = () => {}; };
+  }, [phase, attempt, own, again]);
+
+  useEffect(() => (own && phase === "poster" && launch ? fetchAhead(launch.url) : undefined), [own, phase, launch]);
 
   const running = phase === "loading" || phase === "playing";
   useEffect(() => {
@@ -173,15 +213,47 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     if (record) void apiFetch(`/api/v1/games/${encodeURIComponent(game.slug)}/achievements`, { method: "POST", json: { id } }).catch(() => undefined);
   }
 
+  /** The F key, Esc and the button. Without a wish it changes to the other state. */
+  const toggleFull = async (want?: boolean) => {
+    const is = Boolean(fullEl());
+    if (is || cover) {
+      if (want === true) return;
+      if (is) void leaveFull();
+      if (want === false || !is) setCover(false);
+      return;
+    }
+    if (want === false) return;
+    const el = box.current as FullEl | null;
+    if (!el?.requestFullscreen && !el?.webkitRequestFullscreen) { setCover(true); return; } // iPhones only allow it for videos: fill the window instead
+    try { await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el.webkitRequestFullscreen?.()); track("game_fullscreen", { gameSlug: game.slug }); } catch { setCover(true); }
+  };
+
   const handler = useRef<(m: GameMessage) => void>(() => {});
   useEffect(() => {
     handler.current = (m) => {
       switch (m.type) {
         case "ready":
-          setPhase("playing");
+          if (!own) setPhase("playing");
+          send("full", { on: full || cover });
           send("init", { muted, quality, autostart: true, saved: m.caps.save ? readGameSave(game.slug) : null, ...(ads.initAds ? { ads: ads.initAds } : {}) });
           frame.current?.focus();
           break;
+        case "progress":
+          if (!own || m.value <= loaded.current) break;
+          loaded.current = m.value;
+          if (bar.current) bar.current.style.transform = `scaleX(${m.value})`;
+          watch.current(STANDSTILL_MS);
+          if (m.value < 1) break;
+          retries.current = 0;
+          flushSync(() => setPhase("playing")); // the loader goes now, not after the game's first busy moment
+          frame.current?.focus();
+          break;
+        case "failed":
+          if (!own) break;
+          if (m.why === "lost") retries.current = RETRIES; // a run was going on, so the player decides
+          again(m.why);
+          break;
+        case "fullscreen": if (own) void toggleFull(m.on); break;
         case "pref":
           prefsStore.set({ ...prefsStore.get(), ...(m.quality ? { graphics: m.quality } : {}), ...(m.muted !== undefined ? { sound: m.muted ? "off" : "on" } : {}) });
           break;
@@ -196,7 +268,8 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   });
 
   // Only the current frame may talk to the page, and every message is checked and rate-limited.
-  useEffect(() => {
+  // Before paint: a game that comes from the cache says "ready" at once, and nobody would hear it.
+  useLayoutEffect(() => {
     if (!running) return;
     const guard = createBridgeGuard({ getSource: () => frame.current?.contentWindow ?? null, expectedOrigin: expected });
     const on = (e: MessageEvent) => { const m = guard.accept({ source: e.source, origin: e.origin, data: e.data }); if (m) handler.current(m); };
@@ -206,11 +279,20 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
 
   const setQuality = (q: GraphicsQuality) => { prefsStore.set({ ...prefsStore.get(), graphics: q }); send("quality", { quality: q }); frame.current?.focus(); };
   const setMuted = (m: boolean) => { prefsStore.set({ ...prefsStore.get(), sound: m ? "off" : "on" }); send("mute", { muted: m }); frame.current?.focus(); };
-  const toggleFull = async () => {
-    if (fullEl()) return void leaveFull();
-    const el = box.current as FullEl | null;
-    try { await (el?.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el?.webkitRequestFullscreen?.()); track("game_fullscreen", { gameSlug: game.slug }); } catch { setCover(true); }
-  };
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (e) => {
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.("input, textarea, select, dialog, [contenteditable]")) return;
+      if (e.code === "KeyF") { e.preventDefault(); void toggleFull(); } else if (e.code === "Escape" && cover) void toggleFull(false);
+    };
+  });
+  useEffect(() => {
+    if (!running) return;
+    const on = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [running]);
+  useEffect(() => { if (running) send("full", { on: full || cover }); }, [running, full, cover, send]);
 
   const [rw, rh] = game.aspectRatio.split(":").map(Number);
   return (
@@ -221,12 +303,16 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
             key={attempt}
             ref={frame}
             // eslint-disable-next-line bv-frontend/no-unsafe-href -- our own path for built-in games, or an address the server built or validated
-            src={launch.url}
+            src={own && attempt ? `${launch.url}&a=${attempt}` : launch.url}
             title={game.title}
             sandbox={sandbox}
             allow={FRAME_ALLOW}
             referrerPolicy={own ? undefined : "no-referrer"}
-            onLoad={() => { frame.current?.focus(); if (!own) window.setTimeout(() => setPhase((p) => (p === "loading" ? "playing" : p)), 4000); }}
+            onLoad={() => {
+              frame.current?.focus();
+              if (!own) window.setTimeout(() => setPhase((p) => (p === "loading" ? "playing" : p)), 4000);
+              else if (loaded.current === 0) watch.current(1500); // a page came, but not the game's: an error page from the browser or the server
+            }}
           />
         ) : (
           <World game={game} first heading="h1" />
@@ -236,11 +322,11 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
             {launch ? <button type="button" className="btn big" onClick={start}><Ico name="play" /> Play<span className="vh"> {game.title}</span></button> : <p>This game can’t be played right now.</p>}
           </div>
         ) : null}
-        {phase === "loading" ? <div className="player-wait" role="status"><span className="vh">Loading {game.title}</span></div> : null}
+        {phase === "loading" ? <div className="player-wait" role="status"><span className="vh">Loading {game.title}</span>{own ? <i className="player-meter"><u key={attempt} ref={bar} /></i> : null}</div> : null}
         {phase === "failed" ? (
           <div className="player-fail" role="alert">
-            <p>{game.title} is taking too long to load. Check your connection, then try again.</p>
-            <button type="button" className="btn" onClick={() => { setAttempt((a) => a + 1); setPhase("loading"); }}><Ico name="again" /> Try again</button>
+            <p>{trouble === "lost" ? `Your device stopped drawing ${game.title}. That can happen when many games or tabs are open.` : trouble === "start" ? `${game.title} couldn’t start. Close other games and tabs, then try again.` : `${game.title} is taking too long to load. Check your connection, then try again.`}</p>
+            <button type="button" className="btn" onClick={() => { retries.current = 0; setAttempt((a) => a + 1); setPhase("loading"); }}><Ico name="again" /> Try again</button>
           </div>
         ) : null}
         {phase === "no3d" ? (
@@ -262,7 +348,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
         {game.capabilities.mute ? <button type="button" className="icon" aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={muted} onClick={() => setMuted(!muted)}><Ico name={muted ? "mute" : "sound"} /></button> : null}
         {game.capabilities.restart && phase === "playing" ? <button type="button" className="icon wide-only" aria-label="Start over" onClick={() => { send("restart"); frame.current?.focus(); }}><Ico name="again" /></button> : null}
         <SaveButton slug={game.slug} title={game.title} />
-        <button type="button" className="icon wide-only" aria-label={full ? "Leave full screen" : "Full screen"} onClick={toggleFull}><Ico name={full ? "shrink" : "full"} /></button>
+        <button type="button" className="icon wide-only" aria-label={full ? "Leave full screen" : "Full screen"} aria-keyshortcuts="f" title={full ? "Leave full screen (Esc)" : "Full screen (F)"} onClick={() => void toggleFull()}><Ico name={full ? "shrink" : "full"} /></button>
       </div>
     </div>
   );

@@ -3,12 +3,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uber, type UberOpts } from "./gfx";
+import { grab } from "./net";
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 export const base = new URL("./", document.baseURI).href;
 declare const __ASSETS__: string;
 /** Shared files are versioned by content, so they can be cached for a year. */
 export const asset = (p: string) => new URL(`../_a/${p}?v=${__ASSETS__}`, base).href;
+const model = async (p: string) => loader.parseAsync(await grab(asset(p)), "");
 
 const toFloat = (a: any, size: number) => { const n = a.count, o = new Float32Array(n * size); for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) o[i * size + k] = a.getComponent(i, k); return new THREE.BufferAttribute(o, size); };
 const toByte = (a: any) => { const n = a.count, o = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) o[i * 4 + k] = Math.round(a.getComponent(i, k) * 255); return new THREE.BufferAttribute(o, 4, true); };
@@ -60,7 +62,7 @@ export const place = (m: THREE.InstancedMesh, i: number, x: number, y: number, z
 export class Field {
   sets = new Map<string, THREE.InstancedMesh>(); group = new THREE.Group();
   constructor(private mat: THREE.Material) {}
-  define(key: string, geo: THREE.BufferGeometry, cap: number, o: { shadow?: boolean; mat?: THREE.Material } = {}) { const m = instanced(geo, o.mat ?? this.mat, cap, o.shadow !== false); this.sets.set(key, m); this.group.add(m); return this; }
+  define(key: string, geo: THREE.BufferGeometry, cap: number, o: { shadow?: boolean; mat?: THREE.Material } = {}) { const m = instanced(geo, o.mat ?? this.mat, cap, o.shadow !== false); m.name = key; this.sets.set(key, m); this.group.add(m); return this; }
   begin() { for (const m of this.sets.values()) m.count = 0; }
   put(key: string, m: THREE.Matrix4) { const s = this.sets.get(key); if (!s) throw new Error("no set " + key); if (s.count < s.instanceMatrix.count) s.setMatrixAt(s.count++, m); }
   end() { for (const m of this.sets.values()) m.instanceMatrix.needsUpdate = true; }
@@ -68,7 +70,7 @@ export class Field {
 const jobs = new Map<string, Promise<any>>();
 const once = <T>(k: string, f: () => Promise<T>): Promise<T> => { let p = jobs.get(k); if (!p) jobs.set(k, (p = f())); return p; };
 export const loadKit = (name: string): Promise<Kit> => once("kit:" + name, async () => {
-  const g = await loader.loadAsync(asset(`kits/${name}.glb`)), kit = new Kit(); g.scene.updateMatrixWorld(true);
+  const g = await model(`kits/${name}.glb`), kit = new Kit(); g.scene.updateMatrixWorld(true);
   for (const n of g.scene.children) {
     const nm = n.userData.name ?? n.name, own = (n as THREE.Mesh).isMesh ? plain(n as THREE.Mesh, n.matrixWorld) : new THREE.BufferGeometry(), parts: Model["parts"] = [], box = new THREE.Box3(); if (own.boundingBox) box.copy(own.boundingBox);
     for (const c of n.children) if ((c as THREE.Mesh).isMesh) { const at = c.position.clone(), pg = plain(c as THREE.Mesh, new THREE.Matrix4().compose(new THREE.Vector3(), c.quaternion, c.scale)); const pc = pg.boundingBox!.getCenter(new THREE.Vector3()); pg.translate(-pc.x, -pc.y, -pc.z); pg.computeBoundingSphere(); parts.push({ name: String(c.userData.name ?? c.name).split("#").pop()!, geo: pg, at: at.add(pc) }); box.union(pg.boundingBox!.clone().translate(at)); }
@@ -90,8 +92,8 @@ export class Actor {
   bone(name: string) { return this.rig.getObjectByName(name.replace(".", "")) ?? this.rig.getObjectByName(name) ?? this.rig; }
   update(dt: number) { this.mixer.update(dt); }
 }
-export const loadAnims = () => once("anims", async () => { const g = await loader.loadAsync(asset("chars/anims.glb")); return new Map(g.animations.map((a) => [a.name, a] as const)); });
+export const loadAnims = () => once("anims", async () => { const g = await model("chars/anims.glb"); return new Map(g.animations.map((a) => [a.name, a] as const)); });
 export async function loadActor(name: string, o: UberOpts = {}): Promise<Actor> {
-  const [g, clips] = await Promise.all([loader.loadAsync(asset(`chars/${name}.glb`)), loadAnims()]); let mesh: THREE.SkinnedMesh | null = null; g.scene.traverse((n) => { if ((n as THREE.SkinnedMesh).isSkinnedMesh) mesh = n as THREE.SkinnedMesh; });
+  const [g, clips] = await Promise.all([model(`chars/${name}.glb`), loadAnims()]); let mesh: THREE.SkinnedMesh | null = null; g.scene.traverse((n) => { if ((n as THREE.SkinnedMesh).isSkinnedMesh) mesh = n as THREE.SkinnedMesh; });
   const m = mesh as unknown as THREE.SkinnedMesh; m.material = uber({ kit: true, ...o }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return new Actor(g.scene, m, clips);
 }
