@@ -3,7 +3,7 @@ import { test, expect } from "../support/fixtures";
 import { storageStatePath } from "../support/creds";
 import { a11yReport, focusInfo } from "../support/a11y";
 
-const PUBLIC_PAGES = ["/", "/games", "/games/frost-2048", "/categories", "/categories/puzzle", "/search?q=frost", "/my", "/privacy-policy", "/admin/login"];
+const PUBLIC_PAGES = ["/", "/games", "/games/frost-2048", "/categories", "/categories/puzzle", "/collections/only-here", "/my", "/about", "/contact", "/privacy-policy", "/admin/login"];
 
 test.describe("keyboard", () => {
   test("skip link is the first stop, becomes visible and moves focus to main", async ({ page }) => {
@@ -32,27 +32,18 @@ test.describe("keyboard", () => {
     const opener = page.getByRole("button", { name: "Report a problem" });
     await opener.focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog", { name: "Report a problem" });
+    const dialog = page.getByRole("dialog", { name: "What is wrong with Frost 2048?" });
     await expect(dialog).toBeVisible();
     expect((await focusInfo(page)).inDialog).toBe(true);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press(i % 4 === 3 ? "Shift+Tab" : "Tab");
-      expect((await focusInfo(page)).inDialog, `Tab ${i + 1} stays in the dialog`).toBe(true);
+      // A native dialog hands the focus to the browser's own bar once per round; the page behind it stays out of reach.
+      const f = await focusInfo(page);
+      expect(f.inDialog || f.tag === "BODY", `Tab ${i + 1} stays in the dialog (${f.tag} "${f.text}")`).toBe(true);
     }
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
-  });
-
-  test("tabs are operable with arrow keys", async ({ page }) => {
-    await page.goto("/games/frost-2048");
-    const about = page.getByRole("tab", { name: "About" });
-    await about.focus();
-    await page.keyboard.press("ArrowRight");
-    const reviews = page.getByRole("tab", { name: /^Reviews/ });
-    await expect(reviews).toBeFocused();
-    await expect(reviews).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toContainText(/Rate this game/);
   });
 });
 
@@ -78,7 +69,7 @@ test.describe("accessibility smoke", () => {
 
   test.describe("admin", () => {
     test.use({ storageState: storageStatePath("owner") });
-    for (const path of ["/admin/dashboard", "/admin/games", "/admin/games/new", "/admin/categories", "/admin/homepage"]) {
+    for (const path of ["/admin/dashboard", "/admin/games", "/admin/games/new", "/admin/categories", "/admin/banners"]) {
       test(`${path}: one h1, main landmark, labelled controls`, async ({ page }) => {
         await page.goto(path);
         await expect(page.getByRole("main")).toHaveCount(1);

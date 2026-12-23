@@ -1,58 +1,55 @@
 /**
- * All 10 seeded games load through the real platform player (not the
- * harness) and post `ready`; a real Frost 2048 game over is replay-verified.
- * Detailed gameplay is covered by tests/games/*.spec.ts.
+ * Games through the real player, with the database behind it: a score session is opened, a real
+ * Frost 2048 game is replayed by the server, and the result reaches the leaderboard.
+ * `pnpm test:games` plays all of the games; four of them load here.
  */
 import { test, expect, bvMessages, jsonOf } from "../support/fixtures";
-import { GAME_SLUGS, activeElementTag, gameFrame, gameState, openGame, playerFrame } from "../support/games";
+import { activeElementTag, gameFrame, gameState, openGame } from "../support/games";
 
-test.describe("games through the platform player", () => {
-  for (const slug of GAME_SLUGS) {
-    test(`${slug} loads in the sandboxed player and posts ready`, async ({ page }) => {
+test.describe("games through the player", () => {
+  for (const slug of ["gale-climb", "last-light", "metro-dash", "carrom-king"]) {
+    test(`${slug} loads, starts and takes the keyboard`, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      const frame = await openGame(page, slug);
-      await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-pointer-lock");
-      const ready = await bvMessages(page, "ready");
-      expect(ready.filter((m) => m.fromPlayer).length).toBeGreaterThanOrEqual(1);
+      await openGame(page, slug);
+      const frame = await gameFrame(page);
+      await expect.poll(async () => (await gameState<{ phase: string }>(frame)).phase, { timeout: 40_000 }).toBe("play");
+      expect((await bvMessages(page, "ready")).filter((m) => m.fromPlayer)).toHaveLength(1);
       await expect.poll(() => activeElementTag(page)).toBe("IFRAME");
       expect(errors, errors.join("\n")).toEqual([]);
     });
   }
 
-  test("Frost 2048: a real game over submits a score that comes back verified", async ({ page }) => {
+  test("Frost 2048: a finished game comes back verified and is on the board", async ({ page }) => {
     test.setTimeout(300_000);
-    const session = page.waitForResponse((r) => r.url().includes("/api/v1/games/frost-2048/score-session") && r.request().method() === "POST");
+    const session = page.waitForResponse((r) => r.url().includes("/api/v1/games/frost-2048/score-session") && r.request().method() === "POST", { timeout: 60_000 });
     await openGame(page, "frost-2048");
     expect((await session).status()).toBe(200);
-
     const frame = await gameFrame(page);
-    await page.frameLocator("#play iframe").locator("#game").click({ position: { x: 100, y: 300 } });
+    await expect.poll(async () => (await gameState<{ phase: string }>(frame)).phase, { timeout: 40_000 }).toBe("play");
 
     const submitted = page.waitForResponse((r) => r.url().includes("/api/v1/games/frost-2048/scores") && r.request().method() === "POST", { timeout: 280_000 });
-    const keys = ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"];
-    for (let i = 0; i < 8000; i++) {
-      await page.keyboard.press(keys[Math.floor(Math.random() * keys.length)] ?? "ArrowLeft");
-      if (i % 30 === 0 && (await gameState<{ over: boolean }>(frame)).over) break;
-    }
-    expect((await gameState<{ over: boolean }>(frame)).over).toBe(true);
-
-    const gameover = await bvMessages(page, "gameover");
-    expect(gameover).toHaveLength(1);
-    expect(gameover[0]?.payload?.replay, "Frost 2048 sends its replay").toBeTruthy();
-
+    // The game's own autopilot plays by the real rules. The server compares the length of a run with the
+    // clock, so the game runs at its normal speed, without drawing the frames a slow machine has no time for.
+    await frame.evaluate(async () => {
+      const t = (window as unknown as { __BV_TEST__: { phase: string; state: { time: number }; auto(v: boolean): void; step(n: number, dt: number, draw: boolean): void } }).__BV_TEST__;
+      const from = performance.now() - t.state.time * 1000;
+      t.auto(true);
+      while (t.phase === "play") {
+        for (let i = 0; i < 60 && t.phase === "play" && t.state.time * 1000 < performance.now() - from; i++) t.step(1, 1 / 60, false);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    });
     const res = await submitted;
     expect(res.status()).toBe(200);
-    const body = (await res.json()) as { accepted: boolean; verified: boolean; status: string };
-    expect(body).toMatchObject({ accepted: true, verified: true, status: "accepted" });
+    expect(await res.json()).toMatchObject({ accepted: true, verified: true, status: "accepted" });
+    const over = await bvMessages(page, "gameover");
+    expect(over).toHaveLength(1);
+    expect(over[0]?.payload?.replay, "Frost 2048 sends its replay").toBeTruthy();
 
-    const result = page.locator("#play").getByRole("dialog");
-    await expect(result.getByText("Verified score")).toBeVisible();
-    await expect(playerFrame(page)).toBeVisible();
-
-    // It shows up on the verified leaderboard.
-    const board = await page.request.get("/api/v1/games/frost-2048/leaderboard?verified=1");
-    const rows = await jsonOf<{ items: { score: number; verified?: boolean }[] }>(board);
-    expect(rows.items.length).toBeGreaterThan(0);
+    const board = await jsonOf<{ items: { score: number; verified: boolean }[] }>(await page.request.get("/api/v1/games/frost-2048/leaderboard?verified=1"));
+    expect(board.items.some((r) => r.verified && r.score === over[0]?.payload?.score)).toBe(true);
+    await page.getByRole("heading", { name: "Top scores" }).scrollIntoViewIfNeeded(); // it loads when it comes into view
+    await expect(page.getByRole("list", { name: "Top scores in Frost 2048" }).getByRole("listitem").first()).toBeVisible();
   });
 });

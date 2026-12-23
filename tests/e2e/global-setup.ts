@@ -5,9 +5,9 @@
  * 2. Drops and recreates the dedicated e2e database (E2E_MONGODB_DB, default
  *    "blizzardverse_e2e"), then runs the project's own scripts against it:
  *    db:init, games:package, seed.
- * 3. Creates an owner, a limited editor (no games.publish) and a "probe"
- *    account used for wrong-password tests, via tests/e2e/support/create-admins.ts
- *    (argon2id through src/server/security/password.ts).
+ * 3. Creates an owner, a limited editor (no games.publish), a "probe" account
+ *    used for wrong-password tests and the newcomers of journey 7, via
+ *    tests/e2e/support/create-admins.ts (argon2id through src/server/security/password.ts).
  * 4. Writes the generated credentials to tests/e2e/.auth/creds.json (gitignored).
  * 5. Clears rate-limit counters (bv:rl:*) in Redis when the redis driver is used.
  */
@@ -103,13 +103,14 @@ export default async function globalSetup(): Promise<void> {
   const tsx = ["pnpm", "exec", "tsx", "--conditions=react-server"];
   run("db:init", ["pnpm", "db:init"], env);
   run("games:package", ["pnpm", "games:package"], env);
-  run("seed", ["pnpm", "seed"], env);
+  run("seed", ["pnpm", "seed", "--sample"], env);
 
   const stamp = Date.now().toString(36);
   const creds: Creds = {
     owner: { email: `e2e-owner-${stamp}@example.test`, password: password(), name: "E2E Owner" },
     editor: { email: `e2e-editor-${stamp}@example.test`, password: password(), name: "E2E Editor" },
     probe: { email: `e2e-probe-${stamp}@example.test`, password: password(), name: "E2E Probe" },
+    newcomers: [1, 2].map((n) => ({ email: `e2e-newcomer${n}-${stamp}@example.test`, password: password(), name: `E2E Newcomer ${n}` })),
     db,
   };
   run("create e2e admins", [...tsx, "tests/e2e/support/create-admins.ts"], {
@@ -119,6 +120,7 @@ export default async function globalSetup(): Promise<void> {
       { key: "owner", ...creds.owner, owner: true },
       { key: "editor", ...creds.editor, owner: false },
       { key: "probe", ...creds.probe, owner: false },
+      ...creds.newcomers.map((a, i) => ({ key: `newcomer${i + 1}`, ...a, owner: false })),
     ]),
   });
 

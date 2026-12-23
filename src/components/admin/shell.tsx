@@ -55,7 +55,7 @@ function Brand() {
     <Link href="/admin/dashboard" className="flex items-center gap-2 rounded-sm px-3 py-1">
       <span aria-hidden className="grid size-7 place-items-center rounded-[7px] bg-frost font-display text-sm font-bold text-frost-ink">B</span>
       <span className="font-display text-[0.95rem] font-semibold tracking-tight text-fg">BlizzardVerse</span>
-      <span className="rounded-[4px] border border-line-strong px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-muted">Admin</span>
+      <span className="max-[439px]:hidden rounded-[4px] border border-line-strong px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-muted">Admin</span>
     </Link>
   );
 }

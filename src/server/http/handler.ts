@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { env } from "@/config/env";
 import { SafeJsonError, safeJsonParse } from "@/lib/security/json";
+import { refreshPublicSite } from "@/server/http/refresh";
 import { ApiError, errorResponse } from "./errors";
 import type { ObjectId } from "mongodb";
 import { readSession, rotateSession, type AdminContext } from "@/server/security/session";
@@ -191,6 +192,7 @@ export function adminRoute<P = Record<string, string>>(
       if (needsRotation(session.session, Date.now())) rotatedCsrf = (await rotateSession(session))?.csrfToken ?? null;
 
       const res = await fn(req, { ...session, meta }, await rctx.params);
+      if (mutating && res.status < 400 && path.startsWith("/api/admin/") && !path.startsWith("/api/admin/jit")) refreshPublicSite();
       if (required.some(isPrivileged) && res.status < 400) {
         await recordJitUse(session, required, path, { method: req.method, ip: meta.ip, ipHash: meta.ipHash });
       }

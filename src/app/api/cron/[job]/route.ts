@@ -1,5 +1,6 @@
 import { publicRoute, json } from "@/server/http/handler";
 import { ApiError } from "@/server/http/errors";
+import { refreshPublicSite } from "@/server/http/refresh";
 import { env } from "@/config/env";
 import { logger } from "@/server/logger";
 import { audit } from "@/server/security/audit";
@@ -16,6 +17,7 @@ export const GET = publicRoute<{ job: string }>(async (req, _meta, params) => {
   if (!isJobName(params.job)) throw new ApiError("not_found", "Unknown job.");
   const started = Date.now();
   const result = await runJob(params.job);
+  refreshPublicSite();
   const ms = Date.now() - started;
   logger.info("cron_job_done", { job: params.job, ms });
   await audit({ action: "job.run", targetType: "job", targetId: params.job, meta: { ms } });

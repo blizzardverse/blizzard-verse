@@ -99,7 +99,8 @@ export function buildPublicCsp(i: { isDev: boolean; ads: boolean; gameOrigin?: s
     `font-src ${list("'self'", i.ads ? "https://fonts.gstatic.com" : "")}`,
     `connect-src ${list("'self'", i.isDev ? "ws:" : "", ads)}`,
     // Uploaded games may be embeds from hosts the admin has allowed (checked on the server before rendering).
-    "frame-src 'self' https:" + (i.isDev && i.gameOrigin ? ` ${i.gameOrigin}` : ""),
+    // The game origin is listed for the places where it has no https: development and the test suites.
+    `frame-src ${list("'self'", "https:", i.gameOrigin?.startsWith("http://") ? i.gameOrigin : "")}`,
     "media-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

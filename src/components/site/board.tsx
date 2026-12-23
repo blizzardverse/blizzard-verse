@@ -5,13 +5,22 @@ import { apiFetch, isAbortError } from "@/lib/client/api";
 import { nicknameStore, normalizeNickname } from "@/lib/client/storage";
 import { useHydrated, useNickname } from "@/lib/client/hooks";
 
-/** Top scores for one game. Loads when it comes into view. */
+/** The player tells the board that a new score was accepted. */
+export const SCORED = "bv:scored";
+
+/** Top scores for one game. Loads when it comes into view, and again after a new score. */
 export function Board({ slug, title }: { slug: string; title: string }) {
   const ref = useRef<HTMLElement>(null);
   const [rows, setRows] = useState<LeaderboardRowDTO[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [name, setName] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const saved = useNickname(), ready = useHydrated();
+  useEffect(() => {
+    const on = () => setRound((r) => r + 1);
+    window.addEventListener(SCORED, on);
+    return () => window.removeEventListener(SCORED, on);
+  }, []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -25,7 +34,7 @@ export function Board({ slug, title }: { slug: string; title: string }) {
     }, { rootMargin: "300px" });
     io.observe(el);
     return () => { io.disconnect(); ctrl.abort(); };
-  }, [slug]);
+  }, [slug, round]);
   const value = name ?? (ready ? saved : "");
   const bad = value.trim() !== "" && !normalizeNickname(value);
   return (

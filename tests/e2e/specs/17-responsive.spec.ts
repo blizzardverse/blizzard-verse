@@ -12,7 +12,7 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
 }
 
 test.describe("responsive at 390px", () => {
-  for (const path of ["/", "/games", "/games/frost-2048", "/categories", "/my", "/search?q=frost"]) {
+  for (const path of ["/", "/games", "/games/frost-2048", "/categories", "/categories/arcade", "/collections/only-here", "/my", "/about", "/contact"]) {
     test(`${path} has no horizontal overflow`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -24,13 +24,13 @@ test.describe("responsive at 390px", () => {
     await page.goto("/games/frost-2048");
     await startGame(page, "frost-2048");
     await expectNoOverflow(page, "player");
-    const box = await page.locator("#play iframe").boundingBox();
+    const box = await page.locator(".player iframe").boundingBox();
     expect(box?.width ?? 0).toBeLessThanOrEqual(390);
   });
 
   test.describe("admin", () => {
     test.use({ storageState: storageStatePath("owner") });
-    for (const path of ["/admin/dashboard", "/admin/games", "/admin/homepage"]) {
+    for (const path of ["/admin/dashboard", "/admin/games", "/admin/banners"]) {
       test(`${path} has no horizontal overflow`, async ({ page }) => {
         await page.goto(path);
         await page.waitForLoadState("networkidle");

@@ -5,7 +5,7 @@
  */
 import { test, expect, jsonOf, uniqueSuffix } from "../support/fixtures";
 import { appUrl } from "../support/env";
-import { storageStatePath } from "../support/creds";
+import { ADMIN_UA, storageStatePath } from "../support/creds";
 import { createDraftGame } from "../support/admin";
 
 const ADMIN_GETS = ["/api/admin/games", "/api/admin/dashboard", "/api/admin/categories", "/api/admin/users", "/api/admin/settings", "/api/admin/audit-logs", "/api/admin/homepage"];
@@ -33,7 +33,7 @@ test.describe("journey 12: authorization", () => {
   test("admin pages redirect anonymous visitors to the login page", async ({ page }) => {
     for (const path of ["/admin", "/admin/dashboard", "/admin/games", "/admin/games/new", "/admin/homepage", "/admin/admin-users"]) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(/\/admin\/login$/);
+      await expect(page, path).toHaveURL(/\/admin\/login(\?|$)/);
     }
   });
 
@@ -51,7 +51,7 @@ test.describe("journey 12: authorization", () => {
     // Allowed: games.write.
     expect((await editor.get(`/api/admin/games`)).status()).toBe(200);
 
-    const ctx = await browser.newContext({ baseURL: appUrl(), storageState: storageStatePath("editor") });
+    const ctx = await browser.newContext({ baseURL: appUrl(), userAgent: ADMIN_UA, storageState: storageStatePath("editor") });
     const page = await ctx.newPage();
     await page.goto(`/admin/games/${game.id}/edit`);
     const status = page.getByRole("region", { name: "Status", exact: true });

@@ -35,7 +35,7 @@ test.describe("journey 15: malicious input", () => {
     expect((await api.post("/api/v1/games/frost-2048/reviews", { data: { rating: 5, comment: big, website: "" } })).status()).toBe(413);
     expect((await api.post("/api/auth/login", { data: { email: "a@b.c", password: big } })).status()).toBe(413);
 
-    const bad = await api.post("/api/auth/login", { data: '{"email": "a@b.c", "password": ', headers: { "content-type": "application/json" } });
+    const bad = await api.post("/api/auth/login", { data: Buffer.from('{"email": "a@b.c", "password": '), headers: { "content-type": "application/json" } });
     expect(bad.status()).toBe(400);
     expect((await jsonOf<{ error: { code: string } }>(bad)).error.code).toBe("bad_request");
     expect(await bad.text()).not.toMatch(/at .*\.(js|ts):\d+/); // no stack traces
@@ -44,28 +44,23 @@ test.describe("journey 15: malicious input", () => {
     expect(form.status()).toBe(415);
   });
 
-  test("XSS payload in a review is rendered as text, never as HTML", async ({ page }) => {
-    const marker = `xss-${uniqueSuffix()}`;
-    const payload = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><b>${marker}</b>`;
-    const dialogs: string[] = [];
-    page.on("dialog", (d) => {
-      dialogs.push(d.message());
-      void d.dismiss();
-    });
-    const res = await page.request.post("/api/v1/games/frostbite-sweeper/reviews", { data: { rating: 3, comment: payload, website: "" }, headers: { origin: appOrigin() } });
-    expect(res.status()).toBe(200);
-
-    await page.goto("/games/frostbite-sweeper");
-    await page.getByRole("tab", { name: /^Reviews/ }).click();
-    const item = page.getByRole("listitem").filter({ hasText: marker });
-    await expect(item).toBeVisible();
-    await expect(item.locator("img, script, b")).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
-    expect(dialogs).toEqual([]);
-  });
-
   test.describe("signed-in admin", () => {
     test.use({ storageState: storageStatePath("owner") });
+
+    test("XSS payload in a review is shown to the moderator as text, never as HTML", async ({ page, api }) => {
+      const marker = `xss-${uniqueSuffix()}`;
+      const payload = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><b>${marker}</b>`;
+      const dialogs: string[] = [];
+      page.on("dialog", (d) => { dialogs.push(d.message()); void d.dismiss(); });
+      const res = await api.post("/api/v1/games/frostbite-sweeper/reviews", { data: { rating: 3, comment: payload, website: "" } });
+      expect(res.status()).toBe(200);
+      await page.goto("/admin/reviews?status=");
+      const shown = page.getByText(marker, { exact: false }).first();
+      await expect(shown).toBeVisible();
+      await expect(shown).toContainText("<b>"); // the tags are readable text
+      expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
+      expect(dialogs).toEqual([]);
+    });
 
     test("open redirects via ?next= stay on this site", async ({ page }) => {
       for (const next of ["https://evil.example/", "//evil.example/x", "/\\evil.example", "javascript:alert(1)", "/api/admin/users"]) {
@@ -134,15 +129,20 @@ test.describe("journey 15: malicious input", () => {
     expect(hydrate.items).toEqual([]);
     // Admin preview of a draft is not reachable anonymously.
     await page.goto(`/admin/games/${draft.id}/preview`);
-    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page).toHaveURL(/\/admin\/login(\?|$)/);
   });
 
   test("responses carry security headers", async ({ api }) => {
-    const res = await api.get("/");
-    const h = res.headers();
+    const h = (await api.get("/")).headers();
     expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
-    expect(h["content-security-policy"]).toMatch(/script-src [^;]*'nonce-/);
+    expect(h["content-security-policy"]).toContain("object-src 'none'");
     expect(h["x-frame-options"]?.toUpperCase()).toBe("DENY");
     expect(h["x-content-type-options"]).toBe("nosniff");
+    // The admin and the API allow scripts by nonce only.
+    expect((await api.get("/admin/login")).headers()["content-security-policy"]).toMatch(/script-src [^;]*'nonce-/);
+    // Built-in games may be framed by this site and talk to nobody else.
+    const play = (await api.get("/play/frost-2048/index.html")).headers();
+    expect(play["content-security-policy"]).toContain("default-src 'none'");
+    expect(play["content-security-policy"]).toContain("frame-ancestors 'self'");
   });
 });

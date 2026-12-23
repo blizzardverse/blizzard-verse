@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { devices } from "@playwright/test";
 import { AUTH_DIR, CREDS_FILE } from "./env";
 
 export interface Account {
@@ -14,8 +15,13 @@ export interface Creds {
   editor: Account;
   /** Used for wrong-password / lockout probes so real sessions are never affected. */
   probe: Account;
+  /** Sign in for the first time in journey 7 (one for each attempt). */
+  newcomers: Account[];
   db: string;
 }
+
+/** Admin sessions are bound to the browser they were opened in, so every admin client uses this one. */
+export const ADMIN_UA = devices["Desktop Chrome"].userAgent;
 
 export type Role = "owner" | "editor";
 

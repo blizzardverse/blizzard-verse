@@ -50,9 +50,12 @@ test.describe("journey 14: SEO", () => {
     expect(await page.title()).toContain("Frost 2048");
   });
 
-  test("aggregateRating, when present, matches real visible reviews", async ({ page, api }) => {
+  test("aggregateRating appears only with real ratings, and the page shows the same numbers", async ({ page, api, adminApi }) => {
     const r = await api.post("/api/v1/games/last-light/reviews", { data: { rating: 4, website: "" } });
     expect(r.status()).toBe(200);
+    // Public pages are rebuilt hourly, or right after any change in the admin.
+    const owner = await adminApi("owner");
+    await createDraftGame(owner, `E2E Refresh ${uniqueSuffix()}`, `e2e-refresh-${uniqueSuffix()}`);
     await page.goto("/games/last-light");
     const game = (await jsonLd(page)).find((x) => x["@type"] === "VideoGame");
     const rating = game?.aggregateRating as { ratingCount: number; ratingValue: number; bestRating: number; worstRating: number } | undefined;
@@ -61,6 +64,7 @@ test.describe("journey 14: SEO", () => {
     expect(rating?.ratingValue).toBeGreaterThanOrEqual(1);
     expect(rating?.ratingValue).toBeLessThanOrEqual(5);
     expect(rating).toMatchObject({ bestRating: 5, worstRating: 1 });
+    await expect(page.getByText(new RegExp(`${rating?.ratingValue.toFixed(1)} from ${rating?.ratingCount} ratings?`))).toBeVisible();
   });
 
   test("sitemap.xml lists published games but not drafts; robots.txt disallows /admin and /api", async ({ api, adminApi }) => {
@@ -88,6 +92,6 @@ test.describe("journey 14: SEO", () => {
   test("missing and unpublished games are real 404s marked noindex", async ({ page }) => {
     const res = await page.goto(`/games/does-not-exist-${uniqueSuffix()}`);
     expect(res?.status()).toBe(404);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   });
 });

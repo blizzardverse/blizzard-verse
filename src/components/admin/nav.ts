@@ -34,10 +34,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Content",
     items: [
-      { href: "/admin/homepage", label: "Homepage", icon: "home", perm: "content.write" },
       { href: "/admin/banners", label: "Banners", icon: "megaphone", perm: "content.write" },
       { href: "/admin/pages", label: "Pages", icon: "file", perm: "content.write" },
-      { href: "/admin/menus", label: "Menus", icon: "menu", perm: "content.write" },
       { href: "/admin/seo", label: "SEO", icon: "globe", perm: "content.write" },
       { href: "/admin/media", label: "Media", icon: "image", perm: "content.write" },
       { href: "/admin/advertisements", label: "Advertisements", icon: "ad", perm: "ads.write" },

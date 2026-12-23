@@ -14,6 +14,7 @@ import { Ico } from "./icons";
 import { useNotice } from "./notice";
 import { RewardAsk } from "./reward-ask";
 import { SaveButton } from "./save-button";
+import { SCORED } from "./board";
 import { World } from "./world";
 
 export type PlayerGame = Pick<PublicGame, "slug" | "title" | "theme" | "lockup" | "art" | "cover" | "launch" | "capabilities" | "achievements" | "aspectRatio" | "category"> & { scored: boolean; lowerIsBetter: boolean };
@@ -146,6 +147,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
       const r = await apiFetch<ScoreResultDTO>(`/api/v1/games/${encodeURIComponent(game.slug)}/scores`, { method: "POST", json: { token, score: msg.score, durationMs: msg.durationMs, stats: continued ? { ...msg.stats, continued: 1 } : msg.stats, ...(msg.replay ? { replay: msg.replay } : {}), ...(nickname ? { nickname } : {}) } });
       recordScore({ slug: game.slug, gameTitle: game.title, score: msg.score, status: r.status, verified: r.verified, at: Date.now() }, keepDays);
       track("score_submitted", { gameSlug: game.slug, props: { status: r.status, verified: r.verified } });
+      if (r.status === "accepted") window.dispatchEvent(new Event(SCORED));
       if (r.status === "accepted" && r.rank && r.rank <= 100) say({ icon: "cup", title: `You are number ${r.rank} on the board`, text: r.message || undefined });
     } catch (err) {
       if (err instanceof ApiClientError && err.isRateLimited) say({ tone: "bad", title: "Score not sent", text: rateLimitMessage(err) });

@@ -1,70 +1,51 @@
-/** Journey 6: review submission, honeypot rejection, rate-limit (429) message. */
-import type { Page } from "@playwright/test";
+/** Journey 6: star ratings, honeypot, rate-limit (429) message, reports. */
 import { test, expect, jsonOf, uniqueSuffix } from "../support/fixtures";
 import { appOrigin } from "../support/env";
 
-async function openReviews(page: Page, slug: string): Promise<void> {
-  await page.goto(`/games/${slug}`);
-  await page.getByRole("tab", { name: /^Reviews/ }).click();
-}
-
-async function chooseStars(page: Page, stars: number): Promise<void> {
-  const radio = page.getByRole("radio", { name: new RegExp(`^${stars} stars?,`) });
-  await page.locator("label").filter({ has: radio }).click();
-  await expect(radio).toBeChecked();
-}
-
-test.describe("journey 6: reviews", () => {
-  test("a visitor rates and reviews a game; the review is shown", async ({ page }) => {
-    const marker = `Lovely icy fruit slicing ${uniqueSuffix()}`;
-    await openReviews(page, "orchard-slash");
-    await chooseStars(page, 4);
-    await page.getByRole("textbox", { name: /^Review/ }).fill(marker);
-    await page.getByRole("textbox", { name: /^Display name/ }).fill("E2E Tester");
-    await page.getByRole("button", { name: "Submit review" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Thanks!" })).toBeVisible();
-
-    await openReviews(page, "orchard-slash");
-    const review = page.getByRole("listitem").filter({ hasText: marker });
-    await expect(review).toBeVisible();
-    await expect(review).toContainText("E2E Tester");
+test.describe("journey 6: ratings and reports", () => {
+  test("a visitor rates a game with one click", async ({ page }) => {
+    await page.goto("/games/orchard-slash");
+    const four = page.getByRole("radio", { name: "4 out of 5, Great" });
+    const saved = page.waitForResponse((r) => r.url().includes("/games/orchard-slash/reviews") && r.request().method() === "POST");
+    await four.click();
+    expect((await saved).status()).toBe(200);
+    await expect(four).toBeChecked();
+    await expect(page.getByText("Thanks for rating")).toBeVisible();
   });
 
-  test("client validation: a rating is required", async ({ page }) => {
-    await openReviews(page, "orchard-slash");
-    await page.getByRole("button", { name: "Submit review" }).click();
-    await expect(page.getByText("Choose a rating from 1 to 5 stars.")).toBeVisible();
+  test("a problem can be reported", async ({ page }) => {
+    await page.goto("/games/orchard-slash");
+    await page.getByRole("button", { name: "Report a problem" }).click();
+    const box = page.getByRole("dialog", { name: "What is wrong with Orchard Slash?" });
+    await box.getByLabel("Something else").check();
+    await box.getByRole("textbox").fill("E2E report");
+    await box.getByRole("button", { name: "Send report" }).click();
+    await expect(page.getByText("Report sent")).toBeVisible();
+    await expect(box).toBeHidden();
   });
 
-  test("honeypot submissions are silently dropped", async ({ api, page }) => {
+  test("honeypot submissions are silently dropped", async ({ api }) => {
     const marker = `spam-bot-${uniqueSuffix()}`;
     const res = await api.post("/api/v1/games/orchard-slash/reviews", { data: { rating: 1, comment: marker, website: "https://spam.example" } });
     expect(res.status()).toBe(200);
     expect(await jsonOf<{ status: string }>(res)).toEqual({ status: "pending" });
-
     const list = await jsonOf<{ items: { comment: string | null }[] }>(await api.get("/api/v1/games/orchard-slash/reviews?limit=50"));
     expect(list.items.some((r) => r.comment?.includes(marker))).toBe(false);
-    await openReviews(page, "orchard-slash");
-    await expect(page.getByText(marker)).toHaveCount(0);
   });
 
-  test("after too many reviews the form shows the rate-limit message", async ({ page }) => {
-    await openReviews(page, "crystal-cascade");
-    // public.rating allows 10 per hour per IP and per anonymous id; use them up
-    // with this browser's own cookie and IP.
+  test("after too many ratings the visitor is told when to come back", async ({ page }) => {
+    await page.goto("/games/crystal-cascade");
+    // public.rating allows 10 per hour; use them up with this browser's own cookie and address.
     for (let i = 0; i < 10; i++) {
-      const r = await page.request.post("/api/v1/games/crystal-cascade/reviews", {
-        data: { rating: (i % 5) + 1, website: "" },
-        headers: { origin: appOrigin() },
-      });
+      const r = await page.request.post("/api/v1/games/crystal-cascade/reviews", { data: { rating: (i % 5) + 1, website: "" }, headers: { origin: appOrigin() } });
       expect(r.status(), `request ${i + 1}`).toBe(200);
     }
     const direct = await page.request.post("/api/v1/games/crystal-cascade/reviews", { data: { rating: 3, website: "" }, headers: { origin: appOrigin() } });
     expect(direct.status()).toBe(429);
     expect(Number(direct.headers()["retry-after"])).toBeGreaterThan(0);
 
-    await chooseStars(page, 5);
-    await page.getByRole("button", { name: "Submit review" }).click();
-    await expect(page.getByRole("alert")).toContainText(/You're doing that too often\. Try again in \d+ (seconds|minutes)\./);
+    await page.getByRole("radio", { name: "5 out of 5, Brilliant" }).click();
+    await expect(page.getByText("Your rating wasn’t saved")).toBeVisible();
+    await expect(page.getByText(/You're doing that too often\. Try again in \d+ (seconds|minutes)\./)).toBeVisible();
   });
 });

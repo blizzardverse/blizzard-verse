@@ -1,21 +1,20 @@
-/** Journey 4: recently played shows after playing. */
+/** Journey 4: what you played shows up again. */
 import { test, expect } from "../support/fixtures";
 import { openGame } from "../support/games";
 
-test.describe("journey 4: recently played", () => {
-  test("a played game appears under Recently played and Continue playing", async ({ page }) => {
-    await page.goto("/my");
-    const recent = page.getByRole("region", { name: "Recently played" });
-    await expect(recent.getByRole("link", { name: "Frost Blocks", exact: true })).toHaveCount(0);
+test("journey 4: a played game appears on the shelf and on the homepage", async ({ page }) => {
+  await page.goto("/my");
+  await expect(page.getByRole("region", { name: "Saved games" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Played lately" })).toHaveCount(0);
 
-    await openGame(page, "frost-blocks");
+  await openGame(page, "frost-blocks");
 
-    await page.goto("/my");
-    await expect(recent.getByRole("link", { name: "Frost Blocks", exact: true })).toBeVisible();
-    await page.reload();
-    await expect(recent.getByRole("link", { name: "Frost Blocks", exact: true })).toBeVisible();
+  await page.goto("/my");
+  const lately = page.getByRole("region", { name: "Played lately" });
+  await expect(lately.getByRole("link", { name: /Frost Blocks/ })).toBeVisible();
+  await page.reload();
+  await expect(lately.getByRole("link", { name: /Frost Blocks/ })).toBeVisible();
 
-    await page.goto("/");
-    await expect(page.getByRole("region", { name: "Continue playing" }).getByRole("link", { name: "Frost Blocks", exact: true })).toBeVisible();
-  });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Where you left off" }).getByRole("link", { name: /Frost Blocks/ })).toBeVisible();
 });

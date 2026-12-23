@@ -115,6 +115,14 @@ export async function getRelated(game: PublicGame, limit = 6): Promise<PublicGam
 /** Leaderboards and ratings exist only for games that have a record in the database. */
 export const hasServerRecord = cache(async (slug: string): Promise<boolean> => fromCms("record", async () => (await (await cols.games()).countDocuments({ slug }, { limit: 1, maxTimeMS: queryTimeout() })) > 0, false));
 
+export interface Rating { value: number; count: number }
+/** Average of the visitors' star ratings. Null until somebody has rated the game: nothing is made up. */
+export const getRating = cache(async (slug: string): Promise<Rating | null> => fromCms("rating", async () => {
+  const g = await (await cols.games()).findOne({ slug }, { projection: { "stats.ratingSum": 1, "stats.ratingCount": 1 }, maxTimeMS: queryTimeout() });
+  const count = g?.stats?.ratingCount ?? 0;
+  return count > 0 ? { value: Math.round(((g?.stats.ratingSum ?? 0) / count) * 10) / 10, count } : null;
+}, null));
+
 export interface SearchItem { slug: string; title: string; line: string; words: string; theme: { accent: string; from: string }; art: { clip: boolean }; cover?: string }
 /** What the browser needs to draw a globe and to search. Kept small: it is part of every page. */
 export const getSearchItems = cache(async (): Promise<SearchItem[]> => {

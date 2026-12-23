@@ -59,6 +59,7 @@ const nextConfig: NextConfig = {
       { source: "/categories/strategy", destination: "/categories/action", permanent: true },
       { source: "/categories/casual", destination: "/categories/arcade", permanent: true },
       { source: "/favorites", destination: "/my", permanent: true },
+      { source: "/search", destination: "/games", permanent: true },
     ];
   },
   async headers() {

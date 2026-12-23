@@ -9,6 +9,7 @@ import { Drift } from "@/components/site/drift";
 import { Badges, Best } from "@/components/site/facts";
 import { Feedback } from "@/components/site/feedback";
 import { Globe } from "@/components/site/globe";
+import { Ico } from "@/components/site/icons";
 import { JsonLd } from "@/components/site/json-ld";
 import { Player } from "@/components/site/player";
 import { Prose } from "@/components/site/prose";
@@ -16,7 +17,7 @@ import { clampText, pageMetadata } from "@/components/site/seo";
 import { ShareButton } from "@/components/site/share-button";
 import { monetizationConfig } from "@/config/monetization";
 import { getH5EligibilityBySlug } from "@/server/services/ads/monetization";
-import { absoluteUrl, getGame, getRelated, getSite, hasServerRecord, siteUrl, type PublicGame } from "@/server/content";
+import { absoluteUrl, getGame, getRating, getRelated, getSite, hasServerRecord, siteUrl, type PublicGame } from "@/server/content";
 import type { H5GameEligibility } from "@/types/monetization";
 
 type Params = Promise<{ slug: string }>;
@@ -41,12 +42,12 @@ async function inGameAds(g: PublicGame): Promise<H5GameEligibility> {
 export default async function GamePage({ params }: { params: Params }) {
   const game = await getGame((await params).slug);
   if (!game) notFound();
-  const [site, related, record, h5] = await Promise.all([getSite(), getRelated(game, 6), hasServerRecord(game.slug), inGameAds(game)]);
+  const [site, related, record, h5, rating] = await Promise.all([getSite(), getRelated(game, 6), hasServerRecord(game.slug), inGameAds(game), getRating(game.slug)]);
   const category = categoryBySlug(game.category), url = absoluteUrl(`/games/${game.slug}`), t = game.theme;
   return (
     <ViewTransition default="page">
       <div className="play over-art" style={{ "--deep": t.deep, "--accent": t.accent, "--from": t.from, "--to": t.to, "--mid": t.mid } as CSSProperties}>
-        <JsonLd data={{ "@type": "VideoGame", name: game.title, url, description: game.line, image: absoluteUrl(game.cover ?? `/art/${game.slug}/og.jpg`), genre: category?.name, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, datePublished: game.released, publisher: { "@type": "Organization", name: site.brandName, url: siteUrl() } }} />
+        <JsonLd data={{ "@type": "VideoGame", name: game.title, url, description: game.line, image: absoluteUrl(game.cover ?? `/art/${game.slug}/og.jpg`), genre: category?.name, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, datePublished: game.released, publisher: { "@type": "Organization", name: site.brandName, url: siteUrl() }, ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, ratingCount: rating.count, bestRating: 5, worstRating: 1 } } : {}) }} />
         <JsonLd data={{ "@type": "BreadcrumbList", itemListElement: [{ name: "Home", item: siteUrl() }, ...(category ? [{ name: category.name, item: absoluteUrl(`/categories/${category.slug}`) }] : []), { name: game.title, item: url }].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })) }} />
         <div className="wrap play-top">
           <Player
@@ -62,7 +63,7 @@ export default async function GamePage({ params }: { params: Params }) {
           <div className="wrap play-cols">
             <div className="play-main">
               <p className="play-line">{game.line}</p>
-              <div className="play-acts"><Best slug={game.slug} /><ShareButton title={game.title} path={`/games/${game.slug}`} /></div>
+              <div className="play-acts"><Best slug={game.slug} /><ShareButton title={game.title} path={`/games/${game.slug}`} />{rating ? <span className="best"><Ico name="star" /> <b>{rating.value.toFixed(1)}</b> from {rating.count.toLocaleString("en-US")} {rating.count === 1 ? "rating" : "ratings"}</span> : null}</div>
 
               {game.controls.length ? (
                 <section aria-labelledby="ctl-h">

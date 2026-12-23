@@ -14,7 +14,7 @@ test.describe("journey 10: preview and publish", () => {
     const title = `E2E Publish ${id}`;
     const slug = `e2e-publish-${id}`;
     const game = await createDraftGame(api, title, slug, { images: { thumbnail: await seededThumbnail(api), banner: null, icon: null } });
-    const up = await api.upload(`/api/admin/games/${game.id}/package`, { name: "frost-2048.zip", mimeType: "application/zip", buffer: distGameZip("frost-2048") });
+    const up = await api.upload(`/api/admin/games/${game.id}/package`, { name: "snow-tap.zip", mimeType: "application/zip", buffer: distGameZip("snow-tap") });
     expect(up.status()).toBe(201);
     expect(await jsonOf<{ activated: boolean }>(up)).toMatchObject({ activated: true });
 
@@ -28,7 +28,7 @@ test.describe("journey 10: preview and publish", () => {
     await expect(page).toHaveURL(new RegExp(`/admin/games/${game.id}/preview$`));
     const frame = page.locator(`iframe[title="${title} (preview)"]`);
     await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-pointer-lock");
-    await expect(page.frameLocator(`iframe[title="${title} (preview)"]`).locator("canvas, #game").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.frameLocator(`iframe[title="${title} (preview)"]`).locator("#go")).toBeVisible({ timeout: 30_000 });
     expect((await visitor.goto(`/admin/games/${game.id}/preview`))?.url()).toContain("/admin/login");
 
     // Publish from the editor.
@@ -41,7 +41,7 @@ test.describe("journey 10: preview and publish", () => {
     const res = await visitor.goto(`/games/${slug}`);
     expect(res?.status()).toBe(200);
     await expect(visitor.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await visitor.locator("#play").getByRole("button", { name: `Play ${title}` }).click();
+    await visitor.locator(".player").getByRole("button", { name: `Play ${title}` }).click();
     await expect.poll(() => readyCount(visitor), { timeout: 40_000 }).toBeGreaterThan(0);
 
     const list = await jsonOf<{ items: { slug: string }[] }>(await api.request.get(`/api/v1/games?q=${encodeURIComponent(title)}`));

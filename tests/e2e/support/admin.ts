@@ -42,11 +42,11 @@ export async function createDraftGame(api: AdminApi, title: string, slug: string
   return (await jsonOf<{ game: GameEdit }>(res)).game;
 }
 
-/** Thumbnail URL of a seeded game (an image in the media store, valid for admin image fields). */
+/** Thumbnail URL of a seeded game (valid for admin image fields). */
 export async function seededThumbnail(api: AdminApi, slug = "frost-2048"): Promise<string> {
   const res = await api.request.get(`/api/v1/games/${slug}`);
   expect(res.status()).toBe(200);
   const g = await jsonOf<{ thumbnail: string | null }>(res);
-  if (!g.thumbnail) throw new Error(`seeded game ${slug} has no thumbnail (docs/screens/${slug}.png missing?)`);
+  if (!g.thumbnail) throw new Error(`seeded game ${slug} has no thumbnail (did the seed run?)`);
   return g.thumbnail;
 }

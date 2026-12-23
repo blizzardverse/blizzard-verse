@@ -13,7 +13,7 @@
 import { randomBytes } from "node:crypto";
 import { test as base, expect, type APIRequestContext, type APIResponse, type BrowserContext, type Page } from "@playwright/test";
 import { appOrigin, appUrl } from "./env";
-import { storageStatePath, type Role } from "./creds";
+import { ADMIN_UA, storageStatePath, type Role } from "./creds";
 
 export { expect };
 
@@ -53,7 +53,7 @@ const INIT_SCRIPT = `(() => {
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || typeof d !== "object" || d.bv !== 1 || typeof d.type !== "string") return;
-    const frame = document.querySelector("iframe[sandbox]");
+    const frame = document.querySelector(".player iframe");
     window.__bvMessages.push({ type: d.type, payload: d.payload && typeof d.payload === "object" ? d.payload : null, fromPlayer: !!frame && e.source === frame.contentWindow });
   }, true);
 })();`;
@@ -99,6 +99,7 @@ export const test = base.extend<Fixtures>({
     await provide(async (role) => {
       const request = await playwright.request.newContext({
         baseURL: appUrl(),
+        userAgent: ADMIN_UA,
         storageState: storageStatePath(role),
         extraHTTPHeaders: { origin: appOrigin(), "x-forwarded-for": clientIp },
       });

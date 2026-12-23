@@ -23,15 +23,17 @@ test.describe("journey 9: game packages", () => {
     const panel = page.getByRole("region", { name: "Packages" });
     const fileInput = panel.getByLabel(/^Upload ZIP/);
 
-    await fileInput.setInputFiles({ name: "ice-serpent.zip", mimeType: "application/zip", buffer: distGameZip("ice-serpent") });
+    await fileInput.setInputFiles({ name: "snow-tap.zip", mimeType: "application/zip", buffer: distGameZip("snow-tap") });
     await panel.getByRole("button", { name: "Upload package" }).click();
-    const result = panel.getByRole("status");
-    await expect(result).toContainText(/Validated v/, { timeout: 60_000 });
-    await expect(result).toContainText("deployed (active)");
-    await expect(result).toContainText(/scan: (skipped|clean)/);
+    // The page reloads its data once the package is live, so look at the history rather than the passing note.
+    const newest = panel.getByRole("listitem").first();
+    await expect(newest).toContainText("Active", { timeout: 60_000 });
+    await expect(newest).toContainText(/v1.*scan (skipped|clean)/);
+    await expect(panel.getByRole("status")).toHaveCount(0);
 
     await fileInput.setInputFiles({ name: "zip-slip.zip", mimeType: "application/zip", buffer: await zipSlipArchive() });
     await panel.getByRole("button", { name: "Upload package" }).click();
+    const result = panel.getByRole("status");
     await expect(result).toContainText("Package rejected", { timeout: 60_000 });
     await expect(result).toContainText("not deployed");
 
