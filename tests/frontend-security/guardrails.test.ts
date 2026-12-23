@@ -15,12 +15,12 @@ const rel = (p: string) => path.relative(root, p).split(path.sep).join("/");
 
 /** Reviewed homes for each disabled security rule. Adding one requires a security review. */
 const ALLOWED_DISABLES: Record<string, string[]> = {
-  "bv-frontend/no-unsafe-html-sinks": ["src/components/ui/safe-html.tsx", "src/components/public/json-ld.tsx"],
-  "bv-frontend/no-wildcard-postmessage": ["src/components/public/game/game-player.tsx"],
+  "bv-frontend/no-unsafe-html-sinks": ["src/components/ui/safe-html.tsx", "src/components/site/json-ld.tsx", "src/components/site/power-script.tsx"],
+  "bv-frontend/no-wildcard-postmessage": ["src/components/site/player.tsx"],
   "bv-frontend/no-unsafe-href": [
     "src/components/ui/safe-link.tsx",
     "src/components/ui/third-party-frame.tsx",
-    "src/components/public/game/game-player.tsx",
+    "src/components/site/player.tsx",
     "src/app/admin/(panel)/games/[id]/preview/page.tsx",
   ],
   "react/jsx-no-target-blank": ["src/components/ui/safe-link.tsx"],

@@ -22,6 +22,8 @@ type Phase = "poster" | "loading" | "playing" | "failed";
 const LOAD_TIMEOUT_MS = 30_000;
 /** Uploaded games run in an opaque sandbox: no access to this page, its cookies or its storage. */
 const SANDBOX_PACKAGE = "allow-scripts allow-pointer-lock";
+/** Handed only to the address in `src`, not to anything the frame navigates to. */
+export const FRAME_ALLOW = "fullscreen 'src'; gamepad 'src'; autoplay 'src'";
 const NAMES: Record<GraphicsQuality, string> = { auto: "Auto", low: "Low", medium: "Medium", high: "High" };
 const scoreToken = new MemoryToken({ label: "score-session", defaultTtlMs: 30 * 60_000 });
 
@@ -210,7 +212,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
             src={launch.url}
             title={game.title}
             sandbox={sandbox}
-            allow="fullscreen; gamepad; autoplay"
+            allow={FRAME_ALLOW}
             referrerPolicy={own ? undefined : "no-referrer"}
             onLoad={() => { frame.current?.focus(); if (!own) window.setTimeout(() => setPhase((p) => (p === "loading" ? "playing" : p)), 4000); }}
           />

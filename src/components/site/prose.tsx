@@ -1,12 +1,10 @@
-import Link from "next/link";
 import Markdown, { type Components } from "react-markdown";
 import { safeUrl } from "@/components/ui/markdown";
+import { SafeLink } from "@/components/ui/safe-link";
 
 const parts: Components = {
   a({ href, children }) {
-    if (!href) return <>{children}</>;
-    if (href.startsWith("/") || href.startsWith("#")) return <Link href={href}>{children}</Link>;
-    return <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer nofollow">{children}</a>;
+    return <SafeLink href={href} rel={["nofollow"]} policy={{ allowMailto: true }}>{children}</SafeLink>;
   },
   h1: ({ children }) => <h2>{children}</h2>,
 };

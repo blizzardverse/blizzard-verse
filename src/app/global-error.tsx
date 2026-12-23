@@ -1,29 +1,21 @@
 "use client";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/figtree";
-import "./globals.css";
 
-/** Last-resort boundary (replaces the root layout), so it renders its own document. */
+/** Last-resort boundary (replaces the root layout), so it brings its own document and styles. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
+  const button = { display: "inline-block", padding: "14px 24px", border: 0, borderRadius: 18, background: "#ffc531", color: "#141b45", font: "700 17px/1.2 system-ui, sans-serif", cursor: "pointer", textDecoration: "none" };
   return (
     <html lang="en">
-      <body>
+      <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeContent: "center", gap: 18, padding: 24, textAlign: "center", background: "#f4f8ff", color: "#141b45", font: "500 18px/1.55 system-ui, sans-serif" }}>
         <title>Something went wrong</title>
-        <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-5 px-6">
-          <h1 className="font-display text-4xl font-bold tracking-[-0.035em] text-fg">Something went wrong</h1>
-          <p className="text-base leading-relaxed text-muted">The site hit an unexpected error. Try again, or come back in a minute.</p>
-          {digest ? <p className="text-xs text-faint">Reference: {digest}</p> : null}
-          <div className="flex gap-2">
-            <button type="button" onClick={() => retry()} className="h-10 rounded-sm bg-frost px-4 font-medium text-frost-ink hover:bg-frost-strong">
-              Try again
-            </button>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full reload escapes the broken tree */}
-            <a href="/" className="inline-flex h-10 items-center rounded-sm border border-line px-4 text-fg hover:bg-surface">
-              Go to homepage
-            </a>
-          </div>
-        </main>
+        <h1 style={{ margin: 0, fontSize: 40, lineHeight: 1.05, letterSpacing: "-0.03em" }}>Something went wrong</h1>
+        <p style={{ margin: 0, maxWidth: "34ch" }}>The page could not be shown. Try again, or come back in a minute.</p>
+        <p style={{ margin: "6px 0 0", display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+          <button type="button" onClick={() => retry()} style={button}>Try again</button>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full reload escapes the broken tree */}
+          <a href="/" style={{ ...button, background: "#e2ebfb" }}>Home page</a>
+        </p>
+        {digest ? <p style={{ margin: 0, fontSize: 14, color: "#48548a" }}>Reference: {digest}</p> : null}
       </body>
     </html>
   );

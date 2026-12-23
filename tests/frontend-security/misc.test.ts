@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { serializeJsonLd } from "@/lib/security/json-ld";
 import { maskValue, maskSecret } from "@/components/ui/sensitive";
 import { frameAllow, frameSandbox } from "@/components/ui/third-party-frame";
-import { FRAME_ALLOW, sandboxFor } from "@/components/public/game/game-player";
+import { FRAME_ALLOW, sandboxFor } from "@/components/site/player";
 import { assertSameOriginPath } from "@/lib/client/api";
 
 describe("serializeJsonLd", () => {
@@ -40,6 +40,8 @@ describe("frames", () => {
   it("game frames: minimal sandbox and permissions delegated only to the frame origin", () => {
     expect(sandboxFor("package", "https://games.cdn.test/p/index.html", "https://site.test")).toBe("allow-scripts allow-pointer-lock");
     expect(sandboxFor("embed", "https://site.test/x", "https://site.test")).not.toContain("allow-same-origin");
+    expect(sandboxFor("embed", "https://other.test/x", "https://site.test")).toContain("allow-same-origin");
+    expect(sandboxFor("built-in", "/play/metro-dash/index.html", "https://site.test")).toBeUndefined(); // our own code, under PLAY_CSP
     expect(FRAME_ALLOW).toBe("fullscreen 'src'; gamepad 'src'; autoplay 'src'");
   });
 });

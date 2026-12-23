@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { parseEnv } from "@/config/env";
 import { adsCspHostsEnabled } from "@/config/monetization";
 import {
   buildCsp,
@@ -23,9 +24,26 @@ import {
  * API (/api/*): explicit same-origin CORS policy. Preflights from any origin
  * other than APP_URL get 403 and no ACAO header; responses get a locked-down CSP.
  */
+let configured: boolean | undefined;
+/** The admin and the API need the database, Redis and the secrets. The public site does not, and never gets here. */
+function servicesOff(isApi: boolean): NextResponse | null {
+  if (configured === undefined) {
+    const parsed = parseEnv(process.env);
+    configured = parsed.ok;
+    if (!parsed.ok) console.warn(JSON.stringify({ level: "warn", msg: "services_off", issues: parsed.issues.slice(0, 20) }));
+  }
+  if (configured) return null;
+  const headers = { "Cache-Control": "no-store", "Retry-After": "3600", "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" };
+  if (isApi) return NextResponse.json({ error: { code: "unavailable", message: "This feature is not switched on." } }, { status: 503, headers });
+  const page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin is not set up</title><body style="font:18px/1.6 system-ui;max-width:34em;margin:14vh auto;padding:0 20px;color:#141b45;background:#f4f8ff"><h1>The admin is not set up yet</h1><p>The games and the public site work without it. To use the admin, add the database and secret settings to this deployment, then deploy again. The server log lists what is missing, and the README explains each setting.</p><p><a href="/">Back to the games</a></p></body></html>';
+  return new NextResponse(page, { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const appOrigin = safeOrigin(process.env.APP_URL);
+  const off = servicesOff(pathname === "/api" || pathname.startsWith("/api/"));
+  if (off) return off;
 
   if (pathname.startsWith("/api/") || pathname === "/api") {
     const decision = corsDecision(request.method, request.headers.get("origin"), appOrigin ? [appOrigin] : []);

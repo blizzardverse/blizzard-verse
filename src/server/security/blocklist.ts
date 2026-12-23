@@ -57,6 +57,7 @@ export async function assertNotBlocked(ipHash: string): Promise<void> {
     blocked = await isBlocked(ipHash);
   } catch (err) {
     logger.error("blocklist_lookup_failed", { error: err instanceof Error ? err.message : "unknown" });
+    remember(ipHash, false, Date.now()); // while the stores are down, wait for them once in a while, not on every request
     return;
   }
   if (blocked) throw new ApiError("forbidden", BLOCKED_MESSAGE);

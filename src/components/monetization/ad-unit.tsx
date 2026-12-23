@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { cx } from "@/components/ui/cx";
 import { pushAdUnit } from "@/lib/monetization/adsense";
 import { useMonetization } from "./monetization-provider";
 
@@ -35,7 +34,6 @@ export function AdUnit({
   variant = "display",
   format = "auto",
   devices,
-  className,
   minHeight,
 }: {
   client: string;
@@ -43,7 +41,6 @@ export function AdUnit({
   variant?: AdUnitVariant;
   format?: "auto" | "rectangle" | "horizontal";
   devices?: { desktop: boolean; mobile: boolean };
-  className?: string;
   minHeight?: number;
 }) {
   const ctx = useMonetization();
@@ -88,12 +85,12 @@ export function AdUnit({
   const label = variant === "multiplex" ? "Sponsored" : "Advertisement";
   const reserve = minHeight ?? (variant === "multiplex" ? 280 : mobile ? 100 : 90);
   return (
-    <aside aria-label={label} className={cx("flex w-full flex-col items-center gap-1.5", className)} data-ad-placement={variant}>
-      <span className="self-start text-[0.6875rem] font-medium uppercase tracking-wide text-faint">{label}</span>
-      <div className="w-full overflow-hidden" style={state === "loading" ? { minHeight: reserve } : undefined}>
+    <aside aria-label={label} className="ad" data-ad-placement={variant}>
+      <span className="ad-label">{label}</span>
+      <div className="ad-slot" style={state === "loading" ? { minHeight: reserve } : undefined}>
         <ins
           ref={insRef}
-          className="adsbygoogle block w-full"
+          className="adsbygoogle"
           style={{ display: "block" }}
           data-ad-client={client}
           data-ad-slot={slot}

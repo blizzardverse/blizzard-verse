@@ -7,6 +7,21 @@
  */
 @layer base, components;
 
+/* A small reset, so the public pages need nothing from the admin's stylesheet. */
+@layer base {
+  *, ::before, ::after, ::backdrop { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  :where(h1, h2, h3, h4) { font-size: inherit; font-weight: inherit; }
+  :where(a) { color: inherit; text-decoration: inherit; }
+  :where(b, strong) { font-weight: 750; }
+  :where(ol, ul) { list-style: none; }
+  :where(table) { border-collapse: collapse; }
+  :where(img, svg, video, canvas, iframe) { display: block; vertical-align: middle; }
+  :where(img, video) { max-width: 100%; height: auto; }
+  :where(button, input, select, textarea) { font: inherit; letter-spacing: inherit; color: inherit; background-color: transparent; }
+  :where(textarea) { resize: vertical; }
+  [hidden]:not([hidden="until-found"]) { display: none !important; }
+}
+
 :root:has(.site) {
   --snow: #f4f8ff;
   --drift: #e2ebfb;
@@ -401,7 +416,10 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 .ad-band { padding: 8px var(--pad) clamp(90px, 12vw, 170px); background: var(--snow); display: grid; justify-items: center; }
 .ad-band > * { width: min(100%, 970px); }
 .ad-band[data-tone="ice"] { background: var(--ice); }
-.ad-band :where([aria-label] > span) { color: var(--ink-2); }
+.ad { display: grid; gap: 8px; width: 100%; }
+.ad-label { color: var(--ink-2); font-size: 0.875rem; }
+.ad-slot { width: 100%; overflow: hidden; }
+.ad-slot ins { display: block; width: 100%; }
 
 /* ------------------------------------------------------------------- footer */
 .foot { background: linear-gradient(180deg, var(--deep-night), #16206055 60%), #131b4d; color: #fff; overflow: hidden; isolation: isolate; }

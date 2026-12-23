@@ -2,9 +2,8 @@
  * Centralized, client-safe monetization configuration.
  *
  * Every value comes from NEXT_PUBLIC_* environment variables (inlined by
- * Next.js at build time, so each one is referenced literally below). Nothing
- * is invented: with no publisher id, or with a mode other than "enabled",
- * no Google script is ever loaded. The admin CMS (ad placements + the
+ * Next.js at build time, so each one is referenced literally below). With a
+ * mode other than "enabled" no Google script is ever loaded. The admin CMS (ad placements + the
  * monetization settings document) can only narrow what env allows.
  *
  * Validation is pure (`parseMonetizationEnv`) so it is unit-tested and also
@@ -12,6 +11,11 @@
  */
 import type { AdsMode, FrequencyCaps, MonetizationConfig, PlacementDefinition, PlacementId } from "@/types/monetization";
 
+/**
+ * The site's own AdSense account, the same one as in public/ads.txt. It is public by design (every
+ * AdSense page shows it). NEXT_PUBLIC_ADSENSE_PUBLISHER_ID overrides it.
+ */
+export const OWN_PUBLISHER_ID = "ca-pub-9478458174614714";
 export const PUBLISHER_ID_RE = /^ca-pub-\d{16}$/;
 export const SLOT_ID_RE = /^\d{6,20}$/;
 const FREQUENCY_HINT_RE = /^(\d{2,4})s$/;
@@ -194,13 +198,13 @@ export function parseMonetizationEnv(raw: MonetizationEnv, nodeEnv: string | und
  */
 export function monetizationEnvIssues(raw: MonetizationEnv, nodeEnv: string | undefined): EnvIssue[] {
   const appEnv = raw.APP_ENV;
-  return parseMonetizationEnv(raw, appEnv === "test" ? "test" : nodeEnv).issues;
+  return parseMonetizationEnv({ ...raw, NEXT_PUBLIC_ADSENSE_PUBLISHER_ID: raw.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || OWN_PUBLISHER_ID }, appEnv === "test" ? "test" : nodeEnv).issues;
 }
 
 /** Literal reads so Next.js inlines them into client bundles. */
 function readEnv(): MonetizationEnv {
   return {
-    NEXT_PUBLIC_ADSENSE_PUBLISHER_ID: process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID,
+    NEXT_PUBLIC_ADSENSE_PUBLISHER_ID: process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || OWN_PUBLISHER_ID,
     NEXT_PUBLIC_ADS_MODE: process.env.NEXT_PUBLIC_ADS_MODE,
     NEXT_PUBLIC_H5_GAMES_ADS: process.env.NEXT_PUBLIC_H5_GAMES_ADS,
     NEXT_PUBLIC_H5_ADS_TEST: process.env.NEXT_PUBLIC_H5_ADS_TEST,

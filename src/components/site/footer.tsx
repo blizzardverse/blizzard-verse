@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SafeLink } from "@/components/ui/safe-link";
 import { Mark } from "./icons";
 import { Cap, Drift } from "./drift";
 import { Snowfall } from "./snowfall";
@@ -26,7 +27,7 @@ export function Footer({ brand, games, categories, collections, social }: Footer
         <nav className="foot-nav" aria-label="Footer">
           <div><h2>Play</h2><ul><li><Link href="/games">All games</Link></li>{categories.map((c) => <li key={c.slug}><Link href={`/categories/${c.slug}`}>{c.name}</Link></li>)}</ul></div>
           <div><h2>Shelves</h2><ul>{collections.map((c) => <li key={c.slug}><Link href={`/collections/${c.slug}`}>{c.name}</Link></li>)}<li><Link href="/my">My shelf</Link></li></ul></div>
-          <div><h2>{brand}</h2><ul><li><Link href="/about">About</Link></li><li><Link href="/contact">Contact</Link></li><li><Link href="/privacy-policy">Privacy policy</Link></li><li><Link href="/terms">Terms of use</Link></li><li><Link href="/dmca">Copyright</Link></li>{social.map((s) => <li key={s.href}><a href={s.href} rel="noopener noreferrer" target="_blank">{s.label}</a></li>)}</ul></div>
+          <div><h2>{brand}</h2><ul><li><Link href="/about">About</Link></li><li><Link href="/contact">Contact</Link></li><li><Link href="/privacy-policy">Privacy policy</Link></li><li><Link href="/terms">Terms of use</Link></li><li><Link href="/dmca">Copyright</Link></li>{social.map((s) => <li key={s.href}><SafeLink href={s.href}>{s.label}</SafeLink></li>)}</ul></div>
         </nav>
         <p className="foot-end"><Mark width={26} height={29} /> {brand}. Free games in your browser. No download, no account.</p>
       </div>

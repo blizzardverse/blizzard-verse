@@ -1,5 +1,5 @@
 import { parseMonetizationEnv } from "@/config/monetization";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ObjectId } from "mongodb";
 import { NextRequest } from "next/server";
 import { reviewStatsDelta } from "@/server/services/reviews/stats";
@@ -97,6 +97,9 @@ describe("analytics bounds", () => {
     expect(boundedDuration({ durationMs: "100" })).toBe(0);
   });
 });
+
+// The block list needs Redis and MongoDB; this test is about the bearer token only.
+vi.mock("@/server/security/blocklist", async (original) => ({ ...(await original<object>()), assertNotBlocked: async () => {} }));
 
 describe("cron route auth", () => {
   const call = (auth: string | null, job = "publish-scheduled") =>

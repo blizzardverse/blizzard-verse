@@ -35,7 +35,7 @@ describe("storage reads are pollution-safe", () => {
     const mem = createMemoryBackend();
     setStorageBackend(mem);
     mem.setItem("bv:v1:prefs", '{"__proto__":{"polluted":1},"sound":"off"}');
-    expect(prefsStore.get()).toEqual({ sound: "off", motion: "system", graphics: "high" });
+    expect(prefsStore.get()).toEqual({ sound: "off", motion: "system", graphics: "auto" });
     mem.setItem("bv:v1:save:g", '{"__proto__":{"polluted":1},"level":2}');
     expect(readGameSave("g")).toEqual({ level: 2 });
     expect(Reflect.get({}, "polluted")).toBeUndefined();

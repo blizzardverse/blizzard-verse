@@ -3,7 +3,7 @@ import { classifyHref } from "@/lib/security/safe-navigation";
 
 /**
  * Sandboxed iframe for future third-party widgets (video, social embeds…).
- * Not for games: those use the game player (src/components/public/game).
+ * Not for games: those use the game player (src/components/site/player.tsx).
  *
  * - `src` must be https and on `allowedHosts` (the page CSP frame-src must allow it too)
  * - sandbox defaults to "allow-scripts" only. allow-same-origin is granted

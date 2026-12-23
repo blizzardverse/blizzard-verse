@@ -6,7 +6,7 @@ import { AdBand } from "@/components/site/ad-band";
 import { Globe } from "@/components/site/globe";
 import { PageHead } from "@/components/site/page-head";
 import { pageMetadata } from "@/components/site/seo";
-import { getCategories, isNew } from "@/server/content";
+import { buildTime, getCategories, isNew } from "@/server/content";
 
 type Params = Promise<{ slug: string }>;
 export function generateStaticParams() {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CategoryPage({ params }: { params: Params }) {
   const c = await find((await params).slug);
   if (!c) notFound();
-  const now = Date.now();
+  const now = await buildTime();
   return (
     <ViewTransition default="page">
       <div className="wrap page">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/server/content/url";
-import "./globals.css";
 
 /**
  * Root layout: only html and body. The public site brings its own fonts and styles in

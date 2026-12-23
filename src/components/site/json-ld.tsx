@@ -1,4 +1,7 @@
-/** Structured data for search engines. `<` is escaped so text can never close the script element. */
+import { serializeJsonLd } from "@/lib/security/json-ld";
+
+/** Structured data for search engines. */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c") }} />;
+  // eslint-disable-next-line bv-frontend/no-unsafe-html-sinks -- serializeJsonLd escapes every character that could close the script element
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", ...data }) }} />;
 }

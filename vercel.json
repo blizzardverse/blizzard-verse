@@ -1,10 +1,11 @@
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "pnpm run build",
   "crons": [
     {
-      "path": "/api/cron",
-      "schedule": "0 0 * * *"
+      "path": "/api/cron/daily",
+      "schedule": "20 3 * * *"
     }
   ]
 }

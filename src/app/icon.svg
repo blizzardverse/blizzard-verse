@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <rect width="32" height="32" rx="7" fill="#0b0d10"/>
-  <g stroke="#eef1f5" stroke-width="2.25" stroke-linecap="round" fill="none">
-    <path d="M16 2.5v6M16 23.5v6"/>
-    <path d="M4.3 9.25l5.2 3M22.5 19.75l5.2 3"/>
-    <path d="M4.3 22.75l5.2-3M22.5 12.25l5.2-3"/>
-    <path d="M16 2.5l-2.4 2.4M16 2.5l2.4 2.4M16 29.5l-2.4-2.4M16 29.5l2.4-2.4"/>
-  </g>
-  <path d="M14 10.75h4v3.25h3.25v4H18v3.25h-4V18h-3.25v-4H14v-3.25Z" fill="#7fe3f0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 76 76" width="76" height="76">
+  <circle cx="34" cy="31" r="30" fill="#2f63ea"/>
+  <path d="M5.600 40.500C12 33 17 25 23 17.500c1.600-2 4.600-2 6.200 0l7.300 9.600 3.300-3.600c1.700-1.900 4.700-1.700 6.200.300l16.400 17.300A30 30 0 0 1 5.600 40.500z" fill="#fff"/>
+  <path d="M4.400 36.500C15 31 25 39.500 36 38c10.500-1.500 16.500-6 27.700-3.800A30 30 0 0 1 4.400 36.500z" fill="#d6e4ff"/>
+  <circle cx="47" cy="13.500" r="2.900" fill="#fff"/><circle cx="13.500" cy="22.500" r="2" fill="#fff"/><circle cx="55" cy="24.500" r="1.800" fill="#fff"/>
+  <path d="M14.500 13.500a27 27 0 0 1 11-7.600" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3.600" stroke-linecap="round"/>
+  <path d="M15.500 57.500h37l5 13.200c.900 2.500-.900 5-3.500 5H14c-2.600 0-4.400-2.500-3.500-5z" fill="#ffc531"/>
+  <path d="M12.800 65h42.400l1.900 5H10.900z" fill="#ff4d5e"/>
 </svg>

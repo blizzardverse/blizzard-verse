@@ -5,7 +5,7 @@ import { Finder, FinderFromUrl } from "@/components/site/finder";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageHead } from "@/components/site/page-head";
 import { pageMetadata } from "@/components/site/seo";
-import { absoluteUrl, getCategories, getGames, getSearchItems, isNew } from "@/server/content";
+import { buildTime, absoluteUrl, getCategories, getGames, getSearchItems, isNew } from "@/server/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const n = (await getGames()).length;
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GamesPage() {
   const [games, categories, items] = await Promise.all([getGames(), getCategories(), getSearchItems()]);
-  const now = Date.now();
+  const now = await buildTime();
   const props = {
     moods: categories.map(({ slug, name }) => ({ slug, name })),
     index: items.map(({ slug, title, words }) => ({ slug, title, words })),

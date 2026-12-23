@@ -33,14 +33,12 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
   }, [game.slug, game.art.live, first]);
 
   const hero = game.art.hero;
-  /* eslint-disable @next/next/no-img-element -- pre-sized AVIF files, no optimizer needed */
   const layer = (cut: "" | "-cut") => (
     <picture>
       {hero ? <source media={TALL} srcSet={`/art/${game.slug}/hero-tall${cut}.avif`} type="image/avif" width={540} height={960} /> : null}
       <img src={game.cover ?? `/art/${game.slug}/${hero ? `hero${cut}` : "wide"}.avif`} alt="" width={1280} height={720} fetchPriority={first && !cut ? "high" : "auto"} loading="eager" decoding={first ? "sync" : "async"} draggable={false} />
     </picture>
   );
-  /* eslint-enable @next/next/no-img-element */
   return (
     <div className="world" data-live={live} data-flat={!hero}>
       <div className="world-far"><div className="cover" data-morph={morph ? "" : undefined}>{layer("")}{hero ? <video ref={video} muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" /> : null}</div></div>

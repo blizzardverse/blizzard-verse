@@ -35,6 +35,6 @@ const config = [
     },
   },
   ...(Array.isArray(frontendSecurity) ? frontendSecurity : [frontendSecurity]),
-  { ignores: [".next/**", "node_modules/**", "games/**", "dist-games/**", "playwright-report/**", "test-results/**", ".storage/**", ".data/**"] },
+  { ignores: [".next/**", "node_modules/**", "games/**", "public/play/**", "dist-games/**", "playwright-report/**", "test-results/**", ".storage/**", ".data/**"] },
 ];
 export default config;

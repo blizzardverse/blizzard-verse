@@ -5,7 +5,8 @@ import type { Game } from "@/content/types";
 export type GlobeGame = Pick<Game, "slug" | "title" | "line"> & { theme: Pick<Game["theme"], "accent" | "from">; art: Pick<Game["art"], "clip">; cover?: string | null };
 
 export function globeVars(g: GlobeGame): CSSProperties {
-  return { "--accent": g.theme.accent, "--from": g.theme.from } as CSSProperties;
+  const vars: Record<`--${string}`, string> = { "--accent": g.theme.accent, "--from": g.theme.from };
+  return vars;
 }
 
 /** Glass, world and base. Purely visual: the name next to it carries the meaning. */

@@ -6,7 +6,7 @@ import { Consent } from "@/components/site/consent";
 import { Footer } from "@/components/site/footer";
 import { GlobeLife } from "@/components/site/globe-life";
 import { Header } from "@/components/site/header";
-import { POWER_SCRIPT } from "@/components/site/power";
+import { PowerScript } from "@/components/site/power-script";
 import { SiteProvider } from "@/components/site/provider";
 import { monetizationConfig } from "@/config/monetization";
 import { getCategories, getCollections, getSearchItems, getSite, siteUrl } from "@/server/content";
@@ -40,7 +40,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const note = site.announcement;
   return (
     <div className={`site ${display.variable} ${text.variable}`}>
-      <script dangerouslySetInnerHTML={{ __html: POWER_SCRIPT }} />
+      <PowerScript />
       <SiteProvider consentMode={site.analyticsConsentMode} services={site.services}>
         <MonetizationProvider nonce={undefined} consentMode={site.analyticsConsentMode} siteAdsEnabled={site.adsEnabled}>
           <a href="#main" className="skip">Skip to content</a>

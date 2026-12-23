@@ -143,4 +143,7 @@ export const getPage = cache(async (slug: string): Promise<PublicPage | null> =>
   return own ? { slug: own.slug, title: own.title, description: own.description, body: own.body, updated: own.updated, seo: null } : null;
 });
 
+/** The time this page was built. Pages are rebuilt hourly, which is exact enough for a "New" label. */
+export const buildTime = cache(async (): Promise<number> => Date.now());
+
 export { isNew, servicesConfigured };

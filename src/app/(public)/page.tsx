@@ -13,7 +13,7 @@ import { pageMetadata } from "@/components/site/seo";
 import { Shelf } from "@/components/site/shelf";
 import { Stage } from "@/components/site/stage";
 import { Wordwall } from "@/components/site/wordwall";
-import { absoluteUrl, getCategories, getGames, getSite, isNew, siteUrl, type PublicGame } from "@/server/content";
+import { buildTime, absoluteUrl, getCategories, getGames, getSite, isNew, siteUrl, type PublicGame } from "@/server/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -25,7 +25,7 @@ const slim = (g: PublicGame) => ({ slug: g.slug, title: g.title, line: g.line, t
 
 export default async function HomePage() {
   const [site, games, categories] = await Promise.all([getSite(), getGames(), getCategories()]);
-  const now = Date.now();
+  const now = await buildTime();
   const stage = pick(games, STAGE_SLUGS).filter((g) => g.art.hero).map((g) => ({ ...slim(g), lockup: g.lockup }));
   const runners = pick(games, ["metro-dash", "idol-escape", "powder-rush", "glacier-dash", "turbo-traffic"]);
   const puzzles = pick(games, ["frost-2048", "crystal-cascade", "planet-merge", "frost-blocks", "bubble-frenzy", "frostbite-sweeper"]);
