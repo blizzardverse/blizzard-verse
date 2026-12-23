@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import type { GlobeGame } from "./globe";
 import { Ico, Mark } from "./icons";
 import { motionAllowed } from "./power";
@@ -15,17 +15,7 @@ const LINKS = [
 
 export function Header({ games, brand }: { games: SearchGame[]; brand: string }) {
   const path = usePathname();
-  const ref = useRef<HTMLElement>(null);
   const [seek, setSeek] = useState(false);
-
-  // One observer instead of a scroll listener: the header turns solid once the top of the page is gone.
-  useEffect(() => {
-    const mark = document.getElementById("top");
-    if (!mark) return;
-    const io = new IntersectionObserver(([e]) => { if (ref.current) ref.current.dataset.stuck = String(!e?.isIntersecting); });
-    io.observe(mark);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -38,7 +28,7 @@ export function Header({ games, brand }: { games: SearchGame[]; brand: string })
 
   return (
     <>
-      <header ref={ref} className="head">
+      <header className="head">
         <div className="wrap">
           <Link href="/" className="mark" aria-label={`${brand}, home`}><Mark /><span>{brand}</span></Link>
           <nav className="nav" aria-label="Main">

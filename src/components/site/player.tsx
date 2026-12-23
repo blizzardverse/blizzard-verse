@@ -90,6 +90,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     setPhase("poster");
     setCover(false);
     if (fullEl()) void leaveFull();
+    window.requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest", behavior: "instant" })); // back where the game was opened
   }, []);
 
   // "/games/x#play" starts at once; the back button leaves the game before it leaves the page.

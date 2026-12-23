@@ -17,6 +17,7 @@ export interface Impl { /** New run. */ reset(): void; update(dt: number): void;
 interface Save { best: number; coins: number; runs: number; music: boolean; data: Record<string, any> }
 type Phase = "load" | "menu" | "play" | "pause" | "over";
 const Q = new URLSearchParams(location.search);
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export class Game {
   gfx: Gfx; scene: THREE.Scene; camera: THREE.PerspectiveCamera; input: Input; audio = new Sound(); ui: Shell; fx!: Particles; rng = new Rng(); phase: Phase = "load"; time = 0; score = 0; coins = 0; slow = 1; save: Save = { best: 0, coins: 0, runs: 0, music: true, data: {} };
@@ -43,8 +44,9 @@ export class Game {
     const keep = cb.resume; cb.resume = () => { if (g.fromMenu) { g.fromMenu = false; g.ui.pauseTitle("Paused", "Resume"); g.ui.phase(g.phase); } else keep?.(); };
     g.input.on("press", () => g.audio.unlock()); g.input.on("key", (k: string) => { g.audio.unlock(); const ui = document.activeElement?.closest?.("#ui button"); if (k === "Escape" || k === "KeyP") { if (g.phase === "play") g.pause(); else if (g.phase === "pause") void g.resume(); else if (g.fromMenu) cb.resume!(); } else if (k === "KeyM") cb.sound!(); else if ((k === "Space" || k === "Enter") && !ui) { if (g.phase === "menu") g.start(); else if (g.phase === "over") void g.again(); else if (g.phase === "pause") void g.resume(); } else if (k === "KeyR" && g.phase === "over") void g.again(); });
     g.input.on("sys", (n: string) => { if (n === "pausekey") g.phase === "play" ? g.pause() : void g.resume(); else if (g.phase === "menu") g.start(); else if (g.phase === "over") void g.again(); });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { g.pause(); g.audio.suspend(); } else g.audio.resume(); }); window.addEventListener("blur", () => { if (!Q.has("bg")) g.pause(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { g.pause(); g.audio.suspend(); } else g.audio.resume(); }); window.addEventListener("blur", () => { if (!Q.has("bg")) setTimeout(() => { if (!document.hasFocus()) g.pause(); }, 260); }); // a tap on the page's own sound or graphics button gives the focus straight back
     g.ui.best(g.save.best, g.def.bestLabel); g.phase = "menu"; g.ui.phase("menu"); g.audio.music(g.def.music); g.audio.intensity(0.3); g.expose(); if (!g.manual) requestAnimationFrame((t) => { g.last = t; g.frame(t); });
+    if (host.autostart) void g.launch();
   }
   private fit = () => {}; private fromMenu = false;
   private restore() { const s = host.saved; if (s && typeof s === "object") { this.save = { best: +s.best || 0, coins: +s.coins || 0, runs: +s.runs || 0, music: s.music !== false, data: s.data && typeof s.data === "object" ? s.data : {} }; } this.audio.mute(host.muted); this.audio.musicOn = this.save.music; this.ui.best(this.save.best, this.def.bestLabel); }
@@ -63,9 +65,11 @@ export class Game {
   private draw(dt: number, real: number) { if (this.shkT > 0) { this.shkT -= real; const a = this.shk * clamp(this.shkT * 3); this.off.set((Math.random() - 0.5) * a, (Math.random() - 0.5) * a, (Math.random() - 0.5) * a * 0.4); this.camera.position.add(this.off); this.camera.updateMatrixWorld(); this.gfx.render(dt); this.camera.position.sub(this.off); } else this.gfx.render(dt); }
 
   start() { this.audio.unlock(); this.tweens.length = 0; this.slow = 1; this.score = 0; this.coins = 0; this.time = 0; this.started = 0; this.lastSent = -1; this.revived = false; this.ended = false; this.fromMenu = false; this.fx.clear(); this.phase = "play"; this.impl.reset(); this.input.enabled = true; this.ui.pauseTitle("Paused", "Resume"); this.ui.score(0); this.ui.phase("play"); this.audio.intensity(0.55); this.audio.play("confirm", { vol: 0.35 }); this.impl.start?.(); (document.activeElement as HTMLElement | null)?.blur?.(); }
+  /** The page has already asked "Play?", so go straight in. Action games count down over the attract mode first, and the first two runs show the controls. */
+  private async launch() { const fresh = this.save.runs < 2; this.ui.phase("go"); if (fresh) this.ui.coach(true); if (this.def.countdown && !this.manual) await this.ui.countdown(); if (this.phase === "menu") this.start(); if (fresh) setTimeout(() => this.ui.coach(false), 4200); }
   menu() { this.phase = "menu"; this.input.enabled = false; this.audio.stopLoops(); this.impl.reset(); this.audio.intensity(0.3); this.ui.phase("menu"); }
   pause() { if (this.phase !== "play" || this.ended) return; this.phase = "pause"; this.input.enabled = false; this.audio.stopLoops(); this.ui.pauseTitle("Paused", "Resume"); this.panel(); this.ui.phase("pause"); }
-  async resume() { if (this.phase !== "pause" || this.resuming) return; this.resuming = true; this.ui.phase("play"); if (this.def.countdown && !this.manual) await this.ui.countdown(); this.resuming = false; if (this.phase !== "pause") return; this.phase = "play"; this.input.enabled = true; this.last = performance.now(); }
+  async resume() { if (this.phase !== "pause" || this.resuming) return; this.resuming = true; this.ui.phase("play"); if (this.def.countdown && !this.manual) await this.ui.countdown(); this.resuming = false; if (this.phase !== "pause") return; if (document.hidden) { this.panel(); this.ui.phase("pause"); return; } this.phase = "play"; this.input.enabled = true; this.last = performance.now(); }
   private async again() { if (this.phase !== "over") return; this.phase = "load"; await BV.requestBreak("replay"); this.start(); }
   /** Ends the run. `delay` lets a crash or win animation play before the panel. */
   end(o: { title?: string; stats?: [string, string][]; delay?: number; replay?: unknown; win?: boolean; extra?: Record<string, number>; noRevive?: boolean } = {}) {
@@ -83,7 +87,7 @@ export class Game {
   /** Moves through a loop of skies as the run gets longer: [[0, DAY], [0.3, DUSK], [0.55, NIGHT], [0.92, DAY]]. */
   moods(d: number, period: number, list: [number, World][], ramp = 0.1) { const t = (((d % period) + period) % period) / period, q = Math.floor(t * 420); if (q === this.moodKey) return; this.moodKey = q; let i = 0; while (i < list.length - 1 && t >= list[i + 1]![0]) i++; const a = list[i]!, b = list[i + 1] ?? list[0]!, end = list[i + 1]?.[0] ?? 1, k = clamp((t - (end - ramp)) / ramp); this.gfx.blend(a[1], b[1], k * k * (3 - 2 * k)); }
   resetMood() { this.moodKey = -1; }
-  shake(mag: number, dur = 0.35) { this.shk = Math.max(this.shkT > 0 ? this.shk : 0, mag); this.shkT = Math.max(this.shkT, dur); }
+  shake(mag: number, dur = 0.35) { if (CALM) mag *= 0.2; this.shk = Math.max(this.shkT > 0 ? this.shk : 0, mag); this.shkT = Math.max(this.shkT, dur); }
   tween(d: number, f: (k: number) => void, e: (k: number) => number = ease.out, always = false) { return new Promise<void>((r) => { this.tweens.push({ t: 0, d: Math.max(0.0001, d), f, e, r, always }); f(e(0)); }); }
   after(d: number, f: () => void, always = false) { this.tweens.push({ t: 0, d: Math.max(0.0001, d), f: () => {}, e: ease.linear, r: f, always }); }
   buzz(ms: number | number[]) { if (this.ui.touch) try { navigator.vibrate?.(ms); } catch { /* not supported */ } }

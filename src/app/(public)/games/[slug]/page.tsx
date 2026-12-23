@@ -41,7 +41,7 @@ async function inGameAds(g: PublicGame): Promise<H5GameEligibility> {
 export default async function GamePage({ params }: { params: Params }) {
   const game = await getGame((await params).slug);
   if (!game) notFound();
-  const [site, related, record, h5] = await Promise.all([getSite(), getRelated(game, 8), hasServerRecord(game.slug), inGameAds(game)]);
+  const [site, related, record, h5] = await Promise.all([getSite(), getRelated(game, 6), hasServerRecord(game.slug), inGameAds(game)]);
   const category = categoryBySlug(game.category), url = absoluteUrl(`/games/${game.slug}`), t = game.theme;
   return (
     <ViewTransition default="page">
@@ -71,11 +71,11 @@ export default async function GamePage({ params }: { params: Params }) {
                 </section>
               ) : null}
               {game.how ? <section aria-labelledby="how-h"><h2 id="how-h">How to play</h2><Prose>{game.how}</Prose></section> : null}
-              {game.tips.length ? <section aria-labelledby="tips-h"><h2 id="tips-h">Get further</h2><ul className="tips">{game.tips.map((x) => <li key={x}>{x}</li>)}</ul></section> : null}
               {game.about ? <section aria-labelledby="about-h"><h2 id="about-h">About {game.title}</h2><Prose>{game.about}</Prose>{category ? <p>More like this in <Link className="link" href={`/categories/${category.slug}`}>{category.name}</Link>.</p> : null}</section> : null}
             </div>
             <aside className="play-side" aria-label={`More about ${game.title}`}>
               {game.achievements.length ? <section aria-labelledby="ach-h"><h2 id="ach-h">Achievements</h2><Badges slug={game.slug} list={game.achievements} /></section> : null}
+              {game.tips.length ? <section aria-labelledby="tips-h"><h2 id="tips-h">Get further</h2><ul className="tips">{game.tips.map((x) => <li key={x}>{x}</li>)}</ul></section> : null}
               {record && site.leaderboardsEnabled && game.scoring.enabled ? <Board slug={game.slug} title={game.title} /> : null}
               {record ? <Feedback slug={game.slug} title={game.title} /> : null}
               <AdBand place="game-side" />

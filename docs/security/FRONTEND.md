@@ -101,7 +101,7 @@ AWS key ids, Redis URLs with passwords. Never prints values. Exit 1 on findings,
 ## 10. Browser headers & feature lockdown — Done (C) / client half Done
 C implemented: CSP (nonce + strict-dynamic, frame-ancestors 'none'), Trusted Types in **Report-Only** (`require-trusted-types-for 'script'`),
 COOP same-origin, CORP same-origin, Origin-Agent-Cluster, X-Content-Type-Options nosniff (incl. storage server), X-DNS-Prefetch-Control off,
-Permissions-Policy denying sensors/camera/mic/geolocation/payment/usb/serial/hid/bluetooth/midi/topics etc., with fullscreen/gamepad = (self GAME_ORIGIN).
+Permissions-Policy denying sensors/camera/mic/geolocation/payment/usb/serial/hid/midi/topics etc., with fullscreen/gamepad = (self GAME_ORIGIN).
 Open (C): add `dompurify` to the TT policy list; `autoplay=(self GAME_ORIGIN)`. Client half: game iframe `allow="fullscreen 'src'; gamepad 'src'; autoplay 'src'"`
 (`FRAME_ALLOW`), package sandbox `allow-scripts allow-pointer-lock`, embeds get allow-same-origin only when cross-origin, `referrerPolicy=no-referrer`.
 

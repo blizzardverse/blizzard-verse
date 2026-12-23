@@ -44,7 +44,6 @@ export default async function PublicLayout({ children }: { children: React.React
       <SiteProvider consentMode={site.analyticsConsentMode} services={site.services}>
         <MonetizationProvider nonce={undefined} consentMode={site.analyticsConsentMode} siteAdsEnabled={site.adsEnabled}>
           <a href="#main" className="skip">Skip to content</a>
-          <div id="top" aria-hidden="true" />
           <Header games={items} brand={site.brandName} />
           {note ? <p className="ribbon">{note.message}{note.linkHref ? <> <Link href={note.linkHref} className="link">{note.linkLabel ?? "Read more"}</Link></> : null}</p> : null}
           <main id="main" tabIndex={-1}>{children}</main>

@@ -30,7 +30,7 @@ const common = [
   { key: "Origin-Agent-Cluster", value: "?1" },
   ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
 ];
-const quiet = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), bluetooth=(), display-capture=()";
+const quiet = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=()";
 const publicCsp = buildPublicCsp({ isDev: !isProd, ads: adsCspHostsEnabled(), gameOrigin: safeOrigin(process.env.GAME_ORIGIN), mediaOrigin: safeOrigin(process.env.MEDIA_PUBLIC_URL) });
 const YEAR = "public, max-age=31536000, immutable";
 

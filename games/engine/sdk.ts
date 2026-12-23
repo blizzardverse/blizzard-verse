@@ -1,8 +1,7 @@
 /**
  * BlizzardVerse game bridge (SDK v2 protocol + `pref`).
  *
- * Games run in a sandboxed iframe with an opaque origin: no cookies, no storage, no access to
- * the page. Mute state, saved progress, scores, achievements and ad breaks all go through
+ * A game never touches the page around it, its cookies or its storage. Mute state, saved progress, scores, achievements and ad breaks all go through
  * postMessage, and the host validates every message. Google's ad script never runs in here:
  * a game asks for a break at a real transition, the page decides, pauses the game and shows it.
  */
@@ -11,7 +10,7 @@ type Payload = Record<string, any>;
 type Listener = (p: Payload) => void;
 
 const listeners: Record<string, Listener[]> = {};
-export const host = { muted: false, saved: null as any, quality: "auto" as Quality, ready: false, ads: { interstitial: false, rewarded: [] as string[] } };
+export const host = { muted: false, saved: null as any, quality: "auto" as Quality, ready: false, /** The page already showed a Play button. */ autostart: false, ads: { interstitial: false, rewarded: [] as string[] } };
 const embedded = typeof window !== "undefined" && window.parent !== window;
 
 function post(type: string, payload: Payload = {}) { try { window.parent.postMessage({ bv: 1, type, payload }, "*"); } catch { /* still playable standalone */ } }
@@ -57,7 +56,7 @@ if (typeof window !== "undefined") window.addEventListener("message", (e) => {
   const p: Payload = m.payload && typeof m.payload === "object" ? m.payload : {};
   if (m.type.startsWith("ad_") || m.type.startsWith("reward_")) { if (typeof p.id === "string") onAd(m.type, p); return; }
   if (m.type === "init") {
-    host.muted = !!p.muted; host.saved = p.saved ?? null; if (isQ(p.quality)) host.quality = p.quality;
+    host.muted = !!p.muted; host.saved = p.saved ?? null; host.autostart = p.autostart === true; if (isQ(p.quality)) host.quality = p.quality;
     const a = p.ads && typeof p.ads === "object" ? p.ads : {}; host.ads = { interstitial: a.interstitial === true, rewarded: Array.isArray(a.rewarded) ? a.rewarded.filter((x: unknown) => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 8) : [] };
     host.ready = true;
   }

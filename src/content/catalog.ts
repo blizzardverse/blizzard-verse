@@ -116,7 +116,7 @@ export function shelfOrder(): Game[] {
 const ALIASES: Record<string, string> = {
   "metro-dash": "subway train runner", "idol-escape": "temple ruins run", "frost-2048": "numbers twos", "ice-serpent": "snake worm", "frost-blocks": "wood block falling blocks", "crystal-cascade": "candy jewels gems",
   "frostbite-sweeper": "mines bombs", "hop-crossing": "road chicken frog traffic", "orchard-slash": "fruit cut slice", "planet-merge": "watermelon drop", "bubble-frenzy": "bubble shooter pop", "helix-plunge": "helix jump bounce",
-  "neon-descent": "slope ball", "sixer-smash": "cricket bat", "carrom-king": "board striker", "blade-spin": "knife throw", "hoop-heat": "basketball dunk", "turbo-traffic": "car highway", "drift-rally": "car snow", "last-light": "zombie shooting gun", "nova-strike": "space shooter ship", "frostline-defense": "td tower", "sky-stack": "tower building",
+  "neon-descent": "slope ball", "sixer-smash": "cricket bat", "carrom-king": "board striker", "blade-spin": "knife throw", "hoop-heat": "basketball dunk", "turbo-traffic": "car driving highway", "drift-rally": "car driving snow", "last-light": "zombie shooting gun", "nova-strike": "space shooter ship", "frostline-defense": "td tower", "sky-stack": "tower building",
 };
 
 export const SEARCH_INDEX: readonly SearchEntry[] = GAMES.map((g) => ({

@@ -111,8 +111,11 @@ export function buildPublicCsp(i: { isDev: boolean; ads: boolean; gameOrigin?: s
   ].join("; ");
 }
 
-/** Policy for the built-in games under /play: nothing from outside, and only this site may frame them. */
-export const PLAY_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+/**
+ * Policy for the built-in games under /play: nothing from outside, and only this site may frame them.
+ * 'wasm-unsafe-eval' lets the 3D model decoder (WebAssembly from our own files) start; eval stays blocked.
+ */
+export const PLAY_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 /** Report-only policy: Trusted Types rollout (React/Next may not be fully TT-clean yet). */
 export function buildTrustedTypesReportOnlyCsp(appOrigin: string): string {
@@ -136,7 +139,6 @@ export function buildPermissionsPolicy(gameOrigin: string): string {
   return [
     "accelerometer=()",
     "ambient-light-sensor=()",
-    "bluetooth=()",
     "browsing-topics=()",
     "camera=()",
     "display-capture=()",

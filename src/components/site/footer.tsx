@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mark } from "./icons";
-import { Drift } from "./drift";
+import { Cap, Drift } from "./drift";
 import { Snowfall } from "./snowfall";
 import { Shake } from "./header";
 
@@ -16,6 +16,7 @@ export function Footer({ brand, games, categories, collections, social }: Footer
   return (
     <footer className="foot on-dark band">
       <Snowfall />
+      <Cap shape={0} />
       <div className="foot-pip" aria-hidden="true"><span /></div>
       <div className="wrap foot-in">
         <div className="foot-top">

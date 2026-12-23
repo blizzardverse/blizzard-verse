@@ -51,8 +51,11 @@ export function Search({ games, onClose }: { games: SearchGame[]; onClose: () =>
           <Ico name="search" />
           <input
             autoFocus
-            type="search"
+            type="text"
+            inputMode="search"
             enterKeyHint="go"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="Snake, cars, 2048…"
             aria-label="Search games"
             aria-controls="hits"
