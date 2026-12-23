@@ -182,3 +182,20 @@ test("Idol Escape: you fall where the ground is missing and hit what stands ther
   expect(r.wrong, JSON.stringify(r)).toEqual([]);
   expect(Math.min(r.n.holes, r.n.blocked, r.n.free)).toBeGreaterThan(8);
 });
+
+test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke and the height", async ({ page }) => {
+  await open(page, "sixer-smash");
+  const r = await page.evaluate(() => {
+    const t = (window as unknown as GameWindow).__BV_TEST__, off: string[] = []; let hits = 0;
+    for (const dir of [-1, 0, 1]) for (const line of [-0.35, 0, 0.35]) for (const height of [0.16, 0.7, 1.35]) {
+      t.seed(4); t.start(); for (let i = 0; i < 400 && t.state.state !== "fly"; i++) t.step(1, 1 / 60, false);
+      t.ball!(line, height); for (let i = 0; i < 200 && (t.state.left as number) > 0.06; i++) t.step(1, 1 / 60, false);
+      t.swing!(dir); for (let i = 0; i < 20 && t.state.state === "fly"; i++) t.step(1, 1 / 60, false);
+      if (t.state.state !== "hit") continue; hits++;
+      if ((t.state.gap as number) > 0.12) off.push(`stroke ${dir}, line ${line}, height ${height}: ${(t.state.gap as number).toFixed(2)} m apart`);
+    }
+    return { hits, off };
+  });
+  expect(r.off).toEqual([]);
+  expect(r.hits).toBeGreaterThan(24);
+});
