@@ -36,6 +36,9 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 - [x] Public site redesigned from scratch ("Worlds in glass"): `src/app/(public)`, `src/components/site`. Prerendered, works without a database, installs on phones.
 - [x] Shared 3D engine with real Low / Medium / High graphics; the 10 first games rebuilt on it, 25 new ones added (35 in all). They ship with the site under `/play`.
 - [x] Tests: unit (454), integration (27), games (60), journeys (81) and all static checks run and pass on a real MongoDB and Redis.
+- [x] Player feedback, 23 December: twelve points. Loader that never finished, F for full screen, Helix gaps, snake edges, Gale Climb jumps,
+  Hoop Heat balls, cars facing backwards, the cricket game stuck after a chase; new graphics for Last Light (over the shoulder or from above),
+  Idol Escape (straights of 8 to 12 seconds), Sixer Smash, Orchard Slash and Neon Descent.
 - [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).
 
 ## Contract issues

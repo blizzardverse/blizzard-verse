@@ -33,6 +33,8 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
   reflections of the surroundings. High adds ambient occlusion, bloom, colour grading, sharper shadows, surface detail, the full
   scenery and all particles. *Auto* starts from what the device reports, watches the frame rate and lowers first the
   resolution and then the level when a game can't keep up.
+- **Plants, people, crowds**: `flora.ts` grows plants from one small leaf texture, `figure.ts` dresses and poses people,
+  `crowd.ts` draws hundreds of moving people in a single draw call.
 - **Input** (`input.ts`): keyboard, mouse, touch and gamepad through one set of events.
 - **Sound** (`audio.ts`): music is composed in code and gets busier with the action; effects come from one small file.
 - **Menus** (`shell.ts`): start, pause, settings, game over, the 3-2-1 countdown and the upgrade cards.
@@ -52,6 +54,10 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
 `window.__BV_TEST__` offers `start()`, `auto(true)`, `seed(n)`, `step(frames, dt, draw)`, `tier(name)` and a read-only `state`.
 `/play/<slug>/?manual` stops the clock so that only `step` moves the game; `?q=low|medium|high` picks the graphics.
 The site never uses these.
+
+`tests/games/play.spec.ts` compares what a player sees with what the rules do: the ball falls where a hole is drawn, stones
+stop the hero where they stand, every skeleton finds its way. Add such a test when a game's rules and its picture are
+two pieces of code.
 
 # Packages
 
