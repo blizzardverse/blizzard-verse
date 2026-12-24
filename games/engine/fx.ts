@@ -106,7 +106,7 @@ export function beamMat(color: string, power = 0.5) {
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, defines: { LITE: "" }, uniforms: { t: U.time, n: U.noise, uCurve: U.curve, c: { value: new THREE.Color(color) }, k: { value: power } },
     vertexShader: "uniform vec2 uCurve; varying vec2 v; varying float d, s; void main(){ v=uv; vec4 p=vec4(position,1.); s=0.;\n#ifdef USE_INSTANCING\np=instanceMatrix*p; s=fract(instanceMatrix[3].x*.13+instanceMatrix[3].z*.17);\n#endif\np=modelViewMatrix*p; d=-p.z; p.xy+=uCurve*p.z*p.z; gl_Position=projectionMatrix*p; }",
     fragmentShader: `varying vec2 v; varying float d, s; uniform float t, k; uniform sampler2D n; uniform vec3 c;
-void main(){ float e=smoothstep(0.,.3,v.x)*smoothstep(1.,.7,v.x)*smoothstep(0.,.35,v.y)*smoothstep(1.,.8,v.y); float a=texture2D(n,vec2(v.x*.55+s*5.+t*.006,s*3.+t*.004)).a; a=.3+.95*smoothstep(.35,.95,a); gl_FragColor=vec4(c*k*e*a*smoothstep(1.5,7.,d)*smoothstep(95.,45.,d),1.);
+void main(){ float e=smoothstep(0.,.3,v.x)*smoothstep(1.,.7,v.x)*smoothstep(.04,.46,v.y)*smoothstep(1.,.8,v.y); float a=texture2D(n,vec2(v.x*.55+s*5.+t*.006,s*3.+t*.004)).a; a=.3+.95*smoothstep(.35,.95,a); gl_FragColor=vec4(c*k*e*a*smoothstep(1.5,7.,d)*smoothstep(95.,45.,d),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #ifdef TONE_MAPPING

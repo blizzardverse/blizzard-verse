@@ -201,7 +201,7 @@ test("Idol Escape: you fall where the ground is missing and hit what stands ther
   const r = await page.evaluate(() => {
     const { __BV_TEST__: t, __THREE: T } = window as unknown as GameWindow, sets: Instanced[] = [], wrong: string[] = [], n = { ground: 0, holes: 0, blocked: 0, free: 0 };
     t.game.scene.traverse((o) => { if (o.isInstancedMesh) sets.push(o); });
-    const floor = sets.filter((o) => /^(slab|broken|half|trail|pit|plank|hall|junction)/.test(o.name)), things = sets.filter((o) => /^(totem|crates|column|stump|side|boulders)$/.test(o.name)), ray = new T.Raycaster();
+    const floor = sets.filter((o) => /^(slab|broken|half|trail|pit|plank|hall|junction)/.test(o.name)), things = sets.filter((o) => /^(totem|crates|column|stump|side|rocks)$/.test(o.name)), ray = new T.Raycaster();
     const hit = (l: Instanced[], x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => { ray.set(new T.Vector3(x, y, z), new T.Vector3(dx, dy, dz)); ray.far = far; return ray.intersectObjects(l, false).length > 0; };
     type Spot = { x: number; z: number; dx: number; dz: number; falls: boolean; hits: boolean };
     for (const seed of [2, 5]) {
