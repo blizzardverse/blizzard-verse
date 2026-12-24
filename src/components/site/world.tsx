@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { artUrl } from "@/content/art";
 import type { Game } from "@/content/types";
 import { drawCut } from "./live-cut";
 import { Lockup } from "./lockup";
@@ -16,6 +17,7 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
+  const film = artUrl(game, "hero.mp4"), filmTall = artUrl(game, "hero-tall.mp4");
 
   useEffect(() => {
     const v = video.current, c = canvas.current;
@@ -24,20 +26,20 @@ export function World({ game, first, heading = "h2", morph }: { game: WorldGame;
     let stop: (() => void) | null = null;
     // The still is already on screen; the film follows when the page has settled.
     const t = window.setTimeout(() => {
-      v.src = `/art/${game.slug}/hero${tall ? "-tall" : ""}.mp4`;
+      v.src = tall ? filmTall : film;
       v.play().then(() => { stop = drawCut(v, c, tall ? 540 : 1280, tall ? 960 : 720, () => setLive(true)); }).catch(() => undefined);
     }, first ? 900 : 350);
     const io = new IntersectionObserver(([e]) => { if (!v.src) return; if (e?.isIntersecting) v.play().catch(() => undefined); else v.pause(); });
     io.observe(v);
     return () => { window.clearTimeout(t); io.disconnect(); stop?.(); v.pause(); v.removeAttribute("src"); v.load(); };
-  }, [game.slug, game.art.live, first]);
+  }, [film, filmTall, game.art.live, first]);
 
   const hero = game.art.hero;
   const focus: (CSSProperties & Record<"--fx", number>) | undefined = hero ? undefined : { "--fx": game.cover ? 0.5 : game.art.focus };
   const layer = (cut: "" | "-cut") => (
     <picture>
-      {hero ? <source media={TALL} srcSet={`/art/${game.slug}/hero-tall${cut}.avif`} type="image/avif" width={540} height={960} /> : null}
-      <img src={game.cover ?? `/art/${game.slug}/${hero ? `hero${cut}` : "wide"}.avif`} alt="" width={1280} height={720} fetchPriority={first && !cut ? "high" : "auto"} loading="eager" decoding={first ? "sync" : "async"} draggable={false} />
+      {hero ? <source media={TALL} srcSet={artUrl(game, `hero-tall${cut}.avif`)} type="image/avif" width={540} height={960} /> : null}
+      <img src={game.cover ?? artUrl(game, hero ? `hero${cut}.avif` : "wide.avif")} alt="" width={1280} height={720} fetchPriority={first && !cut ? "high" : "auto"} loading="eager" decoding={first ? "sync" : "async"} draggable={false} />
     </picture>
   );
   return (

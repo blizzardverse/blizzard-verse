@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { artUrl } from "@/content/art";
 import type { Game } from "@/content/types";
 import { Drift } from "./drift";
 import { GlobeBody, globeVars } from "./globe";
@@ -51,7 +52,7 @@ export function Stage({ games }: { games: StageGame[] }) {
     if (!next || !powerful()) return;
     const t = window.setTimeout(() => {
       const tall = window.matchMedia(TALL).matches ? "-tall" : "";
-      for (const f of [`hero${tall}`, `hero${tall}-cut`]) { const im = new Image(); im.decoding = "async"; im.src = `/art/${next.slug}/${f}.avif`; }
+      for (const f of [`hero${tall}`, `hero${tall}-cut`]) { const im = new Image(); im.decoding = "async"; im.src = artUrl(next, `${f}.avif`); }
     }, 1800);
     return () => window.clearTimeout(t);
   }, [at, games]);

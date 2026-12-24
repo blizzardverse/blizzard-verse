@@ -86,6 +86,7 @@
    ]
   },
   "art": {
+   "v": "756a3fd9",
    "clip": true,
    "hero": false,
    "live": false,
@@ -183,6 +184,7 @@
    ]
   },
   "art": {
+   "v": "38380f55",
    "clip": true,
    "hero": false,
    "live": false,
@@ -291,6 +293,7 @@
    ]
   },
   "art": {
+   "v": "3007516e",
    "clip": true,
    "hero": false,
    "live": false,
@@ -383,6 +386,7 @@
    ]
   },
   "art": {
+   "v": "cff20df0",
    "clip": true,
    "hero": false,
    "live": false,
@@ -491,6 +495,7 @@
    ]
   },
   "art": {
+   "v": "50bb915f",
    "clip": true,
    "hero": false,
    "live": false,
@@ -604,6 +609,7 @@
    ]
   },
   "art": {
+   "v": "310c9eda",
    "clip": true,
    "hero": false,
    "live": false,
@@ -713,6 +719,7 @@
    ]
   },
   "art": {
+   "v": "1be2b6c2",
    "clip": true,
    "hero": false,
    "live": false,
@@ -817,6 +824,7 @@
    ]
   },
   "art": {
+   "v": "575a0768",
    "clip": true,
    "hero": false,
    "live": false,
@@ -922,6 +930,7 @@
    ]
   },
   "art": {
+   "v": "5fdb4a56",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1022,6 +1031,7 @@
    ]
   },
   "art": {
+   "v": "c4189c62",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1134,6 +1144,7 @@
    ]
   },
   "art": {
+   "v": "a66e13a4",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1266,6 +1277,7 @@
    ]
   },
   "art": {
+   "v": "c407aabc",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1374,6 +1386,7 @@
    ]
   },
   "art": {
+   "v": "42d8308c",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1477,6 +1490,7 @@
    ]
   },
   "art": {
+   "v": "83cdb7d8",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1570,6 +1584,7 @@
    ]
   },
   "art": {
+   "v": "faaf43e7",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1668,6 +1683,7 @@
    ]
   },
   "art": {
+   "v": "b2f631cf",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1767,6 +1783,7 @@
    ]
   },
   "art": {
+   "v": "f86092f0",
    "clip": true,
    "hero": true,
    "live": true,
@@ -1866,6 +1883,7 @@
    ]
   },
   "art": {
+   "v": "270b60e2",
    "clip": true,
    "hero": false,
    "live": false,
@@ -1875,7 +1893,7 @@
  {
   "slug": "idol-escape",
   "title": "Idol Escape",
-  "line": "You took the golden idol. Now outrun the bone guard along jungle trails, over rope bridges and through booby-trapped temple halls.",
+  "line": "You took the golden idol. Outrun the bone guard on jungle trails, rope bridges and through booby-trapped halls.",
   "about": "Idol Escape is an endless temple run with real corners. Race down a sunlit jungle trail, across a rope bridge between waterfalls, through torch-lit halls full of spikes and along a crumbling causeway above the treetops, while the temple's skeleton guard closes in behind you. Dodge totems, leap broken stone, slide under burning gates, and grab shields, magnets and the sun dash, which takes the corners for you.",
   "how": "Run as far as you can before the bone guard catches you.\n\n- Change lanes to get past totems, crates and fallen heads, and to stay on the path where one side has collapsed.\n- Jump gaps, spikes and logs. Slide under gates and low trunks.\n- At a crossroads the golden arrows on the wall show which way is open. Swipe that way to turn.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
   "controls": [
@@ -1893,8 +1911,7 @@
    }
   ],
   "tips": [
-   "Swipe for the corner early. The turn is stored and happens at the crossroads.",
-   "Change lanes on the straights only. Close to a crossroads the same swipe turns the corner.",
+   "Swipe for the corner early: the turn waits for the crossroads. Further back, the same swipe changes lanes.",
    "Spikes shoot up when you get near, so look for the gold-edged plate in the floor.",
    "One stumble is fine if you run clean for a while. The guard falls back again."
   ],
@@ -1974,6 +1991,7 @@
    ]
   },
   "art": {
+   "v": "570de1fd",
    "clip": true,
    "hero": true,
    "live": true,
@@ -2096,6 +2114,7 @@
    ]
   },
   "art": {
+   "v": "7b77ae4e",
    "clip": true,
    "hero": true,
    "live": true,
@@ -2203,6 +2222,7 @@
    ]
   },
   "art": {
+   "v": "b2abc46e",
    "clip": true,
    "hero": true,
    "live": true,
@@ -2291,6 +2311,7 @@
    ]
   },
   "art": {
+   "v": "f87f806c",
    "clip": true,
    "hero": false,
    "live": false,
@@ -2389,6 +2410,7 @@
    ]
   },
   "art": {
+   "v": "dbe1ebbb",
    "clip": true,
    "hero": true,
    "live": true,
@@ -2506,6 +2528,7 @@
    ]
   },
   "art": {
+   "v": "ae300a2b",
    "clip": true,
    "hero": false,
    "live": false,
@@ -2616,6 +2639,7 @@
    ]
   },
   "art": {
+   "v": "c2a728cc",
    "clip": true,
    "hero": false,
    "live": false,
@@ -2719,6 +2743,7 @@
    ]
   },
   "art": {
+   "v": "63f15423",
    "clip": true,
    "hero": false,
    "live": false,
@@ -2816,6 +2841,7 @@
    ]
   },
   "art": {
+   "v": "1e9110ed",
    "clip": true,
    "hero": false,
    "live": false,
@@ -2918,6 +2944,7 @@
    ]
   },
   "art": {
+   "v": "03f61f60",
    "clip": true,
    "hero": true,
    "live": true,
@@ -3030,6 +3057,7 @@
    ]
   },
   "art": {
+   "v": "d4836da6",
    "clip": true,
    "hero": false,
    "live": false,
@@ -3127,6 +3155,7 @@
    ]
   },
   "art": {
+   "v": "dcaecace",
    "clip": true,
    "hero": true,
    "live": true,
@@ -3221,6 +3250,7 @@
    ]
   },
   "art": {
+   "v": "678020f0",
    "clip": true,
    "hero": false,
    "live": false,
@@ -3331,6 +3361,7 @@
    ]
   },
   "art": {
+   "v": "b5903daa",
    "clip": true,
    "hero": false,
    "live": false,
@@ -3439,6 +3470,7 @@
    ]
   },
   "art": {
+   "v": "2873017a",
    "clip": true,
    "hero": false,
    "live": false,
@@ -3541,6 +3573,7 @@
    ]
   },
   "art": {
+   "v": "a476b352",
    "clip": true,
    "hero": true,
    "live": true,
@@ -3654,6 +3687,7 @@
    ]
   },
   "art": {
+   "v": "f7821e72",
    "clip": true,
    "hero": false,
    "live": false,

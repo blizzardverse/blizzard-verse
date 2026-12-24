@@ -69,7 +69,7 @@ function uploaded(c: GameCardDTO, d?: GameDetailDTO): PublicGame {
   return {
     slug: c.slug, title: c.title, line: c.shortDescription, about: d?.description ?? "", how: d?.instructions ?? "", controls: d?.controls ?? [], tips: [], category: shelfOf(c.category?.slug), tags: d?.tags.map((t) => t.slug) ?? [],
     devices: c.devices, orientation: d?.orientation ?? "any", scoring: { enabled: d?.scoring.enabled ?? false, maxScore: 0, maxScorePerSecond: 0, minDurationMs: 0, lowerIsBetter: d?.scoring.lowerIsBetter ?? false, replay: "none" },
-    achievements: d?.achievements ?? [], rewards: [], breaks: false, released: d?.publishedAt?.slice(0, 10) ?? (c.isNew ? new Date().toISOString().slice(0, 10) : "2020-01-01"), version: "1", theme: theme(PLAIN), lockup: lockup(c.title), art: { clip: false, hero: false, live: false, focus: 0.5 },
+    achievements: d?.achievements ?? [], rewards: [], breaks: false, released: d?.publishedAt?.slice(0, 10) ?? (c.isNew ? new Date().toISOString().slice(0, 10) : "2020-01-01"), version: "1", theme: theme(PLAIN), lockup: lockup(c.title), art: { v: "0", clip: false, hero: false, live: false, focus: 0.5 },
     cover: c.thumbnail, launch: d?.launch ?? null, capabilities: d?.capabilities ?? { restart: false, mute: false, save: false }, aspectRatio: d?.aspectRatio ?? "16:9", seo: d?.seo ?? null, updatedAt: d?.updatedAt ?? new Date(0).toISOString(),
   };
 }
@@ -124,11 +124,11 @@ export const getRating = cache(async (slug: string): Promise<Rating | null> => f
   return count > 0 ? { value: Math.round(((g?.stats.ratingSum ?? 0) / count) * 10) / 10, count } : null;
 }, null));
 
-export interface SearchItem { slug: string; title: string; line: string; words: string; theme: { accent: string; from: string }; art: { clip: boolean }; cover?: string }
+export interface SearchItem { slug: string; title: string; line: string; words: string; theme: { accent: string; from: string }; art: { v: string; clip: boolean }; cover?: string }
 /** What the browser needs to draw a globe and to search. Kept small: it is part of every page. */
 export const getSearchItems = cache(async (): Promise<SearchItem[]> => {
   const words = new Map(SEARCH_INDEX.map((e) => [e.slug, e.words]));
-  return (await getGames()).map((g) => ({ slug: g.slug, title: g.title, line: g.line, words: words.get(g.slug) ?? norm(`${g.title} ${g.category} ${g.line}`), theme: { accent: g.theme.accent, from: g.theme.from }, art: { clip: g.art.clip }, ...(g.cover ? { cover: g.cover } : {}) }));
+  return (await getGames()).map((g) => ({ slug: g.slug, title: g.title, line: g.line, words: words.get(g.slug) ?? norm(`${g.title} ${g.category} ${g.line}`), theme: { accent: g.theme.accent, from: g.theme.from }, art: { v: g.art.v, clip: g.art.clip }, ...(g.cover ? { cover: g.cover } : {}) }));
 });
 
 export const getCategories = cache(async () => {

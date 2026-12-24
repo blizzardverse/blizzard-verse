@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Grade, Post } from "./post";
-import { noiseTexture } from "./tex";
+import { noiseTexture, slopeTexture, SLOPE_RANGE } from "./tex";
 import { clamp } from "./util";
 import { within } from "./net";
 import type { Quality } from "./sdk";
@@ -21,7 +21,7 @@ export const TIERS: Record<Tier, TierCfg> = {
 /** Uniforms shared by every material, updated once per frame. */
 export const U = {
   time: { value: 0 }, curve: { value: new THREE.Vector2() }, wind: { value: 0.12 }, snow: { value: 0 }, emit: { value: 1.6 }, night: { value: 0 }, detail: { value: 0 },
-  rim: { value: new THREE.Color(0, 0, 0) }, noise: { value: null as THREE.Texture | null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, fogSun: { value: new THREE.Color(0, 0, 0) }, /** Sunlight as it comes through a leaf. */ sunC: { value: new THREE.Color(0, 0, 0) },
+  rim: { value: new THREE.Color(0, 0, 0) }, noise: { value: null as THREE.Texture | null }, slope: { value: null as THREE.Texture | null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, fogSun: { value: new THREE.Color(0, 0, 0) }, /** Sunlight as it comes through a leaf. */ sunC: { value: new THREE.Color(0, 0, 0) },
   /** Ground mist: density, how fast it thins with height, height it starts at. */ mist: { value: new THREE.Vector3(0, 1, 0) }, mistC: { value: new THREE.Color(0, 0, 0) },
 };
 
@@ -52,7 +52,7 @@ vWNor=vec3(0.,1.,0.);
 #endif
 float cz=mvPosition.z*mvPosition.z; mvPosition.xy+=uCurve*cz; gl_Position=projectionMatrix*mvPosition; }`;
 const F_HEAD = /* glsl */ `
-uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun, uSunC, uMist, uMistC; uniform sampler2D uNoise; varying vec3 vWPos, vWNor;
+uniform float uSnow, uEmit, uDetail, uTime, uNight; uniform vec3 uRim, uSunDir, uFogSun, uSunC, uMist, uMistC; uniform sampler2D uNoise, uSlope; varying vec3 vWPos, vWNor;
 #ifdef KIT
 varying vec4 vKit;
 #endif`;
@@ -67,12 +67,10 @@ float bvRough=-1.;
 #ifdef SNOWY
 { vec4 nz=texture2D(uNoise,vWPos.xz*.11); float sn=smoothstep(.42,.72,vWNor.y+(nz.r-.5)*.5)*uSnow; float sp=texture2D(uNoise,vWPos.xz*.9).b; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.93,1.),sn); diffuseColor.rgb+=sp*sn*.5*uDetail; }
 #endif`;
-/* Bump mapping from the shared noise: three samples give the slope, the screen derivatives turn it into a normal. */
+/* Relief from the shared noise: its slopes, read from a ready-made texture, turned into a normal by the screen derivatives. */
 const F_BUMP = /* glsl */ `
 #ifdef BUMP
-{ vec3 an=abs(vWNor); vec2 bp=(an.y>.6?vWPos.xz:(an.x>an.z?vWPos.zy:vWPos.xy))*BUMPS, bx=dFdx(bp), by=dFdy(bp);
-#define BH(q) (texture2D(uNoise,q).a*.6+texture2D(uNoise,(q)*2.7+.3).g*.4)
-float b0=BH(bp); vec2 dh=vec2(BH(bp+bx)-b0,BH(bp+by)-b0)*BUMP; vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)); }
+{ vec3 an=abs(vWNor); vec3 px=dFdx(vWPos), py=dFdy(vWPos); vec2 bp, bx, by; if(an.y>.6){ bp=vWPos.xz; bx=px.xz; by=py.xz; } else if(an.x>an.z){ bp=vWPos.zy; bx=px.zy; by=py.zy; } else { bp=vWPos.xy; bx=px.xy; by=py.xy; } bp*=BUMPS; vec2 sl=(texture2D(uSlope,bp).rg*2.-1.004)*SLOPE_A+(texture2D(uSlope,bp*2.7+.3).ba*2.-1.004)*SLOPE_B; vec2 dh=vec2(dot(sl,bx),dot(sl,by))*BUMP*BUMPS; vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)); }
 #endif`;
 const F_EMIT = /* glsl */ `
 #ifdef KIT
@@ -107,10 +105,10 @@ export interface UberOpts {
 type Mat = THREE.MeshStandardMaterial;
 
 function patch(m: THREE.Material, o: UberOpts, lite: boolean) {
-  const d: Record<string, string> = {}; if (o.kit) d.KIT = ""; if (o.snowy) d.SNOWY = ""; if (o.detail && !lite) d.DETAIL = o.detail.toFixed(4); if (o.bump && !lite) { d.BUMP = (o.bump * 0.05).toFixed(4); d.BUMPS = (o.detail || 0.6).toFixed(4); } if (o.leafy) d.LEAFY = ""; if (o.rim ?? o.kit) d.RIM = ""; if (lite) d.LITE = "";
+  const d: Record<string, string> = {}; if (o.kit) d.KIT = ""; if (o.snowy) d.SNOWY = ""; if (o.detail && !lite) d.DETAIL = o.detail.toFixed(4); if (o.bump && !lite) { d.SLOPE_A = ((0.6 * SLOPE_RANGE[0] * 256) / 255).toFixed(3); d.SLOPE_B = ((0.4 * 2.7 * SLOPE_RANGE[1] * 256) / 255).toFixed(3); d.BUMP = (o.bump * 0.05).toFixed(4); d.BUMPS = (o.detail || 0.6).toFixed(4); } if (o.leafy) d.LEAFY = ""; if (o.rim ?? o.kit) d.RIM = ""; if (lite) d.LITE = "";
   m.defines = { ...(m.defines ?? {}), ...d };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSunDir: U.sunDir, uFogSun: U.fogSun, uSunC: U.sunC, uMist: U.mist, uMistC: U.mistC });
+    Object.assign(s.uniforms, { uTime: U.time, uCurve: U.curve, uWind: U.wind, uSnow: U.snow, uEmit: U.emit, uNight: U.night, uDetail: U.detail, uRim: U.rim, uNoise: U.noise, uSlope: U.slope, uSunDir: U.sunDir, uFogSun: U.fogSun, uSunC: U.sunC, uMist: U.mist, uMistC: U.mistC });
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>" + V_HEAD).replace("#include <begin_vertex>", "#include <begin_vertex>" + V_SWAY).replace("#include <project_vertex>", "#include <project_vertex>" + V_TAIL);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>" + F_HEAD).replace("#include <color_fragment>", "#include <color_fragment>" + F_COLOR).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>" + F_EMIT).replace("#include <fog_fragment>", F_FOG); if (o.leafy) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal=normalize(vNormal);");
     if (!lite) s.fragmentShader = s.fragmentShader.replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n#ifdef KIT\nroughnessFactor=vKit.x*roughness; metalnessFactor=vKit.y;\n#endif\n#ifdef DETAIL\nroughnessFactor=clamp(roughnessFactor*(1.+(bvRough-.5)*.7*uDetail),.04,1.);\n#endif`).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>" + F_BUMP).replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#if defined(KIT) && defined(USE_CLEARCOAT)\nmaterial.clearcoat*=step(vKit.x,.4);\n#endif");
@@ -188,7 +186,7 @@ export class Gfx {
     this.camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 600);
     this.skyMat = new THREE.ShaderMaterial({ vertexShader: SKY_V, fragmentShader: SKY_F, side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { cTop: { value: new THREE.Color() }, cMid: { value: new THREE.Color() }, cBot: { value: new THREE.Color() }, cSun: { value: new THREE.Color() }, cCloud: { value: new THREE.Color() }, sunDir: U.sunDir, sunSize: { value: 0.0012 }, sunGlow: { value: 1 }, clouds: { value: 0 }, stars: { value: 0 }, aurora: { value: 0 }, uTime: U.time, uNoise: U.noise, boost: { value: 1 }, hillY: { value: 0 }, hillH: { value: 0 }, cHill: { value: new THREE.Color() } } });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), this.skyMat); this.sky.frustumCulled = false; this.sky.renderOrder = 900; this.sky.matrixAutoUpdate = false;
-    U.noise.value = noiseTexture(256); this.scene.add(this.sky, this.sun, this.sun.target, this.hemi);
+    { const n = noiseTexture(256); U.noise.value = n; U.slope.value = slopeTexture(n); } this.scene.add(this.sky, this.sun, this.sun.target, this.hemi);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.035; this.sun.shadow.radius = 2.5;
   }
   /** Picks a starting tier from the GPU name, memory and core count. The frame-time monitor corrects it later. */

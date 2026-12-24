@@ -18,6 +18,8 @@ export interface Lockup {
 }
 
 export interface GameArt {
+  /** Changes whenever one of the pictures or films does. Part of every address, so a browser never shows yesterday's cover. */
+  v: string;
   /** Moving cover shown inside the snow globe. */
   clip: boolean;
   /** Wide and tall hero stills with a cut-out of the character. */

@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalog } from "../../scripts/build-catalog";
 import { OWN_PUBLISHER_ID, PUBLISHER_ID_RE, monetizationEnvIssues, parseMonetizationEnv } from "@/config/monetization";
+import { artUrl } from "@/content/art";
 import { CATEGORIES, COLLECTIONS, GAMES, SEARCH_INDEX, STAGE_SLUGS, gameBySlug, isNew, relatedGames, shelfOrder } from "@/content/catalog";
 import { contrast, lockup, measure } from "@/content/lockup";
 import { pageTexts } from "@/content/pages";
@@ -34,6 +35,11 @@ describe("built-in catalogue", () => {
       for (const f of ["globe.avif", "globe-s.avif", "clip.mp4", "wide.avif", "og.jpg"]) expect(existsSync(art(g.slug, f)), `${g.slug}/${f}`).toBe(true);
       expect(statSync(art(g.slug, "globe-s.avif")).size, g.slug).toBeLessThan(40_000);
     }
+  });
+
+  it("a new cover gets a new address, so nobody sees yesterday's one", () => {
+    for (const g of GAMES) expect(artUrl(g, "wide.avif")).toMatch(new RegExp(`^/art/${g.slug}/wide\\.avif\\?v=[0-9a-f]{8}$`));
+    expect(new Set(GAMES.map((g) => g.art.v)).size).toBe(GAMES.length);
   });
 
   it("shelves only name games that exist, and none is empty", () => {

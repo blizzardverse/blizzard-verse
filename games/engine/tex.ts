@@ -21,6 +21,14 @@ export function noiseTexture(size = 256) {
   for (let i = 0; i < a.length; i++) { d[i * 4] = a[i]! * 255; d[i * 4 + 1] = b[i]! * 255; d[i * 4 + 2] = r.next() > 0.985 ? 120 + r.next() * 135 : 0; d[i * 4 + 3] = (1 - Math.abs(c[i]! * 2 - 1)) * 255; }
   return finish(d, size);
 }
+/** How far a slope reaches, in grey steps from one texel to the next: ridges, fine noise. */
+export const SLOPE_RANGE = [18, 25] as const;
+/** The slopes of the shared noise, ready made: ridges in rg, fine noise in ba. Relief then takes two lookups instead of six. */
+export function slopeTexture(noise: THREE.DataTexture) {
+  const { data, width: n } = noise.image as { data: Uint8Array; width: number }, d = new Uint8Array(n * n * 4), at = (x: number, y: number, c: number) => data[(((y + n) % n) * n + ((x + n) % n)) * 4 + c]!, put = (v: number, r: number) => Math.round(Math.min(1, Math.max(-1, v / 2 / r)) * 127 + 128);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; [3, 1].forEach((c, k) => { d[i + k * 2] = put(at(x + 1, y, c) - at(x - 1, y, c), SLOPE_RANGE[k]!); d[i + k * 2 + 1] = put(at(x, y + 1, c) - at(x, y - 1, c), SLOPE_RANGE[k]!); }); }
+  return finish(d, n);
+}
 /** Turns any height function into a tangent-space normal map. */
 export function normalFrom(h: Float32Array, size: number, strength = 2, aniso = 8) {
   const d = new Uint8Array(size * size * 4), at = (x: number, y: number) => h[((y + size) % size) * size + ((x + size) % size)]!;

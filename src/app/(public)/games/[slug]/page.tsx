@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition, type CSSProperties } from "react";
+import { artUrl } from "@/content/art";
 import { GAMES, categoryBySlug } from "@/content/catalog";
 import { AdBand } from "@/components/site/ad-band";
 import { Board } from "@/components/site/board";
@@ -29,7 +30,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const g = await getGame((await params).slug);
   if (!g) return { title: "Game not found", robots: { index: false } };
-  return pageMetadata({ title: `Play ${g.title} online`, description: g.line || clampText(g.about), path: `/games/${g.slug}`, image: g.cover ?? `/art/${g.slug}/og.jpg`, seo: g.seo });
+  return pageMetadata({ title: `Play ${g.title} online`, description: g.line || clampText(g.about), path: `/games/${g.slug}`, image: g.cover ?? artUrl(g, "og.jpg"), seo: g.seo });
 }
 
 /** Built-in games declare their own ad breaks and rewards; uploaded ones need an admin's approval. */
@@ -47,7 +48,7 @@ export default async function GamePage({ params }: { params: Params }) {
   return (
     <ViewTransition default="page">
       <div className="play over-art" style={{ "--deep": t.deep, "--accent": t.accent, "--from": t.from, "--to": t.to, "--mid": t.mid } as CSSProperties}>
-        <JsonLd data={{ "@type": "VideoGame", name: game.title, url, description: game.line, image: absoluteUrl(game.cover ?? `/art/${game.slug}/og.jpg`), genre: category?.name, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, datePublished: game.released, publisher: { "@type": "Organization", name: site.brandName, url: siteUrl() }, ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, ratingCount: rating.count, bestRating: 5, worstRating: 1 } } : {}) }} />
+        <JsonLd data={{ "@type": "VideoGame", name: game.title, url, description: game.line, image: absoluteUrl(game.cover ?? artUrl(game, "og.jpg")), genre: category?.name, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, datePublished: game.released, publisher: { "@type": "Organization", name: site.brandName, url: siteUrl() }, ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, ratingCount: rating.count, bestRating: 5, worstRating: 1 } } : {}) }} />
         <JsonLd data={{ "@type": "BreadcrumbList", itemListElement: [{ name: "Home", item: siteUrl() }, ...(category ? [{ name: category.name, item: absoluteUrl(`/categories/${category.slug}`) }] : []), { name: game.title, item: url }].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })) }} />
         <div className="wrap play-top">
           <Player

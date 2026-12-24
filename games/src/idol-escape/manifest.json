@@ -11,7 +11,7 @@
     "jungle",
     "adventure"
   ],
-  "shortDescription": "You took the golden idol. Now outrun the bone guard along jungle trails, over rope bridges and through booby-trapped temple halls.",
+  "shortDescription": "You took the golden idol. Outrun the bone guard on jungle trails, rope bridges and through booby-trapped halls.",
   "description": "Idol Escape is an endless temple run with real corners. Race down a sunlit jungle trail, across a rope bridge between waterfalls, through torch-lit halls full of spikes and along a crumbling causeway above the treetops, while the temple's skeleton guard closes in behind you. Dodge totems, leap broken stone, slide under burning gates, and grab shields, magnets and the sun dash, which takes the corners for you.",
   "instructions": "Run as far as you can before the bone guard catches you.\n\n- Change lanes to get past totems, crates and fallen heads, and to stay on the path where one side has collapsed.\n- Jump gaps, spikes and logs. Slide under gates and low trunks.\n- At a crossroads the golden arrows on the wall show which way is open. Swipe that way to turn.\n- Stumbling lets the guard catch up. Stumble twice and it's over.",
   "controls": [
@@ -92,8 +92,7 @@
   },
   "released": "2026-12-20",
   "tips": [
-    "Swipe for the corner early. The turn is stored and happens at the crossroads.",
-    "Change lanes on the straights only. Close to a crossroads the same swipe turns the corner.",
+    "Swipe for the corner early: the turn waits for the crossroads. Further back, the same swipe changes lanes.",
     "Spikes shoot up when you get near, so look for the gold-edged plate in the floor.",
     "One stumble is fine if you run clean for a while. The guard falls back again."
   ]
