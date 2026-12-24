@@ -183,6 +183,30 @@ test("Idol Escape: you fall where the ground is missing and hit what stands ther
   expect(Math.min(r.n.holes, r.n.blocked, r.n.free)).toBeGreaterThan(8);
 });
 
+test("Neon Descent: the road you see is the road that carries you", async ({ page }) => {
+  await open(page, "neon-descent");
+  const r = await page.evaluate(() => {
+    type Piece = { i: number; kind: string }; type Deck = { geometry: { drawRange: { count: number }; index: { array: ArrayLike<number> }; attributes: Record<"position" | "aT", { array: ArrayLike<number> }> } };
+    const t = (window as unknown as GameWindow).__BV_TEST__, wrong: string[] = [], n = { edges: 0, road: 0, gaps: 0 }; let deck!: Deck; t.game.scene.traverse((o) => { if (o.name === "deck") deck = o as unknown as Deck; });
+    for (const seed of [1, 2, 3, 4]) {
+      t.seed(seed); t.start(); t.auto(true);
+      for (let k = 0; k < 30; k++) {
+        t.step(25, 1 / 60, false); if (t.state.dead) break;
+        const { index, drawRange, attributes: { position: p, aT } } = deck.geometry, inside = new Set<number>();
+        for (let q = 0; q < drawRange.count; q += 6) { // two triangles, from one edge of the road to the other
+          const [a, b] = [index.array[q]! * 3, index.array[q + 1]! * 3], s = aT.array[a + 1]! / 8; if (aT.array[a + 2]! <= 0 || s % 1 < 0.1 || s % 1 > 0.9) continue; inside.add(Math.floor(s)); // not at a joint, where the road may change its width
+          const x = p.array[a]!, z = p.array[a + 2]!, w = Math.hypot(p.array[b]! - x, p.array[b + 2]! - z), ux = (p.array[b]! - x) / w, uz = (p.array[b + 2]! - z) / w, at = (d: number) => t.holds!(x + ux * d, z + uz * d); n.edges += 2;
+          for (const [d, on] of [[0, true], [w, true], [-0.45, false], [w + 0.45, false]] as const) if (at(d) !== on) wrong.push(`seed ${seed} at ${(s * 8).toFixed(1)} m: the ball ${on ? "falls through the road" : "rolls beside the road"}`);
+        }
+        const road = t.road!() as Piece[]; for (const c of road.slice(1, -1)) { const gap = c.kind === "gap"; n[gap ? "gaps" : "road"]++; if (inside.has(c.i) === gap) wrong.push(`seed ${seed} piece ${c.i}: ${gap ? "a hole you can't see" : "road you can't see"}`); }
+      }
+    }
+    return { wrong: wrong.slice(0, 12), all: wrong.length, n };
+  });
+  expect(r.wrong, JSON.stringify(r)).toEqual([]);
+  expect(Math.min(r.n.edges, r.n.gaps, r.n.road)).toBeGreaterThan(20);
+});
+
 test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke and the height", async ({ page }) => {
   await open(page, "sixer-smash");
   const r = await page.evaluate(() => {
