@@ -39,6 +39,9 @@ export class Post {
     c.aoRadius = 1.6; c.distanceFalloff = 1; c.intensity = 2.6; c.color = new THREE.Color(0x05060f); c.gammaCorrection = false; c.halfRes = true; c.depthAwareUpsampling = true; this.ao.setQualityMode("Medium");
     this.composer.addPass(this.ao);
     this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.92, luminanceSmoothing: 0.18, intensity: 0.85, radius: 0.72, levels: 7 });
+    /* The glow spreads whatever it is given over the whole screen. One pixel that is no number would turn the picture black, and one blinding pixel would make it flash. */
+    const lum = this.bloom.luminanceMaterial, take = "vec4 texel=texture2D(inputBuffer,vUv);"; if (!lum.fragmentShader.includes(take)) throw new Error("postprocessing changed its luminance shader: look at the guard in post.ts");
+    lum.fragmentShader = lum.fragmentShader.replace(take, take + "if(any(isnan(texel))||any(isinf(texel))||!(texel.r+texel.g+texel.b<1e6))texel=vec4(0.);texel=min(texel,vec4(9.));"); lum.needsUpdate = true;
     this.composer.addPass(new EffectPass(camera, this.bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
     this.composer.addPass(new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.HIGH }), this.grade));
   }

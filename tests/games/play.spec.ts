@@ -262,3 +262,18 @@ test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke an
   expect(r.off).toEqual([]);
   expect(r.hits).toBeGreaterThan(24);
 });
+
+test("High graphics: a broken pixel stays one pixel, and a blinding one never floods the screen", async ({ page }) => {
+  await page.goto("/play/neon-descent/?manual&bg&q=high"); await page.waitForFunction(() => "__BV_TEST__" in window, null, { timeout: 60_000 });
+  const r = await page.evaluate(async () => {
+    type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { __BV_TEST__: t, __THREE: T } = window as unknown as { __BV_TEST__: Hooks; __THREE: Any }, g = t.game as Any, R = g.gfx.renderer, light = () => { t.step(1, 0.0001, true); const c = document.createElement("canvas"); c.width = 64; c.height = 36; const x = c.getContext("2d")!; x.drawImage(R.domElement, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i]! + d[i + 1]! + d[i + 2]!; return s / (64 * 36 * 3); };
+    t.seed(3); t.start(); t.step(60, 1 / 60, false); for (let i = 0; i < 40 && !g.gfx.post; i++) await new Promise((f) => setTimeout(f, 250)); const clean = light();
+    const dot = (color: string) => { const m = new T.Mesh(new T.PlaneGeometry(0.02, 0.02), new T.ShaderMaterial({ depthTest: false, transparent: true, vertexShader: "void main(){ gl_Position=vec4(position.xy,0.,1.); }", fragmentShader: `uniform float z; void main(){ gl_FragColor=vec4(vec3(${color}),1.); }`, uniforms: { z: { value: 0 } } })); m.frustumCulled = false; m.renderOrder = 999; g.scene.add(m); const v = light(); g.scene.remove(m); return v; };
+    return { effects: !!g.gfx.post, clean, broken: dot("sqrt(z-1.)"), endless: dot("1./z"), blinding: dot("60000.") };
+  });
+  expect(r.effects, "the effects chain is running").toBe(true);
+  expect(r.clean).toBeGreaterThan(20);
+  for (const v of [r.broken, r.endless]) expect(v, JSON.stringify(r)).toBeGreaterThan(r.clean * 0.9);
+  for (const v of [r.broken, r.endless, r.blinding]) expect(v, JSON.stringify(r)).toBeLessThan(r.clean * 1.15);
+});
