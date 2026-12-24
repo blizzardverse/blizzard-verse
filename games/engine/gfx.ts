@@ -156,7 +156,7 @@ const toneFor = (g: Grade) => {
 
 export interface World {
   top: string; mid: string; bot?: string; sun?: { dir: [number, number, number]; color?: string; power?: number; size?: number; glow?: number };
-  hemi?: { sky?: string; ground?: string; power?: number }; fog?: { color?: string; near: number; far: number; sun?: number }; env?: number;
+  hemi?: { sky?: string; ground?: string; power?: number; /** Its strength on Low, where no reflections add light. */ low?: number }; fog?: { color?: string; near: number; far: number; sun?: number }; env?: number;
   clouds?: number; cloudColor?: string; /** Snow-capped ranges drawn into the sky: [base elevation, height, colour]. */ hills?: [number, number, string]; stars?: number; aurora?: number; curve?: [number, number]; snow?: number; wind?: number; rim?: string; rimPower?: number; exposure?: number; emit?: number; /** 0..1, brings windows and street lamps up. */ night?: number; grade?: Grade;
   /** Mist drifting over the ground: colour, density (about 0.5 to 1.2), how fast it thins with height, height it starts at. */ mist?: { color: string; density: number; thin?: number; base?: number };
 }
@@ -218,7 +218,7 @@ export class Gfx {
     u.cTop.value.set(w.top); u.cMid.value.set(w.mid); u.cBot.value.set(w.bot ?? w.mid); u.cSun.value.set(sun.color ?? "#fff3dc"); u.cCloud.value.set(w.cloudColor ?? "#ffffff"); U.sunDir.value.set(...sun.dir).normalize();
     u.sunSize.value = sun.size ?? 0.0012; u.sunGlow.value = sun.glow ?? 1; u.clouds.value = this.tier === "low" ? 0 : (w.clouds ?? 0); u.hillY.value = w.hills?.[0] ?? 0; u.hillH.value = w.hills?.[1] ?? 0; u.cHill.value.set(w.hills?.[2] ?? "#8899bb"); u.stars.value = w.stars ?? 0; u.aurora.value = this.tier === "low" ? (w.aurora ?? 0) * 0.6 : (w.aurora ?? 0);
     this.sun.color.set(sun.color ?? "#fff3dc"); const h = w.hemi ?? {}; this.hemi.color.set(h.sky ?? w.top); this.hemi.groundColor.set(h.ground ?? w.bot ?? "#555555");
-    const pbr = this.cfg.pbr; U.sunC.value.copy(this.sun.color).multiplyScalar((sun.power ?? 3) * 0.3); this.sun.intensity = (sun.power ?? 3) * (pbr ? 1 : 0.92); this.hemi.intensity = (h.power ?? 1) * (pbr ? 0.55 : 1.75);
+    const pbr = this.cfg.pbr; U.sunC.value.copy(this.sun.color).multiplyScalar((sun.power ?? 3) * 0.3); this.sun.intensity = (sun.power ?? 3) * (pbr ? 1 : 0.92); this.hemi.intensity = pbr ? (h.power ?? 1) * 0.55 : (h.low ?? h.power ?? 1) * 1.75;
     if (w.fog) { const k = w.fog.far > 105 ? this.cfg.far : 1; this.scene.fog = new THREE.Fog(c(w.fog.color ?? w.mid), w.fog.near * k, w.fog.far * k); U.fogSun.value.set(sun.color ?? "#fff3dc").multiplyScalar(w.fog.sun ?? 0.25); this.camera.far = Math.max(60, w.fog.far * k * 1.25); this.camera.updateProjectionMatrix(); } else this.scene.fog = null;
     U.curve.value.set(...(w.curve ?? [0, 0])); U.snow.value = w.snow ?? 0; U.wind.value = w.wind ?? 0.12; U.emit.value = w.emit ?? 1.6; U.night.value = w.night ?? 0; U.rim.value.set(w.rim ?? "#000000").multiplyScalar(w.rimPower ?? 0.5);
     this.renderer.toneMappingExposure = w.exposure ?? 1; if (this.cfg.env) { this.scene.environment = this.bakeEnv(w); (this.scene as any).environmentIntensity = w.env ?? 0.75; } else this.scene.environment = null;

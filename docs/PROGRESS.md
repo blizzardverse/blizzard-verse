@@ -42,6 +42,9 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 - [x] Sixer Smash 2.0, 25 December: a whole cricket match with real-looking people. 16 sides, 14 grounds in 3D, 1 to 50 overs, batting and bowling
   (fast, medium, off and leg spin), fielders who run, dive and throw, two umpires, commentary, replays, weather with rain breaks, a match that waits for you.
   The rain break offers an advert; until Google approves rewarded ads for games a stand-in is shown (`ui.advert`).
+- [x] Sixer Smash 2.0.1, 25 December: names and countries sit whole and straight on every shirt, in the game's own typeface; the bowler hands in his hat;
+  floodlights light players from all sides; cameras look two seconds ahead, so nobody runs through the picture; the winners meet where the camera looks;
+  stroke replays stay with the batter; the bowling meter goes with the ball. Two new tests in `tests/games/play.spec.ts`.
 - [x] Sixer Smash, Last Light and Nova Strike play sideways on phones.
 - [x] Player accounts with saved games in the database (`/account`), visible as soon as the services are configured.
 - [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).

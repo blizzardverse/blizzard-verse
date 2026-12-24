@@ -41,20 +41,33 @@ export function follow(l: Live, ball: () => V3, from: V3): Shot {
     return { eye: E, at, fov: here === S ? mix(37, zoom, ease(t / 0.9)) : zoom, lag: 0.38, cut: here === S ? "" : "end" };
   };
 }
-/** The best of some directions to look at `w` from: the one with nobody in between. */
-function open(w: V3, d: number, yaw: number, people: Actor[], self: Actor[] = []) { let best = 1e9, y0 = yaw; for (const q of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.8, -1.8]) { let k = Math.abs(q) * 0.05; const ux = Math.sin(yaw + q), uz = Math.cos(yaw + q); for (const p of people) { if (!p.p.on || self.includes(p)) continue; const h = p.p.world(p.p.body.hip), rx = h[0] - w[0], rz = h[2] - w[2], t = rx * ux + rz * uz, off = Math.abs(rx * uz - rz * ux); if (t > 0.25 && t < d + 0.9) k += Math.max(0, 1.1 - off) * (0.6 + t / d); } if (k < best) { best = k; y0 = yaw + q; } } return y0; }
+/** Where somebody will be in `s` seconds: people walk straight to where they want to go. */
+const soon = (a: Actor, s: number): [number, number] => { const h = a.p.world(a.p.body.hip), g = a.go; if (!g) return [h[0], h[2]]; const dx = g.x - h[0], dz = g.z - h[2], d = Math.hypot(dx, dz), k = d > 0.01 ? Math.min(1, (g.v * s) / d) : 0; return [h[0] + dx * k, h[2] + dz * k]; };
+/** The best of some directions to look at `w` from. Nobody stands in between, now or while the picture lasts: whoever would come near the lens counts by how much of it he fills.
+    `front`: where the face is, so that it stays in the picture. */
+function open(w: V3, d: number, yaw: number, people: Actor[], self: Actor | null = null, front: number | null = null) {
+  const when = Array.from({ length: 13 }, (_, i) => i * 0.2), all = people.filter((p) => p.p.on && p !== self).map((p) => when.map((s) => soon(p, s))), mid = when.map((s): [number, number] => (self ? soon(self, s) : [w[0], w[2]])); let best = 1e9, y0 = yaw;
+  for (const q of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25, 1.6, -1.6, 2, -2]) {
+    const y = yaw + q, ux = Math.sin(y), uz = Math.cos(y), turned = front === null ? 0 : Math.abs(Math.atan2(Math.sin(y - front), Math.cos(y - front))); let k = Math.abs(q) * 0.12 + Math.max(0, turned - 1.1) * 1.5;
+    for (const at of all) at.forEach((h, i) => { const c = mid[i]!, rx = h[0] - c[0], rz = h[1] - c[1], t = rx * ux + rz * uz, r = d - t, off = Math.abs(rx * uz - rz * ux); if (t < 0.3 || r < -0.7) return; const near = Math.max(0.25, r); k += 0.4 * Math.min(1, Math.max(0, (near * 0.52 + 0.4 - off) / 0.8)) * Math.min(3, 0.7 / near) * (off < 0.8 ? 1 : 0.4); });
+    if (k < best) { best = k; y0 = y; }
+  }
+  return y0;
+}
+/** Nobody walks into the lens: the camera gives way. */
+function aside(e: V3, people?: Actor[], self?: Actor): V3 { if (people) for (const p of people) { if (!p.p.on || p === self) continue; const h = p.p.world(p.p.body.hip), dx = e[0] - h[0], dz = e[2] - h[2], d = Math.hypot(dx, dz); if (d < 1.9) { const k = (1.9 - d) / Math.max(0.05, d); e[0] += dx * k; e[2] += dz * k; } } return e; }
 /** Close on one person: from a little below the eyes, drifting. `clear`: people who must not stand in the way. */
 export const face = (a: Actor, o: { dist?: number; side?: number; high?: number; fov?: number; drift?: number; at?: number; clear?: Actor[] } = {}): Shot => {
-  let sd = o.side ?? 0.45, seen = !o.clear, yaw = 1e9; return (t, dt) => { const p = a.p, w = p.world(p.body.hip), d = (o.dist ?? 3.4) - t * 0.06; if (yaw > 1e8) yaw = p.yaw; else yaw += Math.atan2(Math.sin(p.yaw - yaw), Math.cos(p.yaw - yaw)) * Math.min(1, dt * 0.5); /* the man turns, the camera only drifts after him */ if (!seen) { seen = true; sd = open(w, d, yaw + sd, o.clear!, [a]) - yaw; } const y = yaw + sd + t * (o.drift ?? 0.05); return { eye: [w[0] + Math.sin(y) * d, (o.high ?? 1.45), w[2] + Math.cos(y) * d], at: [w[0], o.at ?? 1.32, w[2]], fov: o.fov ?? 30, lag: 0.35 }; };
+  let sd = o.side ?? 0.45, seen = !o.clear, yaw = 1e9; return (t, dt) => { const p = a.p, w = p.world(p.body.hip), d = (o.dist ?? 3.4) - t * 0.06; if (yaw > 1e8) yaw = p.yaw; else yaw += Math.atan2(Math.sin(p.yaw - yaw), Math.cos(p.yaw - yaw)) * Math.min(1, dt * 0.5); /* the man turns, the camera only drifts after him */ if (!seen) { seen = true; sd = open(w, d, yaw + sd, o.clear!, a, Math.abs(sd) > 1.5 ? null /* meant from behind */ : yaw) - yaw; } const y = yaw + sd + t * (o.drift ?? 0.05); return { eye: aside([w[0] + Math.sin(y) * d, (o.high ?? 1.45), w[2] + Math.cos(y) * d], o.clear, a), at: [w[0], o.at ?? 1.32, w[2]], fov: o.fov ?? 30, lag: 0.35 }; };
 };
 /** Two or more people together. */
-export const group = (list: () => V3[], o: { dist?: number; yaw?: number; fov?: number; high?: number; clear?: Actor[] } = {}): Shot => { let yaw = o.yaw ?? 0.6, seen = !o.clear; return (t) => { const l = list(), c: V3 = [0, 0, 0]; for (const p of l) { c[0] += p[0] / l.length; c[2] += p[2] / l.length; } const d = o.dist ?? 6.5; if (!seen) { seen = true; yaw = open(c, d, yaw, o.clear!); } const y = yaw + t * 0.05; return { eye: [c[0] + Math.sin(y) * d, o.high ?? 1.7, c[2] + Math.cos(y) * d], at: [c[0], 1.1, c[2]], fov: o.fov ?? 32, lag: 0.5 }; }; };
+export const group = (list: () => V3[], o: { dist?: number; yaw?: number; fov?: number; high?: number; clear?: Actor[] } = {}): Shot => { let yaw = o.yaw ?? 0.6, seen = !o.clear; return (t) => { const l = list(), c: V3 = [0, 0, 0]; for (const p of l) { c[0] += p[0] / l.length; c[2] += p[2] / l.length; } const d = o.dist ?? 6.5; if (!seen) { seen = true; yaw = open(c, d, yaw, o.clear!); } const y = yaw + t * 0.05; return { eye: aside([c[0] + Math.sin(y) * d, o.high ?? 1.7, c[2] + Math.cos(y) * d], o.clear), at: [c[0], 1.1, c[2]], fov: o.fov ?? 32, lag: 0.5 }; }; };
 /** Side on to the pitch, low: for run-outs, stumpings, replays. */
 export const side = (l: Live, end: 0 | 1 = 1, s = 1): Shot => { void l; return (t) => ({ eye: [9.5 * s, 1.5 + t * 0.03, end ? CREASE - 0.4 : -CREASE + 0.4], at: [0, 0.75, end ? CREASE + 0.5 : -CREASE - 0.5], fov: 27, lag: 0.4 }); };
 /** From the turf behind the stumps up the pitch. */
 export const stumpCam = (end: 0 | 1 = 1): Shot => () => ({ eye: [0.55, 0.42, end ? STUMPS + 2.6 : -STUMPS - 2.6], at: [0, 0.75, end ? 0 : 0], fov: 46 });
-/** Slowly round the whole ground from above. */
-export const sweep = (top: number, start = 0.7, speed = 0.05, low = false): Shot => (t) => { const a = start + t * speed, r = low ? 40 : 62; return { eye: [Math.sin(a) * r, low ? 9 + t * 0.4 : Math.min(34, top * 0.75) + 4 - t * 0.4, Math.cos(a) * r], at: [-Math.sin(a) * 14, low ? 7 : 4, -Math.cos(a) * 14], fov: 58, lag: 0.8 }; };
+/** Slowly round the whole ground from above. It may last for minutes, while somebody chooses a team or waits for the rain to pass: the height settles after a few metres. */
+export const sweep = (top: number, start = 0.7, speed = 0.05, low = false): Shot => (t) => { const a = start + t * speed, r = low ? 40 : 62, by = (m: number) => m * (1 - Math.exp((-t * 0.4) / m)); return { eye: [Math.sin(a) * r, low ? 9 + by(7) : Math.min(34, top * 0.75) + 4 - by(6), Math.cos(a) * r], at: [-Math.sin(a) * 14, low ? 7 : 4, -Math.cos(a) * 14], fov: 58, lag: 0.8 }; };
 /** Into the stands: a block of people from close by, slowly along the row. */
 export const crowd = (seat: V3, dir = 1): Shot => { const d = Math.hypot(seat[0], seat[2]) || 1, ux = seat[0] / d, uz = seat[2] / d, px = -uz, pz = ux; return (t) => { const s = (t * 0.9 - 1) * dir; return { eye: [seat[0] - ux * 19 + px * s * 1.6, Math.max(2.2, seat[1] - 1.2), seat[2] - uz * 19 + pz * s * 1.6], at: [seat[0] + px * s, seat[1] + 1.3, seat[2] + pz * s], fov: 25, lag: 0.4 }; }; };
 export const midPitch = (yaw = 0.5, dist = 7, fov = 32): Shot => (t) => ({ eye: [Math.sin(yaw + t * 0.03) * dist, 1.65, Math.cos(yaw + t * 0.03) * dist], at: [0, 1.15, 0], fov, lag: 0.6 });

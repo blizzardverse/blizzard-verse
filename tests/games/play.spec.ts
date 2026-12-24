@@ -286,6 +286,56 @@ test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke an
   expect(r.usual, "half a blade and half a ball").toBeLessThan(0.075);
 });
 
+test("Sixer Smash: every name fits on its shirt, in all sixteen teams", async ({ page }) => {
+  await open(page, "sixer-smash");
+  const r = await page.evaluate(() => {
+    type Cricket = Hooks & { quick(o: object, bat: number): void; cast(): { P: { names: { image: HTMLCanvasElement } } } };
+    const t = (window as unknown as { __BV_TEST__: Cricket }).__BV_TEST__, ids = ["ind", "pak", "aus", "eng", "nzl", "rsa", "win", "sri", "ban", "afg", "nep", "irl", "zim", "ned", "uae", "usa"], wrong: string[] = []; let seen = 0;
+    t.start();
+    for (let n = 0; n < ids.length; n += 2) {
+      t.quick({ overs: 1, venue: "london", sky: "sun", level: 0, seed: 4, sides: [ids[n], ids[n + 1]] }, 0);
+      const c = t.cast().P.names.image, x = c.getContext("2d")!;
+      /* 22 backs, then the two chests: the letters end where the cloth turns round the body. */
+      for (let cell = 0; cell < 24; cell++) {
+        const d = x.getImageData((cell % 4) * 256, Math.floor(cell / 4) * 256, 256, 256).data, edge = cell < 22 ? 20 : 6; let from = 256, to = -1;
+        for (let i = 0; i < 65536; i++) if (d[i * 4]! > 60) { from = Math.min(from, i % 256); to = Math.max(to, i % 256); }
+        seen++; if (to < 0 || from < edge || to > 255 - edge) wrong.push(`${ids[n]}-${ids[n + 1]} ${cell}: ${from}-${to}`);
+      }
+    }
+    return { seen, wrong };
+  });
+  expect(r.wrong).toEqual([]);
+  expect(r.seen).toBe(192);
+});
+
+test("Sixer Smash: nobody walks into the lens, and the bowling meter goes with the ball", async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page, "sixer-smash");
+  const r = await page.evaluate(async () => {
+    type V = [number, number, number];
+    interface Actor { p: { on: boolean; body: { hip: V }; world(v: V): V } }
+    type Cricket = Hooks & { quick(o: object, bat: number): void; auto(on: boolean): void; state: { cam: string; mode: string }; cast(): { all: Actor[] }; tv(): { at: { x: number; z: number } }; tape(): { playing: boolean }; live(): { t: number } | null };
+    const t = (window as unknown as { __BV_TEST__: Cricket }).__BV_TEST__, close = ["umpire", "joy", "face", "raise", "walk", "drop", "win"], C = (t.game as unknown as { camera: { fov: number; position: { x: number; z: number }; updateMatrixWorld(): void; matrixWorld: { elements: number[] } } }).camera, meter = document.querySelector(".power")!;
+    let shown = 0, spoiled = 0, runUp = 0, late = 0;
+    for (const seed of [3, 6, 9]) {
+      t.start(); t.seed(seed); t.quick({ overs: 2, venue: "london", sky: "sun", sides: ["eng", "rsa"], seed, level: 1 }, seed % 2); t.auto(true); let ended = 0;
+      for (let i = 0; i < 14_000 && ended < 90; i++) {
+        t.step(1, 1 / 30, false); if (i % 200 === 0) await new Promise((f) => setTimeout(f, 0)); if (t.state.mode === "end") ended++;
+        const l = t.live(); if (l && t.state.mode === "ball" && meter.classList.contains("on")) { if (l.t < 0) runUp++; else late++; }
+        if (!close.includes(t.state.cam) || t.tape().playing) continue;
+        /* the person shown stands where the camera looks; anyone else within arm's reach of the lens spoils the picture */
+        C.updateMatrixWorld(); const m = C.matrixWorld.elements, e = C.position, at = t.tv().at, wide = Math.tan((C.fov * Math.PI) / 360) * (16 / 9), here = t.cast().all.filter((a) => a.p.on).map((a) => a.p.world(a.p.body.hip)), far = (h: V) => Math.hypot(h[0] - at.x, h[2] - at.z), self = here.reduce((a, b) => (far(b) < far(a) ? b : a));
+        shown++; if (here.some((h) => { const x = h[0] - e.x, z = h[2] - e.z, f = -(x * m[8]! + z * m[10]!); return h !== self && f > 0.1 && f < 1.6 && Math.abs(x * m[0]! + z * m[2]!) < f * wide + 0.3; })) spoiled++;
+      }
+    }
+    return { shown, spoiled, runUp, late };
+  });
+  expect(r.shown, JSON.stringify(r)).toBeGreaterThan(1000);
+  expect(r.spoiled / r.shown, JSON.stringify(r)).toBeLessThan(0.004);
+  expect(r.runUp).toBeGreaterThan(100);
+  expect(r.late).toBe(0);
+});
+
 test("High graphics: a broken pixel stays one pixel, and a blinding one never floods the screen", async ({ page }) => {
   await page.goto("/play/neon-descent/?manual&bg&q=high"); await page.waitForFunction(() => "__BV_TEST__" in window, null, { timeout: 60_000 });
   const r = await page.evaluate(async () => {

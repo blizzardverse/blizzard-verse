@@ -36,6 +36,7 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
 - **Plants and crowds**: `flora.ts` grows plants from one small leaf texture, `crowd.ts` draws dozens of moving characters in a single draw call.
 - **People** (`people.ts`, `body.ts`): real-looking people for sports. `body.ts` turns goals ("hands here, bat there, eyes on the ball") or recorded
   movements into the turns of 39 bones; `people.ts` paints their kits and draws all of them, each in the detail its size on the screen needs.
+  Names and numbers are placed by where the cloth lies on the resting body (`BACK`, `CHEST`), never by the picture: its seams would cut them.
   Only `sixer-smash` loads them. That game is also split into files with one job each: `match.ts` knows the laws, `ball.ts` the flight, `live.ts` one ball
   from hand to hand, `cast.ts` who moves how, `tv.ts` the cameras, `venues.ts` and `stadium.ts` the grounds, `fans.ts` the crowd, `game.ts` directs.
 - **Input** (`input.ts`): keyboard, mouse, touch and gamepad through one set of events.
