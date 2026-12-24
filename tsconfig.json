@@ -19,5 +19,5 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts", "tests/**/*.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "*.ts"],
-  "exclude": ["node_modules", "games", "dist-games"]
+  "exclude": ["node_modules", "games", "dist-games", "tests/unit/cricket.test.ts"]
 }

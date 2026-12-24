@@ -14,6 +14,41 @@ were put together from these packs, recoloured and compressed. All of them are p
 | Kay Lousberg, [kaylousberg.com](https://www.kaylousberg.com) | KayKit Adventurers, Skeletons, City Builder Bits, Dungeon Remastered, Halloween Bits, Medieval Hexagon Pack, Prototype Bits, Space Base Bits (all 1.0) |
 | Kenney, [kenney.nl](https://www.kenney.nl) | Car, Castle, Fantasy Town, Food, Graveyard, Holiday, Minigolf, Modular Buildings, Nature, Pirate, Platformer, Racing, Space and Tower Defense kits; Particle Pack; Casino, Digital, Impact, Interface, RPG and UI audio; Music Jingles |
 
+### The people of Sixer Smash (MIT)
+
+The players, umpires and spectators in `games/assets/people` were put together from the avatars of the Microsoft
+Rocketbox library, dressed in new kits and packed for the web. Their walking, running, clapping and cheering comes from the
+recorded movements of the same library; batting, bowling, fielding and the umpires' signals were made for BlizzardVerse.
+https://github.com/microsoft/Microsoft-Rocketbox
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The commentary and every voice in the crowd (`games/assets/cricket/*.mp3`) were spoken by the text-to-speech model
+Kokoro-82M by hexgrad (Apache License 2.0, https://github.com/hexgrad/kokoro); the model itself is not part of this
+repository. The names of the players are invented, and the sides wear national colours, not the kits of real teams.
+
 ## Fonts
 
 Shortened copies of **Anybody** (`display.woff2`) and **Mona Sans** (`text.woff2`, renamed because its name is

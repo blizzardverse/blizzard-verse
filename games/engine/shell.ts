@@ -21,7 +21,7 @@ export class Shell {
     this.root = h(`<div id="ui" class="on-load${this.touch ? " touch" : ""}">
       <div class="hud"><div class="score"><b>0</b><span><i class="bst"></i>${o.coins ? `<i class="cns">${ICON.coin}<u style="text-decoration:none">0</u></i>` : ""}</span></div><div class="extra"></div><div class="tr"><button class="ib" data-a="pause" aria-label="Pause">${ICON.pause}</button></div><div class="pops" aria-live="polite"></div></div><div class="tags"></div><div class="pads"></div>
       <div class="veil menu"><h1>${o.title}</h1><div class="foot"><div class="keys">${hint(this.touch ? o.touch : [...o.keys, ["F", "Full screen"]])}</div><div class="row"><button class="btn go" data-a="start">${ICON.play}${o.start ?? "Play"}</button><button class="btn alt go shopb" style="min-width:0;padding:0 22px 3px;display:none" data-a="shop" aria-label="Characters">${ICON.shirt}</button><button class="btn alt go" style="min-width:0;padding:0 22px 3px" data-a="settings" aria-label="Settings">${ICON.gear}</button></div></div></div>
-      <div class="veil shade pausev"><div class="panel"><h2>Paused</h2><div class="set"></div><div class="col two"><button class="btn" data-a="resume">${ICON.play}Resume</button><button class="btn alt" data-a="restart">${ICON.again}Start over</button></div></div></div>
+      <div class="veil shade pausev"><div class="panel"><h2>Paused</h2><p class="pnote" hidden></p><div class="set"></div><div class="col two"><button class="btn" data-a="resume">${ICON.play}Resume</button><button class="btn alt" data-a="restart">${ICON.again}Start over</button><button class="btn alt" data-a="leave" hidden>Leave game</button></div></div></div>
       <div class="veil shade over"><div class="panel"></div></div><div class="veil shade shopv"><div class="panel"><h2>Characters</h2><div class="shop"></div><button class="btn" style="width:100%" data-a="shopclose">Done</button></div></div>
       <div class="veil load show"><b>${o.title.replace(/<[^>]+>/g, "")}</b><div class="meter"><u style="transform:scaleX(0)"></u></div></div></div>`);
     document.body.append(this.root);
@@ -55,6 +55,10 @@ export class Shell {
     this.$(".pausev .set").innerHTML = html;
   }
   pauseTitle(t: string, resume: string) { this.$(".pausev h2").textContent = t; const b = this.$('.pausev [data-a="resume"]'); b.innerHTML = (resume === "Done" ? "" : ICON.play) + resume; this.$('.pausev [data-a="restart"]').style.display = resume === "Done" ? "none" : ""; }
+  /** One line under "Paused", such as where a long match is kept. Empty hides it. */
+  pauseNote(t: string) { const n = this.$(".pnote"); n.textContent = t; n.hidden = !t; }
+  /** On a phone the game covers the page, so the way back is in here. */
+  leavable(on: boolean) { (this.$('.pausev [data-a="leave"]') as HTMLButtonElement).hidden = !on; }
   over(i: OverInfo) {
     const p = this.$(".over .panel"); p.innerHTML = `<h2>${i.title}</h2>${i.isBest ? '<div class="nb">New best score</div>' : ""}<div class="big">0</div><p>${i.isBest ? "" : `Best ${fmt(i.best)}`}</p>${i.stats.length ? `<div class="stats">${i.stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>` : '<div style="height:16px"></div>'}<div class="col">${i.canContinue ? `<button class="btn ad" data-a="continue">${ICON.film}${i.canContinue}</button>` : ""}<button class="btn" data-a="again">${ICON.again}Play again</button><button class="btn alt" data-a="menu">Menu</button></div>`;
     const b = p.querySelector(".big") as HTMLElement, t0 = performance.now(), run = () => { const k = Math.min(1, (performance.now() - t0) / 700), v = 1 - Math.pow(1 - k, 3); b.textContent = fmt(i.score * v) + (i.unit ?? ""); if (k < 1) requestAnimationFrame(run); }; run(); this.phase("over");

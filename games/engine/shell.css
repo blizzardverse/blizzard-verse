@@ -46,10 +46,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .on-menu .go{animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{0%,72%,100%{transform:none}82%{transform:scale(1.035)}}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .panel{margin:auto;width:min(400px,100%);max-height:100%;overflow:auto;background:var(--panel,#131d36);border-radius:28px;padding:24px 22px 22px;text-align:center;transform:translateY(16px) scale(.97);transition:transform .34s cubic-bezier(.2,1.2,.4,1);pointer-events:auto;touch-action:pan-y;scrollbar-width:none}
+.btn[hidden]{display:none!important}.col.two [data-a=leave]{grid-column:1/-1;min-height:44px}
 .show .panel{transform:none}.shade{background:rgb(5 8 18/.6)}
 .panel h2{font:var(--d);font-size:28px;font-stretch:130%;letter-spacing:-.035em;margin-bottom:14px}
 .panel .big{font:var(--d);font-size:clamp(50px,15vmin,78px);font-stretch:118%;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--acc);margin:2px 0 6px}
-.panel p{font-weight:600;opacity:.84}
+.panel p{font-weight:600;opacity:.84}.panel .pnote{margin:-6px 6px 12px;font-size:15px;line-height:1.35;text-wrap:balance}
 .nb{display:inline-block;margin-bottom:12px;padding:5px 13px;border-radius:10px;background:var(--acc);color:var(--ink,#12182b);font-weight:800;font-size:14px}
 .stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:14px 0 18px}.stats div{background:rgb(255 255 255/.07);border-radius:15px;padding:10px 6px}.stats b{display:block;font:var(--d);font-size:20px;font-stretch:108%;font-variant-numeric:tabular-nums}.stats span{font-size:12px;font-weight:600;opacity:.72}
 .col{display:grid;gap:10px}.col .btn{width:100%}
@@ -67,5 +68,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .cards{display:grid;gap:9px;margin-top:16px}.cards button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:19px;background:rgb(255 255 255/.08)!important;transition:transform .12s,background-color .15s}.cards button:hover{background:rgb(255 255 255/.15)!important}.cards button:active{transform:scale(.98)}.cards i{flex:none;width:52px;height:52px;border-radius:16px;background:var(--k);color:#fff;display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgb(0 0 0/.18)}.cards svg{width:29px;height:29px}.cards span{font-size:13.5px;font-weight:600;line-height:1.35}.cards b{display:block;font:var(--d);font-size:18px;font-stretch:116%;margin-bottom:3px}
 .on-over .picks,.on-menu .picks,.on-pause .picks{display:none}
 @media (min-aspect-ratio:1/1){.menu{align-items:flex-start;text-align:left}.menu h1{margin:clamp(4px,3vh,30px) 0 0;font-size:clamp(38px,14.5vmin,118px)}.menu .foot{justify-items:start}.keys{justify-content:flex-start}}
-@media (max-height:430px){.panel{padding:16px 20px;border-radius:22px}.panel h2{font-size:22px;margin-bottom:8px}.stats{margin:8px 0 12px}.btn{min-height:48px;font-size:17px!important}.go{min-height:54px}.col.two{grid-template-columns:1fr 1fr}}
+@media (max-height:430px){.panel{padding:12px 18px 14px;border-radius:22px}.panel h2{font-size:22px;margin-bottom:4px}.panel .pnote{margin:0 6px 5px;font-size:14px}.col.two [data-a=leave]{min-height:40px}.stats{margin:8px 0 12px}.btn{min-height:48px;font-size:17px!important}.go{min-height:54px}.col.two{grid-template-columns:1fr 1fr}.col.two .btn{min-width:0;padding:0 10px 3px;font-size:16px!important}}
+/* a phone held sideways: the pause panel goes wide instead of high, so nothing has to be scrolled */
+@media (max-height:430px){.touch:has(.pad) .coach{bottom:auto;top:112px}}
+@media (max-height:430px) and (min-width:560px){.pausev .panel{width:min(600px,100%)}.pausev .set{grid-template-columns:1fr 1fr;gap:12px 34px;margin:4px 0 16px}.pausev .set>.gq{grid-column:1/-1;display:flex;justify-content:space-between;gap:18px}.pausev .set>.gq .seg{width:60%;flex:none}.pausev .col.two{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.pausev .col.two [data-a=leave]{grid-column:auto;min-height:48px}}
 @media (prefers-reduced-motion:reduce){.on-menu .go{animation:none}}

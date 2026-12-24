@@ -1,26 +1,44 @@
 {
   "slug": "sixer-smash",
   "title": "Sixer Smash",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "entry": "index.html",
   "category": "sports",
   "tags": [
     "cricket",
     "3d",
-    "timing",
-    "batting"
+    "batting",
+    "bowling",
+    "multi-over",
+    "strategy"
   ],
-  "shortDescription": "Pick your shot, time it right and hit it out of the stadium.",
-  "description": "Sixer Smash puts you on strike in a packed stadium under the lights. Read the bowler, choose your side and swing at the right moment. Perfect timing clears the ropes and the crowd goes wild, a late swing finds a fielder. Chase bigger targets over by over with yorkers, bouncers and slower balls in the mix.",
-  "instructions": "Score the target before you run out of balls or wickets.\n\n- Watch the ball pitch, then swing as it reaches you.\n- Swipe left, right or up to choose where to hit it. Tap to play straight.\n- Early or late swings go in the air. Three wickets and you are out.",
+  "shortDescription": "Pick your country, win the toss, then bat and bowl a whole cricket match in one of 14 grounds.",
+  "description": "Sixer Smash is a full cricket match that can take five minutes or a whole weekend. Choose one of 16 countries, 1 to 50 overs a side and a ground, from Ahmedabad and Kolkata to Melbourne and Cape Town. Bat against pace, swing and spin with 20 different strokes. Then take the ball yourself: outswing, yorkers, googlies and slower balls, with the field you set. Two umpires, run-outs, replays, real weather and a crowd in which nobody looks or moves like the next person. Stop at any ball and carry on later.",
+  "instructions": "Score more runs than the other side.\n\n**Batting**\n\n- A ring on the pitch shows where the ball will land. Play your shot just as it reaches the bat.\n- Push in the direction you want to hit. Without a direction the batter follows the line of the ball.\n- **Hit** keeps the ball on the grass. **High** lifts it over the fielders: six if you time it well, a catch if you don't.\n- The batters run on their own. Press **Run** for one more, or **Back** to send them home.\n\n**Bowling**\n\n- Choose a bowler and a field before each over.\n- Pick the ball and the spot where it should pitch, then start the run-up. Press again when the marker is on the white. The closer you are, the harder the ball is to play. Too late is a no ball.\n\n**Rain**\n\n- A shower can stop play. Wait two minutes, or watch an ad and play on at once.\n\nOn a phone the game plays sideways. A match is saved after every ball.",
   "controls": [
     {
-      "input": "Swipe / Arrow keys",
-      "action": "Swing in that direction"
+      "input": "Arrow keys / Mouse",
+      "action": "Aim your shot, or choose where the ball pitches"
     },
     {
-      "input": "Tap / Space",
-      "action": "Straight drive"
+      "input": "Space / Click",
+      "action": "Hit along the ground, start the run-up, let the ball go"
+    },
+    {
+      "input": "L / Right click",
+      "action": "Hit it high"
+    },
+    {
+      "input": "R / B",
+      "action": "One more run, or go back"
+    },
+    {
+      "input": "1 to 5",
+      "action": "Choose the ball you bowl"
+    },
+    {
+      "input": "Left thumb",
+      "action": "Aim on a phone; the round buttons do the rest"
     }
   ],
   "devices": [
@@ -28,10 +46,10 @@
     "mobile",
     "tablet"
   ],
-  "orientation": "any",
+  "orientation": "landscape",
   "minViewport": {
-    "width": 320,
-    "height": 480
+    "width": 480,
+    "height": 300
   },
   "aspectRatio": "16:9",
   "capabilities": {
@@ -59,17 +77,42 @@
       "description": "Hit three sixes in a row."
     },
     {
+      "id": "first-win",
+      "name": "Match Winner",
+      "description": "Win a match."
+    },
+    {
+      "id": "fifty",
+      "name": "Raise the Bat",
+      "description": "Score fifty with one batter."
+    },
+    {
+      "id": "hundred",
+      "name": "Helmet Off",
+      "description": "Score a hundred with one batter."
+    },
+    {
+      "id": "all-out",
+      "name": "All Out",
+      "description": "Take all ten wickets of the other side."
+    },
+    {
       "id": "chase-5",
       "name": "Run Machine",
       "description": "Win five chases in a row."
+    },
+    {
+      "id": "legend-win",
+      "name": "Legend",
+      "description": "Win a match on the Legend level."
     }
   ],
   "ads": {
     "interstitial": true,
     "rewarded": [
       {
-        "name": "continue",
-        "label": "One more wicket in hand (once per run)"
+        "name": "rain-skip",
+        "label": "Play on without waiting for the rain"
       }
     ]
   },
@@ -80,10 +123,10 @@
     "from": "#1f9d6b",
     "to": "#1746a2"
   },
-  "released": "2026-12-22",
+  "released": "2026-12-25",
   "tips": [
-    "Watch the bounce. A short ball climbs and wants a pull, a full one wants a straight drive.",
-    "Swing a touch late on slower balls. They are there to make you go early.",
-    "You need the target, not a six every time. A safe four keeps your wickets."
+    "Aim into the gaps. The map at the top right shows where the fielders stand.",
+    "A full ball wants a drive, a short one a pull or a cut. Leave the ones that are wide of you.",
+    "When you bowl, mix it up: two good-length balls outside off stump, then a yorker or a slower one."
   ]
 }

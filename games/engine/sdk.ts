@@ -1,5 +1,5 @@
 /**
- * BlizzardVerse game bridge (SDK v2 protocol + `pref`, `progress`, `failed` and `fullscreen`).
+ * BlizzardVerse game bridge (SDK v2 protocol + `pref`, `progress`, `failed`, `fullscreen` and `leave`).
  *
  * A game never touches the page around it, its cookies or its storage. Mute state, saved progress, scores, achievements and ad breaks all go through
  * postMessage, and the host validates every message. Google's ad script never runs in here:
@@ -10,7 +10,7 @@ type Payload = Record<string, any>;
 type Listener = (p: Payload) => void;
 
 const listeners: Record<string, Listener[]> = {};
-export const host = { muted: false, saved: null as any, quality: "auto" as Quality, ready: false, /** The page shows the game on the whole screen or window. */ full: false, /** The page already showed a Play button. */ autostart: false, ads: { interstitial: false, rewarded: [] as string[] } };
+export const host = { muted: false, saved: null as any, quality: "auto" as Quality, ready: false, /** The page shows the game on the whole screen or window. */ full: false, /** The page already showed a Play button. */ autostart: false, /** The player is signed in: saves also go to the account. */ account: false, ads: { interstitial: false, rewarded: [] as string[] } };
 const embedded = typeof window !== "undefined" && window.parent !== window;
 
 function post(type: string, payload: Payload = {}) { try { window.parent.postMessage({ bv: 1, type, payload }, "*"); } catch { /* still playable standalone */ } }
@@ -56,7 +56,7 @@ if (typeof window !== "undefined") window.addEventListener("message", (e) => {
   const p: Payload = m.payload && typeof m.payload === "object" ? m.payload : {};
   if (m.type.startsWith("ad_") || m.type.startsWith("reward_")) { if (typeof p.id === "string") onAd(m.type, p); return; }
   if (m.type === "init") {
-    host.muted = !!p.muted; host.saved = p.saved ?? null; host.autostart = p.autostart === true; if (isQ(p.quality)) host.quality = p.quality;
+    host.muted = !!p.muted; host.saved = p.saved ?? null; host.autostart = p.autostart === true; host.account = p.account === true; if (isQ(p.quality)) host.quality = p.quality;
     const a = p.ads && typeof p.ads === "object" ? p.ads : {}; host.ads = { interstitial: a.interstitial === true, rewarded: Array.isArray(a.rewarded) ? a.rewarded.filter((x: unknown) => typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 8) : [] };
     host.ready = true;
   }
@@ -77,6 +77,8 @@ export const BV = {
   failed(why: "files" | "start" | "lost") { if (embedded) post("failed", { why }); },
   /** Asks the page for the full screen, or to leave it. A key press in here counts as one on the page. */
   fullscreen(on?: boolean) { if (embedded) { post("fullscreen", on === undefined ? {} : { on }); return; } const d = document; if (on === false || d.fullscreenElement) void d.exitFullscreen?.().catch(() => undefined); else void d.documentElement.requestFullscreen?.().catch(() => undefined); },
+  /** Back to the page the game was opened from. */
+  leave() { if (embedded) post("leave", {}); },
   save(data: unknown) { post("save", { data }); },
   score(n: number) { post("score", { score: num(n) }); },
   gameOver(score: number, d: { durationMs: number; stats?: Payload; replay?: unknown }) { post("gameover", { score: num(score), durationMs: num(d.durationMs), stats: d.stats ?? {}, replay: d.replay ?? null }); },

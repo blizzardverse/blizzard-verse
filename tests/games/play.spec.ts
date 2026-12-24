@@ -111,16 +111,29 @@ test("Hoop Heat: a miss costs a ball, a basket gives it back, and none left ends
   expect(r.shots).toBe(r.scored);
 });
 
-test("Sixer Smash: a won chase leads to the next one, whatever the server says by then", async ({ page }) => {
-  await open(page, "sixer-smash");
-  // Nothing a running game needs may still have to come from the server.
+test("Sixer Smash: a whole match, from the toss to the result, and nothing is left to carry on", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = await open(page, "sixer-smash");
+  // Nothing a running match needs may still have to come from the server.
   await page.route("**/play/**", (r) => r.fulfill({ status: 404, body: "" }));
-  const chase = await page.evaluate(async () => {
-    const t = (window as unknown as GameWindow).__BV_TEST__; t.seed(3); t.start(); t.auto(true);
-    for (let i = 0; i < 400 && (t.state.chase as number) < 3 && t.phase !== "over"; i++) { t.step(30, 1 / 60, false); await new Promise((r) => setTimeout(r, 0)); }
-    return t.state.chase;
+  const r = await page.evaluate(async () => {
+    interface Innings { side: number; runs: number; wickets: number; balls: number; bat: { runs: number }[]; extras: Record<string, number> }
+    type Cricket = Hooks & { match(): { innings: Innings[]; result: { text: string } | null; setup: { overs: number } } | null };
+    const t = (window as unknown as { __BV_TEST__: Cricket }).__BV_TEST__, g = t.game as unknown as { save: { data: { match?: unknown; last?: unknown } } };
+    g.save.data.last = { sides: ["ind", "nzl"], overs: 1, venue: "london", level: 0 }; // what the match centre offers first
+    t.seed(3); t.start(); t.auto(true);
+    let end: ReturnType<Cricket["match"]> = null, kept = false;
+    for (let i = 0; i < 900 && t.phase !== "over"; i++) { t.step(45, 1 / 30, false); await new Promise((f) => setTimeout(f, 0)); const m = t.match(); if (m) { end = structuredClone(m); if (!m.result && m.innings.length) kept ||= !!g.save.data.match; } }
+    const sum = (x: Innings) => x.bat.reduce((a, b) => a + b.runs, 0) + Object.values(x.extras).reduce((a, b) => a + b, 0);
+    return { phase: t.phase, result: end?.result?.text ?? null, innings: end?.innings.map((x) => ({ balls: x.balls, wickets: x.wickets, adds: x.runs - sum(x) })) ?? [], sides: end?.innings.map((x) => x.side), kept, left: g.save.data.match ?? null };
   });
-  expect(chase).toBe(3);
+  expect(r.phase, JSON.stringify(r)).toBe("over");
+  expect(r.result).toMatch(/won by|tied/);
+  expect(new Set(r.sides).size).toBe(2);
+  for (const x of r.innings) { expect(x.adds, "runs of the batters and extras make the total").toBe(0); expect(x.balls).toBeLessThanOrEqual(6); expect(x.balls === 6 || x.wickets === 10 || x === r.innings[1]).toBe(true); }
+  expect(r.kept, "a running match is saved").toBe(true);
+  expect(r.left, "a finished one is not").toBeNull();
+  expect(errors).toEqual([]);
 });
 
 test("Last Light: V changes the view, and W walks the way each view looks", async ({ page }) => {
@@ -246,21 +259,31 @@ test("Neon Descent: the road you see is the road that carries you", async ({ pag
   expect(Math.min(r.n.edges, r.n.gaps, r.n.road)).toBeGreaterThan(20);
 });
 
-test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke and the height", async ({ page }) => {
+test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke and wherever the ball comes", async ({ page }) => {
   await open(page, "sixer-smash");
   const r = await page.evaluate(() => {
-    const t = (window as unknown as GameWindow).__BV_TEST__, off: string[] = []; let hits = 0;
-    for (const dir of [-1, 0, 1]) for (const line of [-0.35, 0, 0.35]) for (const height of [0.16, 0.7, 1.35]) {
-      t.seed(4); t.start(); for (let i = 0; i < 400 && t.state.state !== "fly"; i++) t.step(1, 1 / 60, false);
-      t.ball!(line, height); for (let i = 0; i < 200 && (t.state.left as number) > 0.06; i++) t.step(1, 1 / 60, false);
-      t.swing!(dir); for (let i = 0; i < 20 && t.state.state === "fly"; i++) t.step(1, 1 / 60, false);
-      if (t.state.state !== "hit") continue; hits++;
-      if ((t.state.gap as number) > 0.12) off.push(`stroke ${dir}, line ${line}, height ${height}: ${(t.state.gap as number).toFixed(2)} m apart`);
+    type V = [number, number, number];
+    interface Delivery { t: number; left: boolean; read: { t: number; off: number; y: number }; swing: { shot: string; hit: { how: string } | null } | null; bowl(d: object, skill: number): void }
+    type Cricket = Hooks & { quick(o: object, bat: number): void; live(): Delivery; setAim(a: number): void; swing(loft: boolean, dir: number): void; ball(): V; bat(): [V, V] };
+    const t = (window as unknown as { __BV_TEST__: Cricket }).__BV_TEST__, gaps: number[] = [], off: string[] = [];
+    /** From the middle of the ball to the middle line of the blade. */
+    const gap = (q: V, [a, b]: [V, V]) => { const d = b.map((x, i) => x - a[i]!), v = q.map((x, i) => x - a[i]!), k = Math.max(0, Math.min(1, (d[0]! * v[0]! + d[1]! * v[1]! + d[2]! * v[2]!) / (d[0]! ** 2 + d[1]! ** 2 + d[2]! ** 2))); return Math.hypot(...v.map((x, i) => x - d[i]! * k)); };
+    t.seed(4); t.start();
+    for (const length of [1.5, 4.2, 7.6, 9.2]) for (const line of [-0.5, -0.15, 0.15, 0.6]) for (const dir of [-70, 0, 70]) for (const loft of [false, true]) {
+      t.quick({ overs: 2, venue: "london", sky: "sun", level: 0, seed: 4 }, 0); t.step(16, 1 / 60, false); const l = t.live();
+      l.bowl({ how: "fast", leftArm: false, kind: "seam", speed: 35, line, length, from: [-0.15, 2.1, -9], toLeft: l.left }, 0.9);
+      for (let i = 0; i < 900 && l.t < l.read.t - 0.235; i++) t.step(1, 1 / 120, false);
+      t.setAim(dir); t.swing(loft, dir); let best = 9; const until = l.read.t + 0.1;
+      for (let i = 0; i < 200 && l.t < until; i++) { t.step(1, 1 / 200, false); best = Math.min(best, gap(t.ball(), t.bat())); }
+      const how = l.swing?.hit?.how; if (!how || how === "miss") continue; gaps.push(best);
+      if (best > 0.2) off.push(`${l.swing!.shot}, ball ${l.read.off.toFixed(2)} m from the body and ${l.read.y.toFixed(2)} m high: ${best.toFixed(2)} m apart`);
     }
-    return { hits, off };
+    gaps.sort((a, b) => a - b);
+    return { hits: gaps.length, usual: gaps[Math.floor(gaps.length / 2)] ?? 9, off };
   });
   expect(r.off).toEqual([]);
-  expect(r.hits).toBeGreaterThan(24);
+  expect(r.hits).toBeGreaterThan(60);
+  expect(r.usual, "half a blade and half a ball").toBeLessThan(0.075);
 });
 
 test("High graphics: a broken pixel stays one pixel, and a blinding one never floods the screen", async ({ page }) => {

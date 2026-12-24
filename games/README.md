@@ -12,7 +12,7 @@ There are two kinds of games on the site:
 ```
 games/
   engine/          # shared by every game: rendering, input, sound, menus, particles, SDK bridge
-  assets/          # characters and scenery (CC0, see THIRD_PARTY_NOTICES.md)
+  assets/          # characters, scenery, people and sounds (see THIRD_PARTY_NOTICES.md)
   src/<slug>/
     game.ts        # the game: run({ slug, title, controls…, build(g) { … } })
     manifest.json  # title, texts, controls, scoring, achievements, colours, ads
@@ -33,8 +33,11 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
   reflections of the surroundings. High adds ambient occlusion, bloom, colour grading, sharper shadows, surface detail, the full
   scenery and all particles. *Auto* starts from what the device reports, watches the frame rate and lowers first the
   resolution and then the level when a game can't keep up.
-- **Plants, people, crowds**: `flora.ts` grows plants from one small leaf texture, `figure.ts` dresses and poses people,
-  `crowd.ts` draws hundreds of moving people in a single draw call.
+- **Plants and crowds**: `flora.ts` grows plants from one small leaf texture, `crowd.ts` draws dozens of moving characters in a single draw call.
+- **People** (`people.ts`, `body.ts`): real-looking people for sports. `body.ts` turns goals ("hands here, bat there, eyes on the ball") or recorded
+  movements into the turns of 39 bones; `people.ts` paints their kits and draws all of them, each in the detail its size on the screen needs.
+  Only `sixer-smash` loads them. That game is also split into files with one job each: `match.ts` knows the laws, `ball.ts` the flight, `live.ts` one ball
+  from hand to hand, `cast.ts` who moves how, `tv.ts` the cameras, `venues.ts` and `stadium.ts` the grounds, `fans.ts` the crowd, `game.ts` directs.
 - **Input** (`input.ts`): keyboard, mouse, touch and gamepad through one set of events.
 - **Sound** (`audio.ts`): music is composed in code and gets busier with the action; effects come from one small file.
 - **Menus** (`shell.ts`): start, pause, settings, game over, the 3-2-1 countdown and the upgrade cards.
@@ -54,6 +57,9 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
 `window.__BV_TEST__` offers `start()`, `auto(true)`, `seed(n)`, `step(frames, dt, draw)`, `tier(name)` and a read-only `state`.
 `/play/<slug>/?manual` stops the clock so that only `step` moves the game; `?q=low|medium|high` picks the graphics.
 The site never uses these.
+
+`node scripts/build-games.mjs --only <slug>` after a change, then `pnpm test:games -g <slug>`. The laws, the flight of the ball and the
+sides of the cricket game have quick tests of their own in `tests/unit/cricket.test.ts`.
 
 `tests/games/play.spec.ts` compares what a player sees with what the rules do: the ball falls where a hole is drawn, stones
 stop the hero where they stand, every skeleton finds its way. Add such a test when a game's rules and its picture are

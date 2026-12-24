@@ -31,6 +31,7 @@ export class Sound {
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     void grab(asset("sfx.mp3")).then((b) => c.decodeAudioData(b)).then((b) => { this.buf = b; }).catch(() => undefined); if (this.playing) this.start();
   }
+  /** Where a game connects sounds of its own. */ get bus(): AudioNode { return this.fx; }
   mute(m: boolean) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.03); }
   suspend() { if (this.ctx?.state === "running") void this.ctx.suspend(); } resume() { if (this.ctx?.state === "suspended") void this.ctx.resume(); }
   play(n: Sfx, o: { vol?: number; rate?: number; gap?: number; vary?: number; pan?: number } = {}) {
