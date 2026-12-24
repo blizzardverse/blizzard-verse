@@ -604,3 +604,40 @@ export interface AuditLogDoc {
   seq?: number;
   createdAt: Date;
 }
+
+/** A player's own account: a name and a password. No email, nothing else about the person. */
+export interface PlayerDoc {
+  _id: ObjectId;
+  name: string;
+  /** The name without case, spaces and dashes; unique. */
+  nameKey: string;
+  passwordHash: string;
+  /** Keyed hash of the recovery code that was shown once at sign-up. */
+  codeHash: string;
+  createdAt: Date;
+  /** Day-precise is enough: moved at most twice a day. */
+  lastSeenAt: Date;
+  passwordChangedAt: Date;
+}
+
+export interface PlayerSessionDoc {
+  _id: ObjectId;
+  /** SHA-256 of the cookie; the cookie itself is never stored. */
+  tokenHash: string;
+  playerId: ObjectId;
+  createdAt: Date;
+  lastSeenAt: Date;
+  expiresAt: Date; // TTL
+}
+
+/** One game's saved progress, exactly as the game wrote it. */
+export interface PlayerSaveDoc {
+  _id: ObjectId;
+  playerId: ObjectId;
+  slug: string;
+  /** JSON text, at most 32 KB. Text, so nothing in it can act as a database operator or key. */
+  data: string;
+  /** When the device saved it. An older save never replaces a newer one. */
+  at: Date;
+  updatedAt: Date;
+}

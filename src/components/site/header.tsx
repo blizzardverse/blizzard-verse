@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
+import { AccountLink } from "./account";
 import type { GlobeGame } from "./globe";
 import { Ico, Mark } from "./icons";
 import { motionAllowed } from "./power";
@@ -13,7 +14,7 @@ const LINKS = [
   { href: "/my", label: "My shelf" },
 ];
 
-export function Header({ games, brand }: { games: SearchGame[]; brand: string }) {
+export function Header({ games, brand, accounts }: { games: SearchGame[]; brand: string; accounts: boolean }) {
   const path = usePathname();
   const [seek, setSeek] = useState(false);
 
@@ -37,6 +38,7 @@ export function Header({ games, brand }: { games: SearchGame[]; brand: string })
           <button type="button" className="seek" onClick={() => setSeek(true)} aria-label="Search games" aria-keyshortcuts="/"><Ico name="search" /><span>Search</span><kbd aria-hidden="true">/</kbd></button>
           <Link href="/my" className="icon only-small" aria-label="My shelf"><Ico name="shelf" /></Link>
           <Shake games={games} />
+          {accounts ? <AccountLink /> : null}
         </div>
       </header>
       {seek ? <Search games={games} onClose={() => setSeek(false)} /> : null}

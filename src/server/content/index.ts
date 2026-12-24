@@ -156,7 +156,7 @@ const UNFINISHED = /\[?Configure in Admin|configure in Admin/i;
 /** A page edited in the admin wins, unless it still contains the starter template's placeholders. */
 export const getPage = cache(async (slug: string): Promise<PublicPage | null> => {
   const site = await getSite();
-  const own = pageTexts({ brand: site.brandName, email: site.contactEmail, count: GAMES.length }).find((p) => p.slug === slug) ?? null;
+  const own = pageTexts({ brand: site.brandName, email: site.contactEmail, count: GAMES.length, accounts: site.services }).find((p) => p.slug === slug) ?? null;
   const edited = await fromCms("page", () => getStaticPage(slug), null);
   if (edited && !UNFINISHED.test(edited.body)) return { slug, title: edited.title, description: own?.description ?? edited.title, body: edited.body, updated: edited.updatedAt.slice(0, 10), seo: edited.seo };
   return own ? { slug: own.slug, title: own.title, description: own.description, body: own.body, updated: own.updated, seo: null } : null;

@@ -41,7 +41,7 @@ export default async function HomePage() {
             <AgainRow games={games.map(slim)} />
             <div className="field-head">
               <h1 id="shelf-h">Pick a world</h1>
-              <p>{games.length} free games that open right in your browser. Nothing to download, no account, and they all work on your phone.</p>
+              <p>{games.length} free games that open right in your browser. Nothing to download, no account needed, and they all work on your phone.</p>
             </div>
             <Shelf fold={18} moods={categories.map(({ slug, name }) => ({ slug, name }))} games={games.map((g) => ({ ...slim(g), category: g.category, fresh: isNew(g, now) }))} />
           </div>

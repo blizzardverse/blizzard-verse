@@ -11,6 +11,7 @@
 | Boundary | Control |
 |---|---|
 | Browser → public API | Zod (`z.strictObject`), size limits, Redis rate limits per rule, same-origin check on mutations, anonymous HttpOnly id cookie |
+| Browser → player account | Opaque random token in an HttpOnly `__Host-` cookie (`SameSite=Lax`), SHA-256 at rest, at most ten sign-ins; argon2id, common-password list, a wait that doubles after every wrong try, limits per address and per account that fail closed; same answer and same work for unknown names; no email or other personal data; saves are stored as text and only for games of this site |
 | Browser → admin API | Server session (opaque token, SHA-256 at rest, `__Host-` cookie, `SameSite=Strict`, HttpOnly, Secure in prod), per-session CSRF token header + Origin check, permission check per route (`adminRoute`), mutation rate limit, audit log |
 | Admin page render | `requireAdminPage(permission)` on the server; data loaded only through permission-checking services |
 | Game code → platform | Games served from a **separate origin** (`GAME_ORIGIN`) and embedded with `sandbox="allow-scripts allow-pointer-lock"` (no `allow-same-origin`, no forms, no popups, no top navigation) ⇒ opaque origin, no cookies/storage/DOM access. Only channel is `postMessage`, validated by `event.source` and schema on the host |

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { estimateEntropyBits, mongoUriHasPassword, mongoUriTlsIssues, parseEnv, secretQualityIssues } from "@/config/env";
@@ -35,6 +36,29 @@ function issues(over: Record<string, string | undefined>): string[] {
   const r = parseEnv(prodEnv(over));
   return r.ok ? [] : r.issues;
 }
+
+/** The list `pnpm env:new` prints, with the two addresses filled in. */
+function newEnv(): Record<string, string> {
+  const text = execFileSync(process.execPath, ["--import", "tsx", "scripts/new-env.ts", "https://blizzardverse.example"], { encoding: "utf8" });
+  return { NODE_ENV: "production", ...Object.fromEntries(text.split("\n").filter((l) => /^[A-Z]/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])) };
+}
+
+describe("a site without uploads", () => {
+  it("runs with what `pnpm env:new` prints plus the two addresses, and nothing else", () => {
+    const e = newEnv();
+    expect(e.MONGODB_URI).toBe("");
+    expect(parseEnv(e).ok).toBe(false);
+    const r = parseEnv({ ...e, MONGODB_URI: "mongodb+srv://app:pw@cluster0.abcd.mongodb.net/", REDIS_URL: "rediss://default:pw@eu1-x.upstash.io:6379" });
+    expect(r.ok ? [] : r.issues).toEqual([]);
+    expect(newEnv().SESSION_SECRET).not.toBe(e.SESSION_SECRET);
+  });
+  it("still wants both upload addresses when uploads are on", () => {
+    expect(issues({ GAME_ORIGIN: undefined }).join()).toMatch(/GAME_ORIGIN is required/);
+    expect(issues({ MEDIA_PUBLIC_URL: "" }).join()).toMatch(/MEDIA_PUBLIC_URL is required/);
+    expect(issues({ STORAGE_DRIVER: "none", GAME_ORIGIN: undefined, MEDIA_PUBLIC_URL: undefined })).toEqual([]);
+    expect(issues({ STORAGE_DRIVER: "local" }).join()).toMatch(/STORAGE_DRIVER/);
+  });
+});
 
 describe("production env rules", () => {
   it("accepts a well-formed production config", () => {

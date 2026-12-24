@@ -73,7 +73,8 @@ export function envChecks(env: EnvRecord, target: Target): CheckResult[] {
   // 3. Game isolation: different registrable domain.
   const app = urlOf(env.APP_URL);
   const game = urlOf(env.GAME_ORIGIN);
-  if (!app || !game) out.push(result("env", "isolation.game_origin", "GAME_ORIGIN on a separate site", "fail", "APP_URL or GAME_ORIGIN missing/invalid"));
+  if (env.STORAGE_DRIVER === "none") out.push(result("env", "isolation.game_origin", "GAME_ORIGIN on a separate site", "pass", "no uploads (STORAGE_DRIVER=none)"));
+  else if (!app || !game) out.push(result("env", "isolation.game_origin", "GAME_ORIGIN on a separate site", "fail", "APP_URL or GAME_ORIGIN missing/invalid"));
   else if (app.origin === game.origin) out.push(result("env", "isolation.game_origin", "GAME_ORIGIN on a separate site", "fail", "GAME_ORIGIN has the same origin as APP_URL: games could read admin cookies/DOM"));
   else {
     const a = registrableDomain(app.hostname);
@@ -152,7 +153,7 @@ export function envChecks(env: EnvRecord, target: Target): CheckResult[] {
   out.push(prodRule(target, "env", "ratelimit.redis", "Shared (Redis) rate limiting", (env.RATE_LIMIT_DRIVER ?? "redis") === "redis", "RATE_LIMIT_DRIVER=memory: per-instance counters, brute force not bounded"));
   const hops = Number(env.TRUSTED_PROXY_HOPS ?? "0");
   out.push(prodRule(target, "env", "proxy.hops", "Client IP derivation configured", hops >= 1, "TRUSTED_PROXY_HOPS=0: all clients share one rate-limit bucket"));
-  out.push(prodRule(target, "env", "storage.s3", "Durable object storage (S3/R2)", env.STORAGE_DRIVER === "s3", "STORAGE_DRIVER is not s3"));
+  out.push(prodRule(target, "env", "storage.s3", "Durable object storage (S3/R2), or no uploads", env.STORAGE_DRIVER === "s3" || env.STORAGE_DRIVER === "none", "STORAGE_DRIVER is neither s3 nor none"));
   out.push(prodRule(target, "env", "email.provider", "Password-reset email provider", env.EMAIL_PROVIDER === "resend", `EMAIL_PROVIDER=${env.EMAIL_PROVIDER ?? "console"}`));
   out.push(
     prodRule(

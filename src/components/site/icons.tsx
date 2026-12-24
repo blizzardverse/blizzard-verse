@@ -22,6 +22,7 @@ const PATHS = {
   lock: <><rect x="5" y="11" width="14" height="9" rx="2.500" fill="currentColor" stroke="none" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   trash: <path d="M5 7h14M10 7V4.500h4V7M7 7l.800 11.500a1.500 1.500 0 0 0 1.500 1.500h5.400a1.500 1.500 0 0 0 1.500-1.500L17 7" />,
   star: <path d="M12 2.800l2.800 5.900 6.400.800-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.800z" fill="currentColor" stroke="none" />,
+  person: <><circle cx="12" cy="8.200" r="4.200" /><path d="M4.500 20.500c.600-4 3.500-6.300 7.500-6.300s6.900 2.300 7.500 6.300" /></>,
   gear: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.300" /><circle cx="9" cy="17" r="2.300" /></>,
 } as const;
 

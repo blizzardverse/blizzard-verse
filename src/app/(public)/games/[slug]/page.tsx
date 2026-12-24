@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition, type CSSProperties } from "react";
 import { artUrl } from "@/content/art";
 import { GAMES, categoryBySlug } from "@/content/catalog";
+import { SaveLine } from "@/components/site/account";
 import { AdBand } from "@/components/site/ad-band";
 import { Board } from "@/components/site/board";
 import { Drift } from "@/components/site/drift";
@@ -52,7 +53,7 @@ export default async function GamePage({ params }: { params: Params }) {
         <JsonLd data={{ "@type": "BreadcrumbList", itemListElement: [{ name: "Home", item: siteUrl() }, ...(category ? [{ name: category.name, item: absoluteUrl(`/categories/${category.slug}`) }] : []), { name: game.title, item: url }].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })) }} />
         <div className="wrap play-top">
           <Player
-            game={{ slug: game.slug, title: game.title, theme: t, lockup: game.lockup, art: game.art, cover: game.cover, launch: game.launch, capabilities: game.capabilities, achievements: game.achievements, aspectRatio: game.aspectRatio, category: game.category, scored: game.scoring.enabled && site.leaderboardsEnabled, lowerIsBetter: game.scoring.lowerIsBetter }}
+            game={{ slug: game.slug, title: game.title, theme: t, lockup: game.lockup, art: game.art, cover: game.cover, launch: game.launch, capabilities: game.capabilities, achievements: game.achievements, aspectRatio: game.aspectRatio, orientation: game.orientation, category: game.category, scored: game.scoring.enabled && site.leaderboardsEnabled, lowerIsBetter: game.scoring.lowerIsBetter }}
             record={record}
             h5={h5}
             keepDays={site.historyRetentionDays}
@@ -65,6 +66,7 @@ export default async function GamePage({ params }: { params: Params }) {
             <div className="play-main">
               <p className="play-line">{game.line}</p>
               <div className="play-acts"><Best slug={game.slug} /><ShareButton title={game.title} path={`/games/${game.slug}`} />{rating ? <span className="best"><Ico name="star" /> <b>{rating.value.toFixed(1)}</b> from {rating.count.toLocaleString("en-US")} {rating.count === 1 ? "rating" : "ratings"}</span> : null}</div>
+              {site.services && game.launch?.kind === "built-in" ? <SaveLine slug={game.slug} /> : null}
 
               {game.controls.length ? (
                 <section aria-labelledby="ctl-h">

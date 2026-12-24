@@ -26,6 +26,9 @@ import type {
   MediaAssetDoc,
   NavigationMenuDoc,
   PasswordResetTokenDoc,
+  PlayerDoc,
+  PlayerSaveDoc,
+  PlayerSessionDoc,
   ReportDoc,
   ReviewDoc,
   ScoreSessionDoc,
@@ -65,6 +68,9 @@ export const COLLECTION_NAMES = {
   securityEvents: "security_events",
   securityAlerts: "security_alerts",
   ipBlocks: "ip_blocks",
+  players: "players",
+  playerSessions: "player_sessions",
+  playerSaves: "player_saves",
 } as const;
 
 async function col<T extends Document>(name: string): Promise<Collection<T>> {
@@ -102,4 +108,7 @@ export const cols = {
   securityEvents: () => col<SecurityEventDoc>(COLLECTION_NAMES.securityEvents),
   securityAlerts: () => col<SecurityAlertDoc>(COLLECTION_NAMES.securityAlerts),
   ipBlocks: () => col<IpBlockDoc>(COLLECTION_NAMES.ipBlocks),
+  players: () => col<PlayerDoc>(COLLECTION_NAMES.players),
+  playerSessions: () => col<PlayerSessionDoc>(COLLECTION_NAMES.playerSessions),
+  playerSaves: () => col<PlayerSaveDoc>(COLLECTION_NAMES.playerSaves),
 };

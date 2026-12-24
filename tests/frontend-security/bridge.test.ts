@@ -74,6 +74,7 @@ describe("payload hardening", () => {
     expect(parse("fullscreen")).toEqual({ type: "fullscreen" });
     expect(parse("fullscreen", { on: false, url: "https://x.test" })).toEqual({ type: "fullscreen", on: false });
     expect(parse("fullscreen", { on: "yes" })).toBeNull();
+    expect(parse("leave", { url: "https://x.test" })).toEqual({ type: "leave" });
   });
 
   it("caps event names and achievement ids", () => {

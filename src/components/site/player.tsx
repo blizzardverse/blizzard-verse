@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import type { PublicGame } from "@/server/content";
 import type { ScoreResultDTO, ScoreSessionDTO } from "@/types/dto";
 import type { H5GameEligibility } from "@/types/monetization";
+import { flush, freshen, savedHere, signedIn } from "@/lib/client/account";
 import { track } from "@/lib/client/analytics";
 import { ApiClientError, apiFetch, rateLimitMessage } from "@/lib/client/api";
 import { createBridgeGuard, expectedOriginFor, hostMessage, targetOriginFor, type GameMessage, type HostMessageType } from "@/lib/client/bridge";
@@ -18,7 +19,7 @@ import { SaveButton } from "./save-button";
 import { SCORED } from "./board";
 import { World } from "./world";
 
-export type PlayerGame = Pick<PublicGame, "slug" | "title" | "theme" | "lockup" | "art" | "cover" | "launch" | "capabilities" | "achievements" | "aspectRatio" | "category"> & { scored: boolean; lowerIsBetter: boolean };
+export type PlayerGame = Pick<PublicGame, "slug" | "title" | "theme" | "lockup" | "art" | "cover" | "launch" | "capabilities" | "achievements" | "aspectRatio" | "category" | "orientation"> & { scored: boolean; lowerIsBetter: boolean };
 type Phase = "poster" | "loading" | "playing" | "failed" | "no3d";
 type Trouble = "files" | "start" | "lost";
 
@@ -75,6 +76,13 @@ function fetchAhead(url: string): () => void {
 }
 
 const small = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760;
+/** A phone or tablet held upright. */
+const UPRIGHT = "(pointer: coarse) and (orientation: portrait)";
+const onUpright = (f: () => void) => { const m = window.matchMedia(UPRIGHT); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
+type Turnable = ScreenOrientation & { lock?: (o: "landscape") => Promise<void> };
+/** Phones that allow it (Android, in full screen) turn the picture themselves and keep it that way. */
+const lockWide = () => { try { void Promise.resolve((window.screen.orientation as Turnable | undefined)?.lock?.("landscape")).catch(() => undefined); } catch { /* not here */ } };
+const unlockWide = () => { try { window.screen.orientation?.unlock?.(); } catch { /* never locked */ } };
 const origin = () => window.location.origin;
 
 export function Player({ game, record, h5, keepDays }: { game: PlayerGame; record: boolean; h5: H5GameEligibility; keepDays: number }) {
@@ -89,11 +97,15 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   const [cover, setCover] = useState(false);
   const [full, setFull] = useState(false);
   const rewarded = useRef(false);
+  const top = useRef(0);
   const page = useSyncExternalStore(() => () => {}, origin, () => "");
   const launch = game.launch;
   const muted = prefs.sound === "off", quality = prefs.graphics;
   const sandbox = launch ? sandboxFor(launch.kind, launch.url, page) : SANDBOX_PACKAGE;
   const own = launch?.kind === "built-in";
+  /** Made for a wide picture: on phones it only plays sideways. */
+  const wide = game.orientation === "landscape";
+  const upright = useSyncExternalStore(onUpright, () => window.matchMedia(UPRIGHT).matches, () => false);
   const expected = !launch ? null : own ? page : expectedOriginFor(launch.url, sandbox ?? "");
   const target = !launch ? null : own ? page : targetOriginFor(launch.url, sandbox ?? "");
 
@@ -116,21 +128,25 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     if (!launch) return;
     if (launch.kind === "built-in" && !draws3D()) { setPhase("no3d"); return; }
     retries.current = 0;
+    top.current = window.scrollY;
     setPhase("loading");
     recordRecent({ id: game.slug, slug: game.slug }, keepDays);
     if (small()) {
       setCover(true);
       if (window.location.hash !== "#play") window.history.pushState(window.history.state, "", "#play");
       const el = box.current as FullEl | null;
-      void Promise.resolve(el?.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el?.webkitRequestFullscreen?.()).catch(() => undefined);
+      void Promise.resolve(el?.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el?.webkitRequestFullscreen?.()).then(() => { if (wide) lockWide(); }).catch(() => undefined);
     }
-  }, [launch, game.slug, keepDays]);
+  }, [launch, game.slug, keepDays, wide]);
 
   const stop = useCallback(() => {
     setPhase("poster");
     setCover(false);
-    if (fullEl()) void leaveFull();
-    window.requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest", behavior: "instant" })); // back where the game was opened
+    unlockWide();
+    // back where the game was opened, and once more when the browser has left the full screen, which moves the page
+    const back = () => window.requestAnimationFrame(() => window.scrollTo({ top: top.current, behavior: "instant" }));
+    back();
+    if (fullEl()) void leaveFull().then(back);
   }, []);
 
   // "/games/x#play" starts at once; the back button leaves the game before it leaves the page.
@@ -146,7 +162,8 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     if (!cover) return;
     const d = document.documentElement;
     d.style.overflow = "hidden";
-    return () => { d.style.overflow = ""; };
+    d.style.setProperty("overflow-anchor", "none"); // the page grows back when the game goes, and browsers would slide it along with its text
+    return () => { d.style.overflow = ""; window.setTimeout(() => d.style.removeProperty("overflow-anchor"), 1000); };
   }, [cover]);
 
   useEffect(() => {
@@ -155,6 +172,9 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
     document.addEventListener("webkitfullscreenchange", on);
     return () => { document.removeEventListener("fullscreenchange", on); document.removeEventListener("webkitfullscreenchange", on); };
   }, []);
+
+  /** Back to the page. The address goes back too, so the back button does not have to be pressed twice. */
+  const leave = useCallback(() => { if (window.location.hash === "#play") window.history.back(); else stop(); }, [stop]);
 
   /** Builds the frame anew, which is all a refresh of the page would do. */
   const again = useCallback((why: Trouble) => {
@@ -174,6 +194,18 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   }, [phase, attempt, own, again]);
 
   useEffect(() => (own && phase === "poster" && launch ? fetchAhead(launch.url) : undefined), [own, phase, launch]);
+
+  // Signed in: the account may know more than this browser. Asked while the poster shows, so nobody waits for it; what was saved last goes out when the page closes.
+  const newest = useRef<Promise<void> | null>(null);
+  useEffect(() => { if (own && phase === "poster") newest.current = freshen(game.slug); }, [own, phase, game.slug]);
+  useEffect(() => {
+    if (!own) return;
+    const out = () => { if (signedIn()) void flush(true).catch(() => undefined); };
+    const hide = () => { if (document.visibilityState === "hidden") out(); };
+    window.addEventListener("pagehide", out);
+    document.addEventListener("visibilitychange", hide);
+    return () => { window.removeEventListener("pagehide", out); document.removeEventListener("visibilitychange", hide); out(); };
+  }, [own]);
 
   const running = phase === "loading" || phase === "playing";
   useEffect(() => {
@@ -235,8 +267,10 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
         case "ready":
           if (!own) setPhase("playing");
           send("full", { on: full || cover });
-          send("init", { muted, quality, autostart: true, saved: m.caps.save ? readGameSave(game.slug) : null, ...(ads.initAds ? { ads: ads.initAds } : {}) });
-          frame.current?.focus();
+          void (newest.current ?? Promise.resolve()).then(() => {
+            send("init", { muted, quality, autostart: true, saved: m.caps.save ? readGameSave(game.slug) : null, ...(own ? { account: signedIn() } : {}), ...(ads.initAds ? { ads: ads.initAds } : {}) });
+            frame.current?.focus();
+          });
           break;
         case "progress":
           if (!own || m.value <= loaded.current) break;
@@ -254,11 +288,12 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
           again(m.why);
           break;
         case "fullscreen": if (own) void toggleFull(m.on); break;
+        case "leave": if (own && (cover || full)) leave(); break;
         case "pref":
           prefsStore.set({ ...prefsStore.get(), ...(m.quality ? { graphics: m.quality } : {}), ...(m.muted !== undefined ? { sound: m.muted ? "off" : "on" } : {}) });
           break;
         case "gameover": void submit(m); break;
-        case "save": writeGameSave(game.slug, m.data); break;
+        case "save": if (writeGameSave(game.slug, m.data) && own) savedHere(game.slug); break;
         case "achievement": unlocked(m.id); break;
         case "ad_break_request":
         case "ad_reward_request": ads.handle(m); break;
@@ -295,8 +330,11 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
   useEffect(() => { if (running) send("full", { on: full || cover }); }, [running, full, cover, send]);
 
   const [rw, rh] = game.aspectRatio.split(":").map(Number);
+  /** The phone is upright and would not turn the picture: the page turns it, and the player turns the phone. */
+  const turn = wide && upright && phase !== "poster" && (cover || full);
   return (
-    <div ref={box} className="player on-dark" data-cover={cover} data-full={full} data-phase={phase} style={{ "--ratio": own ? undefined : `${rw || 16} / ${rh || 9}` } as CSSProperties}>
+    <div ref={box} className="player on-dark" data-cover={cover} data-full={full} data-turn={turn} data-phase={phase} style={{ "--ratio": own ? undefined : `${rw || 16} / ${rh || 9}` } as CSSProperties}>
+      <div className="player-in">
       <div className="player-view" data-fixed={!own}>
         {running && launch && page ? (
           <iframe
@@ -322,7 +360,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
             {launch ? <button type="button" className="btn big" onClick={start}><Ico name="play" /> Play<span className="vh"> {game.title}</span></button> : <p>This game can’t be played right now.</p>}
           </div>
         ) : null}
-        {phase === "loading" ? <div className="player-wait" role="status"><span className="vh">Loading {game.title}</span>{own ? <i className="player-meter"><u key={attempt} ref={bar} /></i> : null}</div> : null}
+        {phase === "loading" ? <div className="player-wait" role="status"><span className="vh">Loading {game.title}</span>{own ? <i className="player-meter"><u key={attempt} ref={bar} /></i> : null}{turn ? <p className="player-turn"><i aria-hidden="true" />Turn your phone sideways</p> : null}</div> : null}
         {phase === "failed" ? (
           <div className="player-fail" role="alert">
             <p>{trouble === "lost" ? `Your device stopped drawing ${game.title}. That can happen when many games or tabs are open.` : trouble === "start" ? `${game.title} couldn’t start. Close other games and tabs, then try again.` : `${game.title} is taking too long to load. Check your connection, then try again.`}</p>
@@ -338,7 +376,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
         {ads.prompt ? <RewardAsk prompt={ads.prompt} /> : null}
       </div>
       <div className="player-bar">
-        {cover ? <button type="button" className="icon" aria-label="Leave the game" onClick={() => { if (window.location.hash === "#play") window.history.back(); else stop(); }}><Ico name="back" /></button> : null}
+        {cover ? <button type="button" className="icon" aria-label="Leave the game" onClick={leave}><Ico name="back" /></button> : null}
         <b className="player-name">{game.title}</b>
         {own ? (
           <div className="grades" role="radiogroup" aria-label="Graphics">
@@ -349,6 +387,7 @@ export function Player({ game, record, h5, keepDays }: { game: PlayerGame; recor
         {game.capabilities.restart && phase === "playing" ? <button type="button" className="icon wide-only" aria-label="Start over" onClick={() => { send("restart"); frame.current?.focus(); }}><Ico name="again" /></button> : null}
         <SaveButton slug={game.slug} title={game.title} />
         <button type="button" className="icon wide-only" aria-label={full ? "Leave full screen" : "Full screen"} aria-keyshortcuts="f" title={full ? "Leave full screen (Esc)" : "Full screen (F)"} onClick={() => void toggleFull()}><Ico name={full ? "shrink" : "full"} /></button>
+      </div>
       </div>
     </div>
   );

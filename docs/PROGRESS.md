@@ -39,6 +39,11 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 - [x] Player feedback, 23 December: twelve points. Loader that never finished, F for full screen, Helix gaps, snake edges, Gale Climb jumps,
   Hoop Heat balls, cars facing backwards, the cricket game stuck after a chase; new graphics for Last Light (over the shoulder or from above),
   Idol Escape (straights of 8 to 12 seconds), Sixer Smash, Orchard Slash and Neon Descent.
+- [x] Sixer Smash 2.0, 25 December: a whole cricket match with real-looking people. 16 sides, 14 grounds in 3D, 1 to 50 overs, batting and bowling
+  (fast, medium, off and leg spin), fielders who run, dive and throw, two umpires, commentary, replays, weather with rain breaks, a match that waits for you.
+  The rain break offers an advert; until Google approves rewarded ads for games a stand-in is shown (`ui.advert`).
+- [x] Sixer Smash, Last Light and Nova Strike play sideways on phones.
+- [x] Player accounts with saved games in the database (`/account`), visible as soon as the services are configured.
 - [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).
 
 ## Contract issues

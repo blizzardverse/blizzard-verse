@@ -38,6 +38,8 @@ export type GameMessage =
   | { type: "progress"; value: number }
   | { type: "failed"; why: "files" | "start" | "lost" }
   | { type: "fullscreen"; on?: boolean }
+  /** "Leave the game" in the pause menu, for phones where the game covers the whole screen. */
+  | { type: "leave" }
   // SDK v2 ad requests (strictly validated by parseAdGameMessage).
   | AdGameMessage;
 
@@ -127,6 +129,8 @@ export function parseGameMessage(data: unknown): GameMessage | null {
       return p.why === "files" || p.why === "start" || p.why === "lost" ? { type: "failed", why: p.why } : null;
     case "fullscreen":
       return p.on === undefined ? { type: "fullscreen" } : typeof p.on === "boolean" ? { type: "fullscreen", on: p.on } : null;
+    case "leave":
+      return { type: "leave" };
     default:
       return null;
   }

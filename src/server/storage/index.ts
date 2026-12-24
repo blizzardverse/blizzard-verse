@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/config/env";
+import { ApiError } from "@/server/http/errors";
 import { LocalStorageDriver } from "./local";
 import { S3StorageDriver } from "./s3";
 import type { StorageDriver } from "./types";
@@ -19,6 +20,15 @@ export { IMMUTABLE_CACHE, contentTypeFor, extensionOf, isSafeKey, assertSafeKey,
  */
 const g = globalThis as unknown as { __bvStorage?: StorageDriver };
 
+/** STORAGE_DRIVER=none: there is nothing to read or to tidy up, and an upload says why it can't work. */
+const noStorage: StorageDriver = {
+  put: () => Promise.reject(new ApiError("conflict", "Uploads are switched off on this site (STORAGE_DRIVER=none).")),
+  get: () => Promise.resolve(null),
+  delete: () => Promise.resolve(),
+  deletePrefix: () => Promise.resolve(0),
+  stats: () => Promise.resolve(null),
+};
+
 export function storage(): StorageDriver {
   if (g.__bvStorage) return g.__bvStorage;
   const e = env();
@@ -32,7 +42,7 @@ export function storage(): StorageDriver {
       secretAccessKey: e.S3_SECRET_ACCESS_KEY,
     });
   } else {
-    g.__bvStorage = new LocalStorageDriver(e.STORAGE_LOCAL_DIR);
+    g.__bvStorage = e.STORAGE_DRIVER === "none" ? noStorage : new LocalStorageDriver(e.STORAGE_LOCAL_DIR);
   }
   return g.__bvStorage;
 }

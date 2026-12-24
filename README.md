@@ -1,6 +1,6 @@
 # BlizzardVerse
 
-A free browser game portal: play instantly with no account, and manage everything from a secure admin CMS.
+A free browser game portal: play instantly with no account, make one to carry saved games from device to device, and manage everything from a secure admin CMS.
 It is built with Next.js 16 (App Router) and React 19, written in strict TypeScript and styled with Tailwind v4. Data lives in MongoDB, rate limiting runs on Redis, and game files and images are kept in S3‑compatible storage served from a CDN.
 
 It ships with **35 original HTML5 games** (`games/src`), all built on one shared 3D engine (`games/engine`) with real Low, Medium and High graphics. The site build bundles them into `public/play`, so they are served by the site itself and work without a database. Games uploaded in the CMS run next to them, sandboxed on their own origin.
@@ -68,6 +68,7 @@ Password reset emails are sent through `EMAIL_PROVIDER`. With `console` (dev), t
 | Env | Purpose |
 |---|---|
 | `STORAGE_DRIVER=local` | Dev only: files go under `STORAGE_LOCAL_DIR` and are served by `pnpm storage:serve`. It is refused in production. |
+| `STORAGE_DRIVER=none` | No uploads. The admin, player accounts, ratings and leaderboards work; `GAME_ORIGIN` and `MEDIA_PUBLIC_URL` are not needed. |
 | `STORAGE_DRIVER=s3` | Any S3 API: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` |
 | `GAME_ORIGIN` | Public URL that maps to the bucket's `games/` prefix |
 | `MEDIA_PUBLIC_URL` | Public URL that maps to the bucket's `media/` prefix |
@@ -100,6 +101,7 @@ Set `TRUSTED_PROXY_HOPS=1` on Vercel so the client IP is read from `X-Forwarded-
 | `publish-scheduled` / `publish-homepage` / `publish-all` | Publishes scheduled games and homepage configs. Public reads already treat due `scheduled` games as published, so a late job never hides content. |
 | `rollup-analytics` | Re-checks daily rollups |
 | `prune-history` | Applies the retention policy |
+| `forget-players` | Deletes player accounts nobody has opened for two years, with their saved games |
 | `cleanup-storage` | Removes orphaned package files |
 | `sync-games` | Adds and updates the CMS records of the built-in games after a deploy |
 | `daily` | All of the above, one after another |
@@ -107,6 +109,17 @@ Set `TRUSTED_PROXY_HOPS=1` on Vercel so the client IP is read from `X-Forwarded-
 `vercel.json` runs `daily` once a day, which every Vercel plan allows. To publish scheduled games to the minute, let an external scheduler call `publish-all` every few minutes.
 
 ## 8. Deploying to Vercel + Atlas + R2
+
+The site itself needs no settings at all: without them it shows the games and keeps progress in the browser.
+
+**The short way to player accounts, ratings and leaderboards** (no file storage):
+
+1. Copy the connection string of a MongoDB Atlas cluster (`mongodb+srv://…`) and the `rediss://…` address of a Redis database (Upstash has a free one).
+2. Run `pnpm env:new https://your-site`. It prints a complete list of settings with fresh secrets. Fill in the two addresses.
+3. Paste the list into **Vercel → Project → Settings → Environment Variables** (Production) and redeploy. `GET /api/health` then says that both are reached.
+4. Once, on your own computer with the same settings in `.env.local`: `pnpm db:init`, and `pnpm admin:bootstrap …` if you want the admin.
+
+**Everything, with uploads:**
 
 1. Create an Atlas cluster with a dedicated DB user (readWrite on one database), turn on backups, and restrict network access. For Vercel, use the Atlas Vercel integration or allow `0.0.0.0/0` with a strong password.
 2. Create the Redis database (Upstash works well with Vercel).

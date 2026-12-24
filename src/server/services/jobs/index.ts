@@ -4,6 +4,7 @@ import { cleanupStorage } from "./cleanup";
 import { pruneHistory } from "./prune";
 import { publishScheduled, publishScheduledHomepage } from "./publish";
 import { syncBuiltInGames } from "@/server/services/games/built-in";
+import { forgetIdlePlayers } from "@/server/services/players";
 import { securitySweep } from "@/server/services/security/sweep";
 
 export { publishScheduled, publishScheduledHomepage, rollupAnalytics, cleanupStorage, pruneHistory, securitySweep };
@@ -14,6 +15,8 @@ export const JOBS = {
   "rollup-analytics": () => rollupAnalytics(),
   "cleanup-storage": () => cleanupStorage(),
   "prune-history": () => pruneHistory(),
+  /** Player accounts nobody has opened for two years, with their saved games. */
+  "forget-players": () => forgetIdlePlayers(),
   /** Database records for the games that ship with the site (ratings and leaderboards attach to them). */
   "sync-games": () => syncBuiltInGames(),
   /** Security maintenance: stale alerts, event retention, daily summary (stream B). */
@@ -23,7 +26,7 @@ export const JOBS = {
   /** Everything, once a day. One schedule is all a Vercel Hobby project needs; a failing step does not stop the others. */
   daily: async () => {
     const out: Record<string, unknown> = {};
-    const steps: [string, () => Promise<unknown>][] = [["games", () => syncBuiltInGames()], ["publishGames", () => publishScheduled()], ["publishHomepage", () => publishScheduledHomepage()], ["analytics", () => rollupAnalytics()], ["storage", () => cleanupStorage()], ["history", () => pruneHistory()], ["security", () => securitySweep()]];
+    const steps: [string, () => Promise<unknown>][] = [["games", () => syncBuiltInGames()], ["publishGames", () => publishScheduled()], ["publishHomepage", () => publishScheduledHomepage()], ["analytics", () => rollupAnalytics()], ["storage", () => cleanupStorage()], ["history", () => pruneHistory()], ["players", () => forgetIdlePlayers()], ["security", () => securitySweep()]];
     for (const [name, step] of steps) {
       try { out[name] = await step(); } catch (err) { out[name] = { failed: err instanceof Error ? err.message.slice(0, 200) : "unknown" }; }
     }

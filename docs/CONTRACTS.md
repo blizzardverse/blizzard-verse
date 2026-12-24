@@ -154,6 +154,18 @@ Packages / uploads (used by Admin):
 | POST `/games/:slug/achievements` `{id}` | record unlock (must exist in game manifest) | public.achievement |
 | POST `/events` `{events: [{eventId uuid, name, gameSlug?, categorySlug?, props?}] ≤20}` | analytics ingest; dedupe on eventId; ignored when client sends `consent: false` | public.track |
 | GET `/daily-challenge` | today's challenge | public.read |
+| GET `/player` | `{ player: { name, since } \| null }`: who is signed in in this browser | player.read |
+| POST `/player` `{name, password}` | makes an account and signs in → `{ player, code }`; `code` is the recovery code, shown once | auth.player.signup |
+| DELETE `/player` `{password}` | deletes the account with its sign-ins and saved games | auth.player.account |
+| POST `/player/session` `{name, password}` / DELETE | sign in → `{ player }` / sign out | auth.player.ip, auth.player.account |
+| POST `/player/password` `{current, next}` or `{name, code, next}` | new password, signed in or with the recovery code (→ a new `code`); ends all other sign-ins | auth.player.* |
+| GET `/player/saves` | `{ items: { slug, data, at }[] }` | player.read |
+| GET `/player/saves/:slug` / PUT `{data, at}` (≤ 32 KB) | one game's progress / keeps the newest by `at` → `{ kept }` | player.read / player.save |
+
+**Player accounts** (`src/server/services/players`, `src/lib/player-rules.ts`): a name and a password, no email address. They only exist
+where the database is set up; the pages show no sign-in without it. The cookie `__Host-bv_player` has nothing to do with the admin's.
+Signed in, a game still saves in the browser first (`src/lib/client/account.ts`); the save goes to the account four seconds later and
+when the page closes, and the newer of the two is taken before a game starts. A best score is never lowered by an older device.
 
 Auth (Backend) — `/api/auth/*`: `POST login {email,password}` → `{ mfaRequired: boolean }`, `POST mfa {code}`, `POST logout`,
 `POST password-reset/request {email}` (always 200), `POST password-reset/confirm {token,password}`,
@@ -167,6 +179,11 @@ Cron — `GET /api/cron/:job` with `Authorization: Bearer $CRON_SECRET`. Health 
   (Admin may import `apiFetch` and pass the header itself).
 - Local player storage (localStorage with in-memory fallback): favorites, recently played (with configurable retention),
   preferences (sound, reduced motion), nickname, per-game saved data (≤32KB) for the SDK bridge, consent state.
+- `src/lib/client/account.ts`: `accountStore` (who is signed in, which saves the account already has), `freshen(slug)` before a game starts,
+  `savedHere(slug)` after it saved, `flush()` when the page goes.
+- A manifest with `"orientation": "landscape"` (Sixer Smash, Last Light, Nova Strike) plays sideways on phones: the player locks the screen where
+  the browser allows it (Android, full screen) and otherwise lays the picture on its side (`data-turn` in `player.tsx`, `.player-in` in `site.css`).
+- Built-in games also send `{ type: "leave" }` ("Leave game" in the pause panel), and get `account: boolean` with `init`.
 - Game host component speaks the protocol in `games/_sdk/bv-sdk.js` (validate `event.source === iframe.contentWindow`
   and message shape), requests a score session on launch, submits scores via API on `gameover`.
 

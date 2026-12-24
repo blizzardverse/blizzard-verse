@@ -3,7 +3,7 @@ import { test, expect } from "../support/fixtures";
 import { storageStatePath } from "../support/creds";
 import { a11yReport, focusInfo } from "../support/a11y";
 
-const PUBLIC_PAGES = ["/", "/games", "/games/frost-2048", "/categories", "/categories/puzzle", "/collections/only-here", "/my", "/about", "/contact", "/privacy-policy", "/admin/login"];
+const PUBLIC_PAGES = ["/", "/games", "/games/frost-2048", "/categories", "/categories/puzzle", "/collections/only-here", "/my", "/account", "/about", "/contact", "/privacy-policy", "/admin/login"];
 
 test.describe("keyboard", () => {
   test("skip link is the first stop, becomes visible and moves focus to main", async ({ page }) => {

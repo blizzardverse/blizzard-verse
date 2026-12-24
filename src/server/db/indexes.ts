@@ -99,6 +99,9 @@ export function indexPlan(): Record<string, IndexDescription[]> {
       // One open/acknowledged alert per rule+subject: makes concurrent upserts race-free.
       { key: { rule: 1, subject: 1 }, unique: true, partialFilterExpression: { status: { $in: ["open", "acknowledged"] } } },
     ],
+    [C.players]: [{ key: { nameKey: 1 }, unique: true }, { key: { lastSeenAt: 1 } }],
+    [C.playerSessions]: [{ key: { tokenHash: 1 }, unique: true }, { key: { playerId: 1, lastSeenAt: -1 } }, { key: { expiresAt: 1 }, expireAfterSeconds: 0 }],
+    [C.playerSaves]: [{ key: { playerId: 1, slug: 1 }, unique: true }],
     [C.ipBlocks]: [{ key: { ipHash: 1 }, unique: true }, { key: { expiresAt: 1 }, expireAfterSeconds: 0 }],
     [C.auditLogs]: [{ key: { seq: 1 }, name: "seq_unique", unique: true, partialFilterExpression: { seq: { $gt: 0 } } }, { key: { createdAt: -1 } }, { key: { action: 1, createdAt: -1 } }, { key: { actorId: 1, createdAt: -1 } }],
   };

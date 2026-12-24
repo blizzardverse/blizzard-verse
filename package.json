@@ -55,6 +55,7 @@
     "test:e2e": "playwright test",
     "test:games": "playwright test -c tests/games/playwright.config.ts",
     "storage:serve": "tsx --conditions=react-server scripts/storage-server.ts",
+    "env:new": "tsx scripts/new-env.ts",
     "db:init": "tsx --conditions=react-server scripts/db-init.ts",
     "games:build": "node scripts/build-games.mjs",
     "games:catalog": "tsx scripts/build-catalog.ts",

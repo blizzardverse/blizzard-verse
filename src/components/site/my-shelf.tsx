@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useMonetization } from "@/components/monetization/monetization-provider";
+import { accountStore } from "@/lib/client/account";
 import { useAchievements, useConsent, useFavorites, useHydrated, usePrefs, useRecent, useStore } from "@/lib/client/hooks";
 import { GRAPHICS_QUALITIES, clearHistory, favoritesStore, prefsStore, readGameSave, removeGameSaves, type GraphicsQuality } from "@/lib/client/storage";
 import { adsConsentStore, setAdsConsent } from "@/lib/monetization/consent";
@@ -15,7 +16,7 @@ const NAMES: Record<GraphicsQuality, string> = { auto: "Auto", low: "Low", mediu
 
 /** The visitor's own corner: saved games, best scores, settings. Everything is read from this browser. */
 export function MyShelf({ games, services }: { games: ShelfItem[]; services: boolean }) {
-  const ready = useHydrated(), favs = useFavorites(), recent = useRecent(), got = useAchievements(), prefs = usePrefs(), consent = useConsent(), ads = useStore(adsConsentStore), m = useMonetization(), say = useNotice();
+  const ready = useHydrated(), favs = useFavorites(), recent = useRecent(), got = useAchievements(), prefs = usePrefs(), consent = useConsent(), ads = useStore(adsConsentStore), m = useMonetization(), say = useNotice(), { who } = useStore(accountStore);
   const [sure, setSure] = useState(false);
   const [wiped, setWiped] = useState(0);
   const by = useMemo(() => new Map(games.map((g) => [g.slug, g])), [games]);
@@ -33,6 +34,7 @@ export function MyShelf({ games, services }: { games: ShelfItem[]; services: boo
   const adChoice = !!m && m.status !== "off" && m.config.consentSource === "site";
   return (
     <div className="mine">
+      {services ? <p className="save-line mine-who"><Ico name="person" /> <span>{who ? <>Signed in as <b>{who.name}</b>. <Link className="link" href="/account">Your account</Link></> : <><Link className="link" href="/account">Sign in</Link> and your progress follows you to every device.</>}</span></p> : null}
       <section aria-labelledby="fav-h">
         <h2 id="fav-h">Saved games</h2>
         {saved.length ? <ul className="shelf">{saved.map((g) => <li key={g.slug}><Globe game={g} /></li>)}</ul> : (
@@ -57,7 +59,7 @@ export function MyShelf({ games, services }: { games: ShelfItem[]; services: boo
         {adChoice ? <Switch label="Ads that suit me" hint="Off means general ads only." on={ads?.value === "personalized"} set={(v) => setAdsConsent(v ? "personalized" : "non_personalized")} /> : null}
         {services ? <Switch label="Count my plays" hint="Helps us see which games people like." on={consent?.value === "granted"} set={(v) => setConsent(v ? "granted" : "denied")} /> : null}
         <div className="wipe">
-          <div><b>Erase everything on this device</b><small>Saved games, scores, achievements and progress. This can’t be undone.</small></div>
+          <div><b>Erase everything on this device</b><small>Saved games, scores, achievements and progress. {who ? "What is in your account stays there." : "This can’t be undone."}</small></div>
           {sure ? (
             <span className="ask-row"><button type="button" className="btn small snow" onClick={() => setSure(false)}>Keep it</button><button type="button" className="btn small bad" onClick={() => { clearHistory(); favoritesStore.set([]); removeGameSaves(games.map((g) => g.slug)); setWiped((n) => n + 1); setSure(false); say({ icon: "trash", title: "Everything on this device is erased" }); }}>Erase it all</button></span>
           ) : <button type="button" className="btn small snow" onClick={() => setSure(true)}><Ico name="trash" /> Erase…</button>}

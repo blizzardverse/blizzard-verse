@@ -12,7 +12,7 @@ export default async function MyPage() {
   return (
     <ViewTransition default="page">
       <div className="wrap page">
-        <PageHead title="My shelf" intro="Saved games, best scores and your settings. All of it lives in this browser and nowhere else." />
+        <PageHead title="My shelf" intro={site.services ? "Saved games, best scores and your settings, kept in this browser." : "Saved games, best scores and your settings. All of it lives in this browser and nowhere else."} />
         <MyShelf services={site.services} games={games.map((g) => ({ slug: g.slug, title: g.title, line: g.line, theme: g.theme, art: g.art, cover: g.cover, achievements: g.achievements.length }))} />
       </div>
     </ViewTransition>

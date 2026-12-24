@@ -29,7 +29,7 @@ export function Footer({ brand, games, categories, collections, social }: Footer
           <div><h2>Shelves</h2><ul>{collections.map((c) => <li key={c.slug}><Link href={`/collections/${c.slug}`}>{c.name}</Link></li>)}<li><Link href="/my">My shelf</Link></li></ul></div>
           <div><h2>{brand}</h2><ul><li><Link href="/about">About</Link></li><li><Link href="/contact">Contact</Link></li><li><Link href="/privacy-policy">Privacy policy</Link></li><li><Link href="/terms">Terms of use</Link></li><li><Link href="/dmca">Copyright</Link></li>{social.map((s) => <li key={s.href}><SafeLink href={s.href}>{s.label}</SafeLink></li>)}</ul></div>
         </nav>
-        <p className="foot-end"><Mark width={26} height={29} /> {brand}. Free games in your browser. No download, no account.</p>
+        <p className="foot-end"><Mark width={26} height={29} /> {brand}. Free games in your browser. No download, no account needed.</p>
       </div>
       <div className="foot-ground" aria-hidden="true"><Drift shape={1} color="#dfe8ff" crest="#ffffff" /></div>
     </footer>

@@ -12,7 +12,7 @@ async function expectNoOverflow(page: import("@playwright/test").Page, label: st
 }
 
 test.describe("responsive at 390px", () => {
-  for (const path of ["/", "/games", "/games/frost-2048", "/categories", "/categories/arcade", "/collections/only-here", "/my", "/about", "/contact"]) {
+  for (const path of ["/", "/games", "/games/frost-2048", "/categories", "/categories/arcade", "/collections/only-here", "/my", "/account", "/about", "/contact"]) {
     test(`${path} has no horizontal overflow`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");

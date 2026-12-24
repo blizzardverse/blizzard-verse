@@ -24,6 +24,10 @@ const bool = z
 const optionalString = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
 const optionalUrl = z.preprocess((v) => (v === "" ? undefined : v), z.url().optional());
 
+/** Stands in for the two upload addresses while uploads are switched off. Names ending in `.invalid` never lead anywhere. */
+export const NO_UPLOADS = "https://uploads.invalid";
+const uploadUrl = z.preprocess((v) => (v === "" ? undefined : v), z.url().default(NO_UPLOADS));
+
 export const MONGODB_AUTH_MECHANISMS = ["SCRAM", "X509", "AWS_IAM", "OIDC"] as const;
 export type MongoAuthMechanism = (typeof MONGODB_AUTH_MECHANISMS)[number];
 
@@ -127,10 +131,10 @@ const schema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     APP_ENV: z.enum(["development", "staging", "production", "test"]).default("development"),
     APP_URL: z.url(),
-    /** Public base URL that serves game packages (separate origin in production). */
-    GAME_ORIGIN: z.url(),
-    /** Public base URL for uploaded images/media (CDN in production). */
-    MEDIA_PUBLIC_URL: z.url(),
+    /** Public base URL that serves game packages (separate origin in production). Not needed with STORAGE_DRIVER=none. */
+    GAME_ORIGIN: uploadUrl,
+    /** Public base URL for uploaded images/media (CDN in production). Not needed with STORAGE_DRIVER=none. */
+    MEDIA_PUBLIC_URL: uploadUrl,
 
     /** Runtime connection: least-privilege user (readWrite on MONGODB_DB only). */
     MONGODB_URI: z.string().min(1),
@@ -175,7 +179,8 @@ const schema = z
     /** Extra hostnames (exact or *.suffix) server code may reach via egressFetch. */
     EGRESS_ALLOWLIST: optionalString,
 
-    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    /** none: nobody can upload games or pictures in the admin; everything else works. */
+    STORAGE_DRIVER: z.enum(["local", "s3", "none"]).default("local"),
     STORAGE_LOCAL_DIR: z.string().default(".storage"),
     S3_ENDPOINT: optionalUrl,
     S3_REGION: z.string().default("auto"),
@@ -228,7 +233,10 @@ const schema = z
       }
     }
     if (prod && env.APP_ENV === "production" && env.STORAGE_DRIVER === "local") {
-      issue("STORAGE_DRIVER", "local storage is not durable on Vercel; use s3 in production");
+      issue("STORAGE_DRIVER", "local storage is not durable on Vercel; use s3 in production, or none to run without uploads");
+    }
+    if (env.STORAGE_DRIVER !== "none") {
+      for (const key of ["GAME_ORIGIN", "MEDIA_PUBLIC_URL"] as const) if (env[key] === NO_UPLOADS) issue(key, `${key} is required, or set STORAGE_DRIVER=none to run without uploads`);
     }
     if (env.EMAIL_PROVIDER === "resend" && (!env.RESEND_API_KEY || !env.EMAIL_FROM)) {
       issue("RESEND_API_KEY", "RESEND_API_KEY and EMAIL_FROM are required for EMAIL_PROVIDER=resend");

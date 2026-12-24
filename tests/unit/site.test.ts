@@ -132,11 +132,17 @@ describe("without working services", () => {
   });
 
   it("legal and help pages never show template placeholders", () => {
-    for (const p of pageTexts({ brand: "BlizzardVerse", email: null, count: GAMES.length })) {
+    for (const accounts of [false, true]) for (const p of pageTexts({ brand: "BlizzardVerse", email: null, count: GAMES.length, accounts })) {
       expect(p.body.length, p.slug).toBeGreaterThan(200);
       expect(p.body, p.slug).not.toMatch(/configure in admin|lorem ipsum/i);
-      expect(p.body, p.slug).not.toMatch(/\[[A-Z][A-Z ]+\]|TODO/);
+      expect(p.body, p.slug).not.toMatch(/\[[A-Z][A-Z ]+\]|TODO|undefined|false/);
     }
+  });
+
+  it("the privacy page tells about accounts only where players can make one", () => {
+    const text = (accounts: boolean) => pageTexts({ brand: "BlizzardVerse", email: null, count: GAMES.length, accounts }).map((p) => p.body).join("\n");
+    expect(text(true)).toContain("## If you make an account");
+    expect(text(false)).not.toContain("](/account)");
   });
 });
 

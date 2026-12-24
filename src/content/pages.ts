@@ -9,7 +9,8 @@ export interface PageText {
 
 const REPO_ISSUES = "https://github.com/blizzardverse/blizzard-verse/issues";
 
-export function pageTexts(o: { brand: string; email: string | null; count: number }): PageText[] {
+/** `accounts`: players can sign in here, so these pages say what that means for their data. */
+export function pageTexts(o: { brand: string; email: string | null; count: number; accounts: boolean }): PageText[] {
   const reach = o.email ? `Write to [${o.email}](mailto:${o.email}).` : `Open an issue on our [public tracker](${REPO_ISSUES}). You need a free GitHub account, and your message is visible to everyone, so please leave out private details.`;
   return [
     {
@@ -17,7 +18,7 @@ export function pageTexts(o: { brand: string; email: string | null; count: numbe
       title: "About",
       description: `${o.brand} is a shelf of small worlds: ${o.count} free browser games that open in seconds on a phone or a computer.`,
       updated: "2026-12-23",
-      body: `${o.brand} is a shelf of small worlds. Pick one up, give it a shake, and you are inside it a few seconds later. There is nothing to install and no account to make.
+      body: `${o.brand} is a shelf of small worlds. Pick one up, give it a shake, and you are inside it a few seconds later. There is nothing to install, and you need no account.
 
 ## Made here, not collected
 
@@ -29,7 +30,7 @@ Each game comes in three levels. **Low** keeps older phones smooth, **Medium** a
 
 ## Your progress stays with you
 
-High scores, unlocked characters and saved games are kept in your own browser. Clear your browser data and they are gone, so do that with care.
+High scores, unlocked characters and saved games are kept in your own browser. Clear your browser data and they are gone, so do that with care.${o.accounts ? " If you would rather have them on every device, [make an account](/account). A name and a password are enough." : ""}
 
 ## How it stays free
 
@@ -64,8 +65,8 @@ If you believe something here infringes your work, follow the steps on the [copy
       slug: "privacy-policy",
       title: "Privacy policy",
       description: `What ${o.brand} stores, what Google's ads may use, and how to change your mind.`,
-      updated: "2026-12-23",
-      body: `This page explains what happens to your data when you play on ${o.brand}. The short version: you can play everything without an account, and what the site remembers about you stays in your browser.
+      updated: "2026-12-25",
+      body: `This page explains what happens to your data when you play on ${o.brand}. The short version: you can play everything without an account, and ${o.accounts ? "unless you make one, " : ""}what the site remembers about you stays in your browser.
 
 ## What stays in your browser
 
@@ -76,7 +77,20 @@ The site saves a few things in your browser's local storage so it can pick up wh
 - Your settings, such as sound, graphics level and reduced motion
 - Your answer to the privacy question about ads
 
-We cannot read any of this. You can erase it on [My shelf](/my) or by clearing your browser data.
+We cannot read any of this. You can erase it on [My shelf](/my) or by clearing your browser data.${o.accounts ? `
+
+## If you make an account
+
+An account lets your saved games follow you from one device to another. You only make one if you want to. It holds:
+
+- The player name you chose. Please don't use your full real name
+- Scrambled copies of your password and of your recovery code. We can check them, but we can't read them
+- The saved progress of the games you play while signed in, and when it was saved
+- The days you made the account and last used it
+
+A cookie keeps you signed in. It ends when you sign out, or after about six months without a visit. We don't ask for your email address, we don't show your account to other players, and we don't use it for ads.
+
+You can delete the account with everything in it on [your account page](/account) at any time. An account nobody has opened for two years is deleted by itself.` : ""}
 
 ## What our server sees
 
@@ -126,13 +140,17 @@ The games are free and meant for personal enjoyment. Please do not copy the site
 
 If you send a score, nickname or comment, keep it honest and decent. We may remove entries that are offensive, misleading or clearly produced by a script, and we may switch leaderboards off for a while to clean them up.
 
-## Ads
+${o.accounts ? `## Your account
+
+One person, one account. Keep your password and your recovery code to yourself, and pick a name that is fit for everyone's eyes. We may delete accounts that are used to harm the site or other players.
+
+` : ""}## Ads
 
 Ads keep the site free. Do not click on ads just to support us, and do not use tools that click them for you. Google forbids both.
 
 ## No guarantees
 
-We work hard to keep everything running, but the site is offered as it is. Games can change, saved progress lives in your browser and can be lost, and the site may be unavailable at times. As far as the law allows, we are not liable for losses that follow from using it.
+We work hard to keep everything running, but the site is offered as it is. Games can change, saved progress can be lost, and the site may be unavailable at times. As far as the law allows, we are not liable for losses that follow from using it.
 
 ## Changes
 
