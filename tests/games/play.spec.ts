@@ -141,6 +141,45 @@ test("Last Light: V changes the view, and W walks the way each view looks", asyn
   expect(Math.abs(r.north[0])).toBeLessThan(0.5);
 });
 
+test("Last Light: stones stop you where you see them, and nowhere else", async ({ page }) => {
+  await open(page, "last-light");
+  const r = await page.evaluate(() => {
+    type Yard = { geometry: { index: { array: ArrayLike<number> }; attributes: { position: { array: ArrayLike<number> } } } };
+    const t = (window as unknown as GameWindow).__BV_TEST__, N = 620, C = 0.1, wrong: string[] = [], n = { stone: 0, free: 0, blocked: 0 }, yards: Yard[] = []; t.game.scene.traverse((o) => { if (o.name === "yard") yards.push(o as unknown as Yard); }); t.start(); t.step(1, 1 / 60, false);
+    /* a map of the graveyard from above: 2 where something stands between the shins and the waist, 1 where there is at least a step */
+    const map = new Uint8Array(N * N), cell = (x: number, z: number) => Math.floor(x / C + N / 2) + Math.floor(z / C + N / 2) * N, indoors = (x: number, z: number) => { let walls = 0; for (let k = 0; k < 16; k++) for (let d = 0.1; d < 9; d += 0.05) if (map[cell(x + Math.cos(k * 0.3927) * d, z + Math.sin(k * 0.3927) * d)] === 2) { walls++; break; } return walls === 16; };
+    for (const { geometry: { attributes: { position: { array: p } }, index: { array: ix } } } of yards) for (let i = 0; i < ix.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => [0, 1, 2].map((e) => p[ix[i + k]! * 3 + e]!)) as [number[], number[], number[]]; if (Math.max(a[1]!, b[1]!, c[1]!) < 0.18 || Math.min(a[1]!, b[1]!, c[1]!) > 1.05 || Math.hypot(a[0]!, a[2]!) > 30) continue;
+      const long = Math.max(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!), Math.hypot(c[0]! - b[0]!, c[1]! - b[1]!, c[2]! - b[2]!), Math.hypot(a[0]! - c[0]!, a[1]! - c[1]!, a[2]! - c[2]!)), q = Math.ceil(long / 0.06);
+      for (let u = 0; u <= q; u++) for (let v = 0; v <= q - u; v++) { const [x, y, z] = [0, 1, 2].map((e) => a[e]! + ((b[e]! - a[e]!) * u + (c[e]! - a[e]!) * v) / q) as [number, number, number]; if (y < 0.18 || y > 1.05) continue; const k = cell(x, z); map[k] = Math.max(map[k]!, y > 0.3 && y < 1 ? 2 : 1); }
+    }
+    for (let i = 0; i < N * N; i++) { const x = ((i % N) + 0.5 - N / 2) * C, z = (Math.floor(i / N) + 0.5 - N / 2) * C; if (map[i] === 2 && Math.hypot(x, z) < 23.4) { n.stone++; if (t.free!(x, z)) wrong.push(`stands inside a stone at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+    for (let x = -23; x <= 23; x += 0.25) for (let z = -23; z <= 23; z += 0.25) { if (Math.hypot(x, z) > 23.2) continue; if (t.free!(x, z)) { n.free++; continue; } n.blocked++; let near = false; for (let a = -0.8; a <= 0.8 && !near; a += 0.1) for (let b = -0.8; b <= 0.8; b += 0.1) if (a * a + b * b < 0.62 && map[cell(x + a, z + b)]) { near = true; break; } if (!near && !indoors(x, z)) wrong.push(`stopped by nothing at ${x}, ${z}`); }
+    return { wrong: wrong.slice(0, 12), all: wrong.length, n };
+  });
+  expect(r.wrong, JSON.stringify(r)).toEqual([]);
+  expect(Math.min(r.n.stone, r.n.free, r.n.blocked)).toBeGreaterThan(500);
+});
+
+test("Last Light: every skeleton finds its way to the hero, wherever he hides", async ({ page }) => {
+  await open(page, "last-light");
+  const r = await page.evaluate(() => {
+    type Bones = { x: number; z: number; v: number; st: string; k: string }; const t = (window as unknown as GameWindow).__BV_TEST__, late: string[] = []; let came = 0;
+    for (const [x, z] of [[0, 5], [-19.5, -9.2], [-14.6, -18.4], [13.8, 18.6], [12, -14.5], [21.5, 2], [0, -3]] as const) {
+      if (!t.free!(x, z)) { late.push(`${x}, ${z} is not a place to stand`); continue; }
+      t.seed(x * 3 + 90); t.start(); t.auto(false); t.wave!(6); const seen = new Map<Bones, { from: string; at: number; want: number; done: boolean }>();
+      for (let n = 0; n < 60 * 55; n += 6) {
+        t.put!(x, z); t.heal!(); t.step(6, 1 / 60, false);
+        for (const b of t.zeds!() as Bones[]) { if (b.st === "rise" || b.st === "die") continue; let q = seen.get(b); const d = Math.hypot(b.x - x, b.z - z); if (!q) seen.set(b, (q = { from: `${b.k} from ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`, at: n / 60, want: d / b.v, done: false })); if (!q.done && (d < 2.8 || b.st === "hit")) { q.done = true; came++; } }
+      }
+      for (const q of seen.values()) if (!q.done && 55 - q.at > q.want * 2 + 6) late.push(`${q.from} never got to ${x}, ${z}: ${(55 - q.at).toFixed(0)} s for a walk of ${q.want.toFixed(0)} s`);
+    }
+    return { late, came };
+  });
+  expect(r.late, JSON.stringify(r)).toEqual([]);
+  expect(r.came).toBeGreaterThan(80);
+});
+
 test("Idol Escape: the straights are long", async ({ page }) => {
   await open(page, "idol-escape");
   const r = await page.evaluate(() => {
