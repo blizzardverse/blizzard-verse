@@ -286,6 +286,25 @@ test("Sixer Smash: the bat is on the ball when it is hit, whatever the stroke an
   expect(r.usual, "half a blade and half a ball").toBeLessThan(0.075);
 });
 
+test("Sixer Smash: the two batters who win it find each other, whatever they were doing", async ({ page }) => {
+  await open(page, "sixer-smash");
+  const r = await page.evaluate(() => {
+    interface Actor { p: { x: number; z: number }; update(dt: number): void; walkTo(x: number, z: number, v: number): void }
+    type Cricket = Hooks & { quick(o: object, bat: number): void; cast(): { all: Actor[]; striker: Actor; other: Actor; victory(batting: boolean): unknown } };
+    const t = (window as unknown as { __BV_TEST__: Cricket }).__BV_TEST__, out: number[] = [];
+    t.start();
+    /* standing at both ends; walking towards each other after a four; already together after a six; running past each other */
+    for (const [s, o, busy] of [[9, -7.4, false], [6, -5, true], [0.5, -0.4, true], [-2, 4, true]] as [number, number, boolean][]) {
+      t.quick({ overs: 1, venue: "dubai", sky: "sun", level: 0, seed: 4, sides: ["ind", "aus"] }, 0); t.step(4, 1 / 30, false);
+      const c = t.cast(), S = c.striker, O = c.other; S.p.x = -0.3; S.p.z = s; O.p.x = -1.4; O.p.z = o; if (busy) { S.walkTo(-0.8, o, 1.5); O.walkTo(-0.9, s, 1.6); }
+      c.victory(true); for (let i = 0; i < 160; i++) for (const a of c.all) a.update(1 / 30);
+      out.push(Math.hypot(S.p.x - O.p.x, S.p.z - O.p.z));
+    }
+    return out;
+  });
+  for (const d of r) { expect(d, r.join(" ")).toBeGreaterThan(0.45); expect(d, r.join(" ")).toBeLessThan(0.85); }
+});
+
 test("Sixer Smash: every name fits on its shirt, in all sixteen teams", async ({ page }) => {
   await open(page, "sixer-smash");
   const r = await page.evaluate(() => {
