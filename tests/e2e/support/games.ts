@@ -43,7 +43,8 @@ export async function activeElementTag(page: Page): Promise<string | null> {
 }
 
 export async function gameFrame(page: Page): Promise<Frame> {
-  const frame = await (await playerFrame(page).elementHandle())?.contentFrame();
+  // Without a graphics chip a game keeps the page busy for a while after its start: the same patience as above.
+  const frame = await (await playerFrame(page).elementHandle({ timeout: 40_000 }))?.contentFrame();
   if (!frame) throw new Error("game iframe has no content frame");
   return frame;
 }

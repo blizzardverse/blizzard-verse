@@ -9,6 +9,7 @@ import { activeElementTag, gameFrame, gameState, openGame } from "../support/gam
 test.describe("games through the player", () => {
   for (const slug of ["gale-climb", "last-light", "metro-dash", "carrom-king"]) {
     test(`${slug} loads, starts and takes the keyboard`, async ({ page }) => {
+      test.setTimeout(180_000);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await openGame(page, slug);

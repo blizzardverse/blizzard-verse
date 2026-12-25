@@ -33,6 +33,9 @@ and optionally `revive()`, `tier(t)`, `resize()` and `state()`.
   reflections of the surroundings. High adds ambient occlusion, bloom, colour grading, sharper shadows, surface detail, the full
   scenery and all particles. *Auto* starts from what the device reports, watches the frame rate and lowers first the
   resolution and then the level when a game can't keep up.
+- **Pace** (`pace.ts`): that watch on its own, without any graphics, tested with pretend devices in `tests/unit/pace.test.ts`. It judges after about
+  a second, goes straight to a cheaper level when a device is far too slow, down to 40 % resolution in an emergency, and leaves single hiccups alone.
+  A screen that itself runs at thirty pictures a second (battery saver) gets its good graphics back.
 - **Plants and crowds**: `flora.ts` grows plants from one small leaf texture, `crowd.ts` draws dozens of moving characters in a single draw call.
 - **People** (`people.ts`, `body.ts`): real-looking people for sports. `body.ts` turns goals ("hands here, bat there, eyes on the ball") or recorded
   movements into the turns of 39 bones; `people.ts` paints their kits and draws all of them, each in the detail its size on the screen needs.

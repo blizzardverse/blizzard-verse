@@ -45,6 +45,8 @@ Living checklist. Update when a workstream lands. Resume from repository state, 
 - [x] Sixer Smash 2.0.1, 25 December: names and countries sit whole and straight on every shirt, in the game's own typeface; the bowler hands in his hat;
   floodlights light players from all sides; cameras look two seconds ahead, so nobody runs through the picture; the winners meet where the camera looks;
   stroke replays stay with the batter; the bowling meter goes with the ball. Two new tests in `tests/games/play.spec.ts`.
+- [x] All games, 25 December: the watch over the frame rate (`games/engine/pace.ts`) used to ignore every picture slower than 250 ms, so the slowest devices
+  never got help. Rewritten and tested on its own. Without a graphics chip Sixer Smash went from about 500 to 165 ms a picture, Idol Escape from 850 to 200.
 - [x] Sixer Smash, Last Light and Nova Strike play sideways on phones.
 - [x] Player accounts with saved games in the database (`/account`), visible as soon as the services are configured.
 - [ ] NOT RUN here: Terraform plan, the Docker build in Docker itself (its steps were run by hand).

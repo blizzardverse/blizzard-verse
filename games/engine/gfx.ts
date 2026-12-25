@@ -3,6 +3,7 @@ import type { Grade, Post } from "./post";
 import { noiseTexture, slopeTexture, SLOPE_RANGE } from "./tex";
 import { clamp } from "./util";
 import { within } from "./net";
+import { Pace } from "./pace";
 import type { Quality } from "./sdk";
 
 export type Tier = "low" | "medium" | "high";
@@ -179,7 +180,7 @@ export class Gfx {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; tier: Tier = "medium"; cfg = TIERS.medium; quality: Quality = "auto";
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1); sky: THREE.Mesh; world!: World; scale = 1; w = 1; h = 1;
   shadowSize = 26; onTier: ((t: Tier) => void)[] = []; private post: Post | null = null; private postLoading = false; private envs = new Map<string, THREE.Texture>(); private skyMat: THREE.ShaderMaterial;
-  private acc = 0; private frames = 0; private good = 0; private follow = new THREE.Vector3(); private downs = 0; slow = 0; gpu = "";
+  private pace = new Pace(); private busy = 0; private first: Tier = "medium"; private downs = 0; private follow = new THREE.Vector3(); gpu = "";
   constructor(canvas: HTMLCanvasElement, fov = 55) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false, stencil: false });
     this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.info.autoReset = false;
@@ -200,8 +201,9 @@ export class Gfx {
     if (/adreno \(tm\) (7[3-9]|8)|mali-g7(1[0-9]|8)|mali-g6[1-9]\d|immortalis|xclipse/.test(g)) return touch && mem < 6 ? "medium" : "high";
     return "medium";
   }
-  async setQuality(q: Quality) { this.quality = q; this.downs = 0; this.scale = 1; await this.setTier(q === "auto" ? this.detect() : q); }
-  async setTier(t: Tier) {
+  async setQuality(q: Quality) { this.quality = q; this.downs = 0; this.scale = 1; this.pace.reset(); await this.setTier((this.first = q === "auto" ? this.detect() : q)); }
+  async setTier(t: Tier) { this.busy++; try { await this.change(t); } finally { this.busy--; this.pace.settle(); } }
+  private async change(t: Tier) {
     this.tier = t; this.cfg = TIERS[t]; const c = this.cfg, r = this.renderer;
     r.shadowMap.enabled = c.shadow > 0; this.sun.castShadow = c.shadow > 0; if (c.shadow) { this.sun.shadow.mapSize.set(c.shadow, c.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null as any; }
     U.detail.value = c.detail ? 1 : 0; this.swap(this.scene);
@@ -248,11 +250,12 @@ export class Gfx {
   resize(w = this.w, h = this.h) {
     this.w = Math.max(1, w); this.h = Math.max(1, h); const pr = Math.min(window.devicePixelRatio || 1, this.cfg.dpr) * this.scale; this.renderer.setPixelRatio(pr); this.renderer.setSize(this.w, this.h, false); this.post?.resize(this.w, this.h); this.camera.aspect = this.w / this.h; this.camera.updateProjectionMatrix();
   }
-  /** Watches real frame times: trims resolution first, and in Auto drops a tier if that isn't enough. */
+  /** Watches real frame times (`pace.ts`): trims the resolution, drops a tier in Auto, and gives both back when there is time to spare. */
   monitor(ms: number) {
-    if (ms > 250) return; this.acc += ms; if (++this.frames < 40) return; const avg = this.acc / this.frames; this.acc = this.frames = 0;
-    if (avg > 21.5) { this.good = 0; if (this.scale > this.cfg.min + 0.01) { this.scale = Math.max(this.cfg.min, this.scale - (avg > 32 ? 0.2 : 0.1)); this.resize(); } else if (this.quality === "auto" && this.tier !== "low" && this.downs < 2) { this.downs++; this.scale = 1; void this.setTier(this.tier === "high" ? "medium" : "low"); } else this.slow++; }
-    else if (avg < 17.4 && this.scale < 1) { if (++this.good >= 8) { this.good = 0; this.scale = Math.min(1, this.scale + 0.08); this.resize(); } }
+    if (this.busy) return; const s = this.pace.next(ms, { scale: this.scale, min: this.cfg.min, lower: this.quality === "auto" && this.tier !== "low" && this.downs < 2 }); if (s === null) return;
+    if (s === "lower") { this.downs++; this.scale = 1; void this.setTier(this.tier === "high" ? "medium" : "low"); }
+    else if (s === "back") { this.downs = 0; this.scale = 1; if (this.tier !== this.first) void this.setTier(this.first); else this.resize(); }
+    else { this.scale = s; this.resize(); }
   }
   /** Moves shader time without drawing (used when a test fast-forwards). */
   advance(dt: number) { U.time.value += dt; }
